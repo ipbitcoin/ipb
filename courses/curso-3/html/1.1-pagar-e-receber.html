@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pagar e receber com Bitcoin | Curso 3 | Instituto Português de Bitcoin</title>
-  <meta name="description" content="Lição 1.1 do Curso 3: No fim desta lição, será possível dizer como se paga e como se recebe com Bitcoin, on-chain e na Lightning, onde isso hoje faz sentido e porque a dificulda">
+  <meta name="description" content="Lição 1.1 do Curso 3: No fim desta lição, será possível dizer como se paga e como se recebe com bitcoin, na camada base e na Lightning, onde isso faz sentido, quanto custa e o que acontece, para efeitos fiscais, quando se gasta bitcoin.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
@@ -15,9 +15,9 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a href="#curso">← Curso 3 · A Revolução</a>
-    <span class="where">Lição 2 de 14</span>
+    <span class="where">Lição 2 de 22</span>
   </div>
-  <div class="progress" role="progressbar" aria-label="Progresso no curso" aria-valuemin="0" aria-valuemax="14" aria-valuenow="2"><span style="width:14.3%"></span></div>
+  <div class="progress" role="progressbar" aria-label="Progresso no curso" aria-valuemin="0" aria-valuemax="22" aria-valuenow="2"><span style="width:9.1%"></span></div>
 </header>
 
 <main class="page">
@@ -25,75 +25,96 @@
 
     <p class="eyebrow">Módulo 1 · Usos e adoção · Lição 1.1</p>
     <h1>Pagar e receber com Bitcoin</h1>
-    <p class="lead">No fim desta lição, será possível dizer como se paga e como se recebe com Bitcoin, on-chain e na Lightning, onde isso hoje faz sentido e porque a dificuldade é de liquidez e não de interface.</p>
-    <p class="meta"><span>10 min de leitura</span><span>2 perguntas · 1 lista de verificação</span></p>
-    <h2>Duas formas de pagar</h2>
-    <div class="cards two">
-      <div class="card"><span class="n">ON-CHAIN</span><h3>Na blockchain</h3><p>Mais lento (cerca de 10 minutos para a primeira confirmação), taxa variável. Indicado para valores maiores ou pagamentos sem pressa.</p></div>
-      <div class="card"><span class="n">LIGHTNING</span><h3>Fora da blockchain</h3><p>Segundos, taxas muito baixas. Indicado para pagamentos pequenos e do dia a dia (lição 3.2 do Curso 2).</p></div>
+    <p class="lead">No fim desta lição, será possível dizer como se paga e como se recebe com bitcoin, na camada base e na Lightning, onde isso faz sentido, quanto custa e o que acontece, para efeitos fiscais, quando se gasta bitcoin.</p>
+    <p class="meta"><span>10 min de leitura</span><span>3 perguntas</span></p>
+    <h2>Pagar com bitcoin é escolher entre duas redes</h2>
+    <p>O bitcoin circula por duas vias, e quase tudo o que se diz sobre «pagar com bitcoin» depende de qual delas se usa. A primeira é a <strong>camada base</strong> (<em>on-chain</em>): o pagamento é uma transação registada na blockchain, que os mineradores incluem num bloco. A segunda é a <strong>Lightning</strong>: uma rede de canais construída por cima da blockchain, onde os pagamentos se fazem entre utilizadores sem passarem por ela. As duas movem o mesmo bitcoin. Diferem no preço, na rapidez e naquilo para que servem.</p>
+    <figure class="fig">
+      <div class="fig-tabs" role="group" aria-label="Escolher o caso" hidden>
+        <button type="button" data-fig-show="f11-s1" aria-pressed="true">On-chain</button><button type="button" data-fig-show="f11-s2" aria-pressed="false">Lightning</button>
+      </div>
+      <svg viewBox="0 0 380 296" role="img" aria-labelledby="f11-t f11-d" style="max-width:480px">
+        <title id="f11-t">Duas formas de pagar com bitcoin</title>
+        <desc id="f11-d">Pagamento on-chain: o Tomás assina e envia a transação, esta entra na mempool, um minerador inclui-a num bloco, cerca de dez minutos depois, e a Teresa vê o pagamento confirmado. Pagamento na Lightning: o Tomás e a Teresa têm um canal aberto, o Tomás assina um novo saldo do canal, a Teresa recebe em segundos e nada vai à blockchain, a não ser a abertura e o fecho do canal.</desc>
+        <g id="f11-s1" data-fig-state><rect x="8" y="8" width="364" height="50" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="190.0" y="28.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Tomás assina e envia a transação</text><text x="190.0" y="47.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">A carteira calcula a taxa</text><line x1="190.0" y1="58" x2="190.0" y2="76" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="185.0,76 195.0,76 190.0,84" fill="#0a0a0a"/><rect x="8" y="84" width="364" height="50" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="190.0" y="104.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Entra na mempool</text><text x="190.0" y="123.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Fica à espera de um minerador</text><line x1="190.0" y1="134" x2="190.0" y2="152" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="185.0,152 195.0,152 190.0,160" fill="#0a0a0a"/><rect x="8" y="160" width="364" height="50" rx="12" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="190.0" y="180.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Um minerador inclui-a num bloco</text><text x="190.0" y="199.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Cerca de dez minutos, em média</text><line x1="190.0" y1="210" x2="190.0" y2="228" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="185.0,228 195.0,228 190.0,236" fill="#0a0a0a"/><rect x="8" y="236" width="364" height="50" rx="12" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="190.0" y="256.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">A Teresa vê o pagamento confirmado</text><text x="190.0" y="275.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Fica registado na blockchain</text></g><g id="f11-s2" data-fig-state style="display:none"><rect x="8" y="8" width="364" height="50" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="190.0" y="28.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Tomás e Teresa têm um canal aberto</text><text x="190.0" y="47.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Aberto antes, numa transação on-chain</text><line x1="190.0" y1="58" x2="190.0" y2="76" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="185.0,76 195.0,76 190.0,84" fill="#0a0a0a"/><rect x="8" y="84" width="364" height="50" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="190.0" y="104.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Tomás assina um novo saldo do canal</text><text x="190.0" y="123.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">A Teresa assina também</text><line x1="190.0" y1="134" x2="190.0" y2="152" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="185.0,152 195.0,152 190.0,160" fill="#0a0a0a"/><rect x="8" y="160" width="364" height="50" rx="12" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="190.0" y="180.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">A Teresa recebe em segundos</text><text x="190.0" y="199.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Nada vai à blockchain</text><rect x="8" y="232" width="364" height="52" rx="12" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="190.0" y="253.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Só a abertura e o fecho do canal</text><text x="190.0" y="272.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">são registados na blockchain</text></g>
+      </svg>
+      <figcaption>O mesmo pagamento, de duas maneiras. O mecanismo está explicado nas lições 3.2 e 5.5 do Curso 2.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>On-chain</th><th>Lightning</th></tr></thead>
+        <tbody><tr><td>Rapidez</td><td>Cerca de dez minutos até ao primeiro bloco. Quanto maior o valor, mais confirmações convém esperar</td><td>Segundos</td></tr><tr><td>Custo</td><td>Uma taxa que depende do tamanho da transação em bytes e do aperto da fila, e não do valor enviado. Pode ser pequena ou pesada, consoante o momento</td><td>Muito baixo. Cada nó do caminho cobra uma fração mínima</td></tr><tr><td>Serve para</td><td>Valores maiores, poupança e pagamentos sem pressa</td><td>Pagamentos pequenos e frequentes</td></tr><tr><td>Fica registado</td><td>Sim, para sempre, de forma pública</td><td>Não. Só se regista a abertura e o fecho do canal</td></tr><tr><td>Limite principal</td><td>A fila e o espaço dos blocos</td><td>Liquidez dos canais e gestão da carteira</td></tr></tbody>
+      </table>
     </div>
+    <p>Um exemplo com números inventados. O Tomás quer pagar 3 € de café à Teresa. On-chain, se a rede estiver cheia, a taxa pode ser maior do que o café, e o pagamento só fica confirmado daqui a um quarto de hora. Na Lightning, o café fica pago em segundos, por uma fração de cêntimo. Já para pagar 2.000 € de uma renda, a lógica inverte-se: on-chain, a taxa é a mesma de um pagamento pequeno e a confirmação num bloco dá mais segurança do que um canal.</p>
     <h2>Receber</h2>
     <ol>
-      <li>Na carteira, escolher <strong>Receber</strong>.</li>
-      <li>Mostrar o código QR ou enviar o endereço (ou a fatura Lightning) por um canal de confiança.</li>
-      <li>Aguardar. Na Lightning, o pagamento chega em segundos. On-chain, fica visível logo na mempool e confirma-se em cerca de dez minutos.</li>
+      <li><strong>Escolher o tipo de pagamento.</strong> Na carteira, abrir <em>Receber</em>. On-chain, a carteira mostra um endereço novo. Na Lightning, cria uma <strong>fatura</strong>, que é um pedido de pagamento com o valor e o prazo já fixados.</li>
+      <li><strong>Passar os dados com cuidado.</strong> Mostrar o código QR, ou enviar o endereço ou a fatura por um canal em que se confie. Se alguém trocar o endereço pelo caminho, o pagamento vai para outra pessoa e não volta.</li>
+      <li><strong>Esperar a confirmação.</strong> Na Lightning, o pagamento chega em segundos. On-chain, aparece quase de imediato como <em>por confirmar</em>, e fica confirmado quando entra num bloco.</li>
     </ol>
-    <p>Para um negócio, o mais prático é usar um serviço que gere as faturas e converta (ou não) para euros. Há soluções de código aberto, como o BTCPay Server, que o comerciante pode alojar. <!-- [VERIFICAR] Confirmar se o IPB quer referir soluções de comerciante específicas. --></p>
+    <p>Uma carteira de autocustódia (lição 5.3 do Curso 2) recebe pagamentos sem pedir licença a ninguém. Uma carteira <em>custodial</em> é mais fácil de usar, mas quem guarda o bitcoin é o fornecedor, e o saldo depende dele. Um negócio que queira receber com regularidade usa um serviço que cria as faturas e, se quiser, converte o valor para euros. Há soluções de código aberto, como o BTCPay Server, que o comerciante pode alojar. <!-- [VERIFICAR] Confirmar se o IPB quer referir soluções de comerciante específicas. --></p>
     <h2>Pagar</h2>
     <ol>
-      <li>Ler o QR ou colar o endereço ou a fatura.</li>
-      <li>Confirmar valor, destinatário e taxa no ecrã.</li>
-      <li>Enviar. Na Lightning, o pagamento termina com uma confirmação imediata.</li>
+      <li><strong>Ler o código QR</strong>, ou colar o endereço ou a fatura.</li>
+      <li><strong>Confirmar no ecrã</strong> o valor, o destinatário e a taxa. Depois de enviado, o pagamento não se reverte.</li>
+      <li><strong>Enviar.</strong> Na Lightning, fica concluído de imediato. On-chain, passa à fila e fica registado quando um bloco o incluir.</li>
     </ol>
-    <h2>Onde se aceita, e porque é difícil</h2>
-    <p>O Bitcoin é aceite em alguns comerciantes, em plataformas online e em serviços de pagamento. Mas é ainda uma minoria e, em Portugal, não é de aceitação obrigatória em lado nenhum. Há também caixas automáticas em algumas cidades, mas costumam ter taxas e margens elevadas. O mapa muda depressa. Convém consultar fontes atualizadas, como o BTC Map. <!-- [VERIFICAR] Estado atual da aceitação em Portugal. --></p>
-    <p>A dificuldade em usar o Bitcoin em compras é <strong>de liquidez e não de interface</strong>. Não faltam ecrãs bonitos, falta haver onde gastar. Por isso, nesta leitura, uma rede de pagamentos como a Visa poderia acrescentá-lo como mais uma moeda, e os protocolos abertos permitem que um pequeno grupo de empresários crie uma economia Lightning sem pedir licença a ninguém. Está num estágio embrionário. Os primeiros usos comerciais da Lightning têm poucos anos. <!-- [VERIFICAR] Estágio de adoção de T3:41 (2022); atualizar. --></p>
-    <h2>Usos novos e dinheiro nativo da internet</h2>
-    <p>A internet carece de «conservação de energia». Enviar mensagens não tem custo nem consequência, e daí vêm o spam, os bots e as burlas. Uma proposta é introduzir consequência através de ativos digitais de alta velocidade, ou seja, um depósito de segurança em Lightning permitiria filtrar mensagens e seria confiscado se a conta fosse um bot. Com cartões, isto falha, por causa de custos de cerca de 2,5%, liquidação lenta e exclusão de quem não tem cartão ou quer anonimato. Quando é preciso uma moeda nativa da internet, esta tem de ser uma propriedade movível milhões de vezes por segundo, e o Bitcoin e a Lightning permitem entidades de software autossuficientes.</p>
-    <h2>Remessas</h2>
-    <p>Em países como El Salvador, as remessas são um dos usos citados, quase gratuitas via Lightning. <!-- [VERIFICAR] Confirmar custo atual das remessas via Lightning (T5:45; T6:12). --> As pontes entre Bitcoin e dinheiro local continuam a ter custos e riscos.</p>
     <div class="callout warning">
-      <span class="tag">Gastar é vender</span>
-      <p>Em Portugal, pagar uma compra com Bitcoin é, do ponto de vista fiscal, vender esse Bitcoin pelo valor do que foi comprado. Pode haver mais-valia, e a lição 2.2 explica como. Convém pensar nisto antes de usar o Bitcoin para pagar o café.</p>
+      <span class="tag">Cuidados antes de enviar</span>
+      <p>Há programas maliciosos que trocam, na área de transferência, o endereço copiado pelo do atacante. Por isso, convém comparar o endereço <strong>completo</strong> no ecrã da carteira, e não só o princípio e o fim. Se o valor for grande, convém fazer primeiro um envio de teste com uma quantia pequena. E não há botão de desfazer.</p>
     </div>
-    <h2>Antes de enviar</h2>
-    <ul class="checklist">
-      <li><label><input type="checkbox" id="c-1-1-1-1"><span>Confirmou-se o endereço no ecrã, e não só a parte inicial e final.</span></label></li>
-      <li><label><input type="checkbox" id="c-1-1-1-2"><span>Verificaram-se o valor e a taxa.</span></label></li>
-      <li><label><input type="checkbox" id="c-1-1-1-3"><span>Se o valor é grande, fez-se primeiro um envio de teste.</span></label></li>
-      <li><label><input type="checkbox" id="c-1-1-1-4"><span>Sabe-se que não há como reverter.</span></label></li>
-    </ul>
+    <h2>Onde se aceita, e porque é difícil</h2>
+    <p>Alguns comerciantes, plataformas e serviços de pagamento aceitam bitcoin, mas são uma minoria, e em Portugal nenhum comerciante é obrigado a aceitá-lo. Há caixas automáticas em algumas cidades, que costumam cobrar taxas e margens elevadas. O mapa muda depressa, e um bom ponto de partida é o BTC Map. <!-- [VERIFICAR] Estado atual da aceitação em Portugal. --> Nos Estados Unidos, a Block (Square) começou a permitir pagamentos em bitcoin na Lightning nos terminais de comerciantes em outubro de 2025, e a River estima que a Lightning tenha movido, em novembro de 2025, cerca de 1,17 mil milhões de dólares em 5,2 milhões de transações. <!-- [VERIFICAR] Square (outubro de 2025) e volume de novembro de 2025 segundo a River; confirmar nas fontes originais. --> É um volume real, mas pequeno face aos meios de pagamento comuns.</p>
+    <p>A dificuldade não está na interface. As carteiras de hoje já se usam como qualquer aplicação de pagamentos. O que falta é <strong>liquidez</strong>, no sentido de haver sítios onde gastar. E há um segundo travão, que é o imposto: quem recebe bitcoin como ordenado ou como pagamento tem de o declarar, e quem o gasta vende-o, como se explica a seguir.</p>
+    <h2>Remessas</h2>
+    <p>As remessas, o dinheiro que quem emigrou envia à família, são o uso que mais se cita. Segundo o Banco Mundial, enviar 200 dólares custava em média 6,49 % do valor no primeiro trimestre de 2025, e o objetivo do G20 é chegar a 5 %. <!-- [VERIFICAR] Média global de 6,49 % (Banco Mundial, Remittance Prices Worldwide, 1.º trimestre de 2025); confirmar a última edição. --> Na Lightning, o envio custa quase nada. O custo reaparece nos extremos, na passagem de euros ou dólares para bitcoin e de bitcoin para dinheiro local, com taxas, margens e, nalguns países, restrições. Quem recebe também precisa de uma forma simples de levantar o dinheiro.</p>
+    <p>El Salvador é o caso mais conhecido. Em 2021 tornou o bitcoin moeda de curso legal, e em janeiro de 2025, no acordo com o FMI, passou a ser voluntário para as empresas aceitá-lo. <!-- [VERIFICAR] Alteração de janeiro de 2025 (aceitação voluntária no setor privado); a fonte tem de confirmar o estatuto legal exato. --> Um uso obrigatório por lei não criou, por si só, o hábito de pagar com bitcoin.</p>
+    <h2>Gastar é vender</h2>
+    <p>Em Portugal, pagar uma compra com bitcoin conta, para efeitos fiscais, como vender esse bitcoin pelo valor do que se comprou. Um exemplo com números inventados. O Tomás comprou 0,01 bitcoin por 300 € e, oito meses depois, usa-o para pagar um computador de 500 €. Para efeitos fiscais, vendeu o bitcoin por 500 €, ou seja, teve uma mais-valia de 200 €, e como o deteve menos de 365 dias, essa mais-valia é, em regra, tributada a 28 %, o que dá 56 €. Se o tivesse detido durante 365 dias ou mais, a mais-valia estaria, em regra, isenta. A lição 3.2 explica as regras e as exceções, e o que convém perguntar a um contabilista.</p>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      A Lightning serve para pagar, a camada 1 para liquidar. A dificuldade de pagar com Bitcoin é, sobretudo, a de haver onde gastar. E cada pagamento com Bitcoin é também uma venda para efeitos fiscais.
+      A camada base serve para liquidar e a Lightning para pagar. O que trava os pagamentos com bitcoin é haver poucos sítios onde gastar, e não a interface. E, em Portugal, cada pagamento com bitcoin é também uma venda para efeitos fiscais.
     </div>
     <h2>Verificação</h2>
 
-    <fieldset class="quiz" data-answer="0">
-      <legend>Para que serve, sobretudo, a Lightning?</legend>
-      <label class="opt"><input type="radio" name="q1"><span>Pagamentos pequenos e do dia a dia, em segundos</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>Guardar bitcoin a longo prazo</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>Minerar</span></label>
+    <fieldset class="quiz" data-answer="1">
+      <legend>O Tomás quer pagar um café de 3 € à Teresa. Qual é, em regra, a melhor via, e porquê?</legend>
+      <label class="opt"><input type="radio" name="q1"><span>On-chain, porque fica registado para sempre</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>Lightning, porque o pagamento é rápido e a taxa é muito baixa</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>Tanto faz, porque a taxa on-chain é sempre igual ao valor</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>A camada 1 liquida, a Lightning paga.</p>
+      <p class="explanation" hidden>Para valores pequenos e frequentes, a Lightning é mais rápida e mais barata. A taxa on-chain depende do tamanho da transação e do estado da fila, e não do valor.</p>
     </fieldset>
 
-    <fieldset class="quiz" data-answer="0">
-      <legend>Qual é a dificuldade principal de usar Bitcoin em compras, segundo a lição?</legend>
-      <label class="opt"><input type="radio" name="q2"><span>De liquidez, porque faltam locais onde gastar</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>De interface, porque as aplicações são feias</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>Não há dificuldade</span></label>
+    <fieldset class="quiz" data-answer="1">
+      <legend>Porque é que o pagamento com bitcoin ainda não é comum?</legend>
+      <label class="opt"><input type="radio" name="q2"><span>Porque as carteiras são impossíveis de usar</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Porque há poucos sítios onde gastar, ou seja, falta liquidez</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Porque a lei proíbe pagar com bitcoin</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Não faltam interfaces. Falta haver onde gastar.</p>
+      <p class="explanation" hidden>As carteiras já são fáceis. O que falta é haver quem aceite bitcoin, e em Portugal nenhum comerciante é obrigado a aceitá-lo.</p>
+    </fieldset>
+
+    <fieldset class="quiz" data-answer="1">
+      <legend>O Tomás comprou 0,01 bitcoin por 300 € e, oito meses depois, usa-o para pagar um computador de 500 €. Para efeitos fiscais, o que se passou?</legend>
+      <label class="opt"><input type="radio" name="q3"><span>Nada, porque não converteu em euros</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Vendeu o bitcoin por 500 €, teve uma mais-valia de 200 € e, por ter menos de 365 dias, pode pagar 28 %</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Pagou imposto sobre os 500 € inteiros</span></label>
+      <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
+      <div class="feedback" role="status" aria-live="polite"></div>
+      <p class="explanation" hidden>Gastar bitcoin é vendê-lo pelo valor do que se compra. A mais-valia é a diferença para o custo, e o tempo de detenção conta.</p>
     </fieldset>
 
 
     <h2>Fontes</h2>
     <ul class="sources">
-      <li>Mapa de comerciantes: <a href="https://btcmap.org" target="_blank" rel="noopener">btcmap.org</a>.</li>
-      <li>BTCPay Server: <a href="https://btcpayserver.org" target="_blank" rel="noopener">btcpayserver.org</a>.</li>
+      <li><a href="https://btcmap.org" target="_blank" rel="noopener">BTC Map</a>: mapa de comerciantes.</li>
+      <li><a href="https://btcpayserver.org" target="_blank" rel="noopener">BTCPay Server</a>.</li>
+      <li><a href="https://remittanceprices.worldbank.org" target="_blank" rel="noopener">Banco Mundial, Remittance Prices Worldwide</a>, edição do 1.º trimestre de 2025.</li>
+      <li>Lições 3.2, 5.3 e 5.5 do Curso 2.</li>
     </ul>
 
     <div class="done-row">

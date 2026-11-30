@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A estrutura de capital: quem recebe primeiro | Curso 3 | Instituto Português de Bitcoin</title>
+  <meta name="description" content="Lição 2.2 do Curso 3: No fim desta lição, será possível explicar como uma empresa se financia por camadas, quem recebe primeiro e quem perde primeiro, e onde fica o STRC nessa estrutura.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
+  <link rel="stylesheet" href="lesson.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#curso">← Curso 3 · A Revolução</a>
+    <span class="where">Lição 8 de 22</span>
+  </div>
+  <div class="progress" role="progressbar" aria-label="Progresso no curso" aria-valuemin="0" aria-valuemax="22" aria-valuenow="8"><span style="width:36.4%"></span></div>
+</header>
+
+<main class="page">
+  <article>
+
+    <p class="eyebrow">Módulo 2 · Crédito digital · Lição 2.2</p>
+    <h1>A estrutura de capital: quem recebe primeiro</h1>
+    <p class="lead">No fim desta lição, será possível explicar como uma empresa se financia por camadas, quem recebe primeiro e quem perde primeiro, e onde fica o STRC nessa estrutura.</p>
+    <p class="meta"><span>8 min de leitura</span><span>3 perguntas</span></p>
+    <h2>Uma empresa, várias camadas</h2>
+    <p>Uma empresa que tem bitcoin precisa de dinheiro para comprar mais e para pagar o que deve. Obtém-no de investidores diferentes, que aceitam riscos diferentes em troca de promessas diferentes. Cada promessa é uma camada, e cada camada tem um lugar numa fila: quando a empresa paga, paga por ordem, e quando perde valor, as perdas também seguem uma ordem. É a mesma lógica de uma casa com hipoteca: o banco recebe primeiro, e o dono fica com o que sobra.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Camada</th><th>O que dá a quem a tem</th><th>Posição na fila</th><th>Risco principal</th><th>Na Strategy</th></tr></thead>
+        <tbody><tr><td>Obrigações</td><td>Juros e a devolução do capital numa data combinada</td><td>Recebem primeiro</td><td>A empresa falhar um pagamento</td><td>Obrigações convertíveis, que segundo a Pettigrew não têm o bitcoin como garantia</td></tr><tr><td>Ações preferenciais</td><td>Um dividendo previsto, pago antes das ações normais, sem data de reembolso</td><td>Depois das obrigações</td><td>O dividendo ser suspenso e o preço cair</td><td>STRF, STRC, STRK, STRD e STRE</td></tr><tr><td>Ações ordinárias</td><td>O que sobra, para o bem e para o mal</td><td>Por último</td><td>Perder quase todo o valor</td><td>MSTR</td></tr></tbody>
+      </table>
+    </div>
+    <p>Uma <strong>obrigação convertível</strong> é uma dívida que o credor pode trocar por ações da empresa, a um preço fixado de antemão. Se as ações subirem muito, o credor converte e ganha com a subida. Se não subirem, recebe os juros e o capital. Segundo a Pettigrew, as obrigações da Strategy são deste tipo, e não estão garantidas pelo bitcoin: se o bitcoin cair muito, os credores não têm direito a ficar com ele. <!-- [VERIFICAR] Pettigrew, novembro de 2025: obrigações convertíveis sem garantia sobre o bitcoin. --></p>
+    <h2>Quem recebe primeiro, quem perde primeiro</h2>
+    <p>As duas filas andam em sentidos opostos. Os pagamentos descem: primeiro as obrigações, depois as preferenciais, e as ações ordinárias ficam com o resto. As perdas sobem: se o valor da empresa cai, quem perde primeiro são as ações ordinárias, e só quando estas já não chegam é que a perda passa às preferenciais, e depois às obrigações. Cada camada serve de colchão às que estão acima.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 420 284" role="img" aria-labelledby="f22-t f22-d" style="max-width:480px">
+        <title id="f22-t">As camadas de uma empresa que tem bitcoin</title>
+        <desc id="f22-d">Cinco camadas, da mais protegida para a menos protegida: obrigações, preferenciais sénior (STRF), a preferencial STRC, as preferenciais júnior (STRK, STRD, STRE) e as ações ordinárias (MSTR). Os pagamentos descem, e quem recebe primeiro são as camadas de cima. As perdas sobem, e quem perde primeiro são as camadas de baixo.</desc>
+        <rect x="44" y="8" width="332" height="44" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="210.0" y="25.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Obrigações (dívida)</text><text x="210.0" y="44.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Juros e devolução do capital</text><rect x="44" y="62" width="332" height="44" rx="12" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="210.0" y="79.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Preferenciais sénior · STRF</text><text x="210.0" y="98.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Ficam acima do STRC</text><rect x="44" y="116" width="332" height="44" rx="12" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="210.0" y="133.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Preferencial intermédia · STRC</text><text x="210.0" y="152.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">O exemplo central do módulo</text><rect x="44" y="170" width="332" height="44" rx="12" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="210.0" y="187.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Preferenciais júnior · STRK, STRD, STRE</text><text x="210.0" y="206.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Ficam abaixo do STRC</text><rect x="44" y="224" width="332" height="44" rx="12" fill="#fdeeee" stroke="#991b1b" stroke-width="2"/><text x="210.0" y="241.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Ações ordinárias · MSTR</text><text x="210.0" y="260.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Ficam com o que sobra</text><line x1="24" y1="14" x2="24" y2="268" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="19,262 29,262 24,272" fill="#0a0a0a"/><line x1="396" y1="266" x2="396" y2="18" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="391,24 401,24 396,14" fill="#0a0a0a"/><text x="10" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#525252" transform="rotate(-90 10 140)">recebem primeiro</text><text x="410" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#525252" transform="rotate(-90 410 140)">perdem primeiro</text>
+      </svg>
+      <figcaption>A ordem dos pagamentos desce e a ordem das perdas sobe. O STRC fica no meio, segundo a Strategy.</figcaption>
+    </figure>
+    <h2>Um exemplo com números</h2>
+    <p>Imagine-se uma empresa inventada, com bitcoin que vale 100, obrigações de 20, preferenciais de 30 e ações ordinárias que valem os 50 restantes. O que acontece quando o bitcoin cai?</p>
+    <figure class="fig">
+      <div class="fig-tabs" role="group" aria-label="Escolher o caso" hidden>
+        <button type="button" data-fig-show="f22b-s1" aria-pressed="true">No início</button><button type="button" data-fig-show="f22b-s2" aria-pressed="false">Cai 30 %</button><button type="button" data-fig-show="f22b-s3" aria-pressed="false">Cai 60 %</button>
+      </div>
+      <svg viewBox="0 0 420 166" role="img" aria-labelledby="f22b-t f22b-d" style="max-width:480px">
+        <title id="f22b-t">O que cada camada recebe quando o bitcoin cai</title>
+        <desc id="f22b-d">Uma empresa inventada tem bitcoin que vale 100, obrigações de 20, preferenciais de 30 e ações ordinárias que valem 50. No início, cada camada vale o que valia. Quando o bitcoin cai 30 por cento, as ações ordinárias passam a valer 20, e as outras camadas ficam iguais. Quando cai 60 por cento, as ações ordinárias valem zero e as preferenciais recebem 20 dos 30.</desc>
+        <g id="f22b-s1" data-fig-state><text x="8" y="38" font-size="14" font-weight="700" fill="#0a0a0a">Obrigações</text><rect x="124" y="14" width="80" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="14" width="80" height="34" rx="6" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="214" y="37" font-size="14" font-weight="700" fill="#0a0a0a">20 de 20</text><text x="8" y="88" font-size="14" font-weight="700" fill="#0a0a0a">Preferenciais</text><rect x="124" y="64" width="120" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="64" width="120" height="34" rx="6" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="254" y="87" font-size="14" font-weight="700" fill="#0a0a0a">30 de 30</text><text x="8" y="138" font-size="14" font-weight="700" fill="#0a0a0a">Ordinárias</text><rect x="124" y="114" width="200" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="114" width="200" height="34" rx="6" fill="#fdeeee" stroke="#991b1b" stroke-width="2"/><text x="334" y="137" font-size="14" font-weight="700" fill="#0a0a0a">50 de 50</text></g><g id="f22b-s2" data-fig-state style="display:none"><text x="8" y="38" font-size="14" font-weight="700" fill="#0a0a0a">Obrigações</text><rect x="124" y="14" width="80" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="14" width="80" height="34" rx="6" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="214" y="37" font-size="14" font-weight="700" fill="#0a0a0a">20 de 20</text><text x="8" y="88" font-size="14" font-weight="700" fill="#0a0a0a">Preferenciais</text><rect x="124" y="64" width="120" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="64" width="120" height="34" rx="6" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="254" y="87" font-size="14" font-weight="700" fill="#0a0a0a">30 de 30</text><text x="8" y="138" font-size="14" font-weight="700" fill="#0a0a0a">Ordinárias</text><rect x="124" y="114" width="200" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="114" width="80" height="34" rx="6" fill="#fdeeee" stroke="#991b1b" stroke-width="2"/><text x="334" y="137" font-size="14" font-weight="700" fill="#0a0a0a">20 de 50</text></g><g id="f22b-s3" data-fig-state style="display:none"><text x="8" y="38" font-size="14" font-weight="700" fill="#0a0a0a">Obrigações</text><rect x="124" y="14" width="80" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="14" width="80" height="34" rx="6" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="214" y="37" font-size="14" font-weight="700" fill="#0a0a0a">20 de 20</text><text x="8" y="88" font-size="14" font-weight="700" fill="#0a0a0a">Preferenciais</text><rect x="124" y="64" width="120" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="124" y="64" width="80" height="34" rx="6" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="254" y="87" font-size="14" font-weight="700" fill="#0a0a0a">20 de 30</text><text x="8" y="138" font-size="14" font-weight="700" fill="#0a0a0a">Ordinárias</text><rect x="124" y="114" width="200" height="34" rx="6" fill="none" stroke="#a3a3a3" stroke-width="1.5" stroke-dasharray="5 4"/><text x="334" y="137" font-size="14" font-weight="700" fill="#0a0a0a">0 de 50</text></g>
+      </svg>
+      <figcaption>O contorno a tracejado é o valor inicial de cada camada, e a parte colorida é o que recebe. A perda começa pelas ações ordinárias.</figcaption>
+    </figure>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Situação</th><th class="num">Valor do bitcoin</th><th class="num">Obrigações</th><th class="num">Preferenciais</th><th class="num">Ordinárias</th></tr></thead>
+        <tbody><tr><td>No início</td><td class="num">100</td><td class="num">20</td><td class="num">30</td><td class="num">50</td></tr><tr><td>O bitcoin cai 30 %</td><td class="num">70</td><td class="num">20</td><td class="num">30</td><td class="num">20</td></tr><tr><td>O bitcoin cai 60 %</td><td class="num">40</td><td class="num">20</td><td class="num">20</td><td class="num">0</td></tr></tbody>
+      </table>
+    </div>
+    <p>Com uma queda de 30 %, as ações ordinárias perdem 60 % do valor e as preferenciais não perdem nada. Só com uma queda de 60 % é que as ações ordinárias chegam a zero e as preferenciais começam a perder. É isto que significa «reduzir a oscilação» para quem tem preferenciais: a oscilação não desaparece, passa para quem está por baixo. E há um limite: se a queda for grande o suficiente, as preferenciais também perdem.</p>
+    <p>O exemplo é simples de propósito. Ignora o dinheiro em caixa, outras dívidas e o negócio da empresa, e supõe que o valor do bitcoin é o valor da empresa. Também ignora o facto de os dividendos se pagarem em dólares, num dia certo, o que é outro problema, tratado na lição 2.4. E a hierarquia do exemplo vale para o valor, mas, no dia a dia, o preço de mercado de cada título também sobe e desce com a confiança dos investidores, e não só com o bitcoin.</p>
+    <h2>Onde fica o STRC</h2>
+    <p>Segundo a Strategy, as obrigações ficam à frente das ações preferenciais, o STRF é sénior ao STRC, e o STRK, o STRE e o STRD são júnior. O STRC fica, portanto, a meio. A empresa escolhe e muda esta mistura ao longo do tempo: pode emitir, parar ou retirar cada camada. Retirar uma camada sénior reforça a posição do STRC, mas gasta dinheiro. Emitir uma camada júnior põe mais capital por baixo, mas traz dividendos e condições próprias.</p>
+    <p>As ações ordinárias, a MSTR, servem de colchão. Segundo a Strategy, a estrutura leva mais da oscilação do bitcoin, e do ganho possível, para as ações ordinárias. A Pettigrew diz que a MSTR costuma oscilar entre 1,2 e 2 vezes o que oscila o bitcoin, ou seja, mais. <!-- [VERIFICAR] Confirmar o intervalo de 1,2× a 2× da volatilidade da MSTR em relação ao bitcoin (Pettigrew, novembro de 2025). --> Quem compra ações ordinárias aceita, assim, o papel de amortecedor: ganha mais quando corre bem e perde primeiro quando corre mal.</p>
+    <div class="callout key">
+      <span class="tag">Ideia-chave</span>
+      Uma empresa financia-se por camadas, e cada camada tem um lugar na fila: os pagamentos descem e as perdas sobem. O crédito digital oscila menos do que o bitcoin porque há camadas por baixo a receber as perdas primeiro, mas a proteção acaba quando essas camadas se esgotam.
+    </div>
+    <h2>Verificação</h2>
+
+    <fieldset class="quiz" data-answer="2">
+      <legend>Quando o valor de uma empresa cai, quem perde primeiro?</legend>
+      <label class="opt"><input type="radio" name="q1"><span>As obrigações</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>As ações preferenciais</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>As ações ordinárias</span></label>
+      <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
+      <div class="feedback" role="status" aria-live="polite"></div>
+      <p class="explanation" hidden>As perdas sobem pela fila: as ações ordinárias absorvem primeiro, e só depois a perda chega às preferenciais e às obrigações.</p>
+    </fieldset>
+
+    <fieldset class="quiz" data-answer="1">
+      <legend>Uma empresa tem bitcoin que vale 100, obrigações de 20 e preferenciais de 30. O bitcoin cai 60 %. O que acontece às preferenciais?</legend>
+      <label class="opt"><input type="radio" name="q2"><span>Não perdem nada, porque são sempre protegidas</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Passam a valer 20, porque as ações ordinárias já não chegam para absorver a queda</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Passam a valer zero</span></label>
+      <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
+      <div class="feedback" role="status" aria-live="polite"></div>
+      <p class="explanation" hidden>Com o bitcoin a valer 40, as obrigações recebem 20 e sobram 20 para as preferenciais, que valiam 30. As ações ordinárias ficam a zero.</p>
+    </fieldset>
+
+    <fieldset class="quiz" data-answer="0">
+      <legend>Segundo a Strategy, onde fica o STRC?</legend>
+      <label class="opt"><input type="radio" name="q3"><span>Abaixo das obrigações e do STRF, e acima do STRK, do STRD, do STRE e das ações ordinárias</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Acima das obrigações</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Abaixo de todas as outras camadas</span></label>
+      <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
+      <div class="feedback" role="status" aria-live="polite"></div>
+      <p class="explanation" hidden>As obrigações e o STRF ficam à frente do STRC. O STRK, o STRE, o STRD e a MSTR ficam atrás.</p>
+    </fieldset>
+
+
+    <h2>Fontes</h2>
+    <ul class="sources">
+      <li>Michael Saylor, «How Strategy Engineers Digital Credit», strategy.com, 29 de setembro de 2026: <a href="https://www.strategy.com/media/articles/how-strategy-engineers-digital-credit" target="_blank" rel="noopener">strategy.com</a>.</li>
+      <li>Matt Pettigrew, «What is Digital Credit?», novembro de 2025: <a href="https://mattpettigrew.medium.com/what-is-digital-credit-350dd74b848d" target="_blank" rel="noopener">Medium</a>.</li>
+    </ul>
+
+    <div class="done-row">
+      <button id="done" class="btn" type="button" aria-pressed="false" data-lesson="2.2">Marcar como concluída</button>
+    </div>
+
+    <nav class="pager" aria-label="Navegação entre lições">
+      <a href="2.1-capital-credito-e-dinheiro.html" rel="prev"><small>← Anterior</small><span>2.1 Capital, crédito e dinheiro</span></a>
+      <a class="next" href="2.3-como-se-fabrica-credito-digital.html" rel="next"><small>Seguinte →</small><span>2.3 Como se fabrica crédito digital</span></a>
+    </nav>
+  </article>
+</main>
+
+<script src="lesson.js"></script>
+</body>
+</html>

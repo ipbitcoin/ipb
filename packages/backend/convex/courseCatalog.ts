@@ -117,7 +117,7 @@ export const ONLINE_COURSES: readonly OnlineCourse[] = [
       pt: "o uso da Bitcoin, a sua regulação e fiscalidade em Portugal",
     },
     folder: "curso-3",
-    hours: 2.5,
+    hours: 3.5,
     number: 3,
     outcomes: {
       en: [

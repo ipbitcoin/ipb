@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Empréstimos com Bitcoin como garantia | Curso 3 | Instituto Português de Bitcoin</title>
-  <meta name="description" content="Lição 1.3 do Curso 3: No fim desta lição, será possível saber como funciona um empréstimo com Bitcoin como garantia, porque é atrativo e quais são os riscos reais.">
+  <title>Empréstimos com bitcoin como garantia | Curso 3 | Instituto Português de Bitcoin</title>
+  <meta name="description" content="Lição 1.3 do Curso 3: No fim desta lição, será possível explicar como funciona um empréstimo com bitcoin como garantia, calcular o LTV e o ponto de liquidação num exemplo, e dizer quais são os riscos.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
@@ -15,100 +15,106 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a href="#curso">← Curso 3 · A Revolução</a>
-    <span class="where">Lição 4 de 14</span>
+    <span class="where">Lição 4 de 22</span>
   </div>
-  <div class="progress" role="progressbar" aria-label="Progresso no curso" aria-valuemin="0" aria-valuemax="14" aria-valuenow="4"><span style="width:28.6%"></span></div>
+  <div class="progress" role="progressbar" aria-label="Progresso no curso" aria-valuemin="0" aria-valuemax="22" aria-valuenow="4"><span style="width:18.2%"></span></div>
 </header>
 
 <main class="page">
   <article>
 
     <p class="eyebrow">Módulo 1 · Usos e adoção · Lição 1.3</p>
-    <h1>Empréstimos com Bitcoin como garantia</h1>
-    <p class="lead">No fim desta lição, será possível saber como funciona um empréstimo com Bitcoin como garantia, porque é atrativo e quais são os riscos reais.</p>
-    <p class="meta"><span>10 min de leitura</span><span>3 perguntas · 1 lista de verificação</span></p>
-
-
+    <h1>Empréstimos com bitcoin como garantia</h1>
+    <p class="lead">No fim desta lição, será possível explicar como funciona um empréstimo com bitcoin como garantia, calcular o LTV e o ponto de liquidação num exemplo, e dizer quais são os riscos.</p>
+    <p class="meta"><span>8 min de leitura</span><span>3 perguntas</span></p>
     <h2>A ideia</h2>
-    <p>Quem precisa de euros tem duas opções, vender o Bitcoin ou usá-lo como <strong>garantia</strong> (<em>colateral</em>) de um empréstimo. Com a segunda, continua-se dono do Bitcoin e recebe-se dinheiro, que depois se devolve com juros. Se não for devolvido, o credor fica com a garantia.</p>
+    <p>Quem precisa de euros tem duas opções. Pode vender o bitcoin, ou pode usá-lo como <strong>garantia</strong> (<em>colateral</em>) de um empréstimo. No segundo caso, continua a ser dono do bitcoin, recebe dinheiro e tem de o devolver com juros. Se não o devolver, o credor fica com a garantia. A atração é evitar vender: quem acredita que o bitcoin vai valer mais não quer desfazer-se dele, e quem teria uma mais-valia a pagar adia-a.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th></th><th>Vender</th><th>Empréstimo com garantia</th></tr></thead>
-        <tbody>
-          <tr><td>Recebem-se euros</td><td>Sim, de imediato</td><td>Sim, uma parte do valor</td></tr>
-          <tr><td>Mantém-se o Bitcoin</td><td>Não</td><td>Sim, se o empréstimo for pago</td></tr>
-          <tr><td>Impostos</td><td>Pode haver mais-valia</td><td>Em regra, o empréstimo não é venda. Mas pode ser, se a garantia for liquidada <!-- [VERIFICAR] junto de contabilista. --></td></tr>
-          <tr><td>Risco principal</td><td>Perder subidas futuras</td><td>Liquidação, falência do credor, juros</td></tr>
-        </tbody>
+        <tbody><tr><td>Recebem-se euros</td><td>Sim, de imediato, pelo valor total</td><td>Sim, mas só uma parte do valor da garantia</td></tr><tr><td>Mantém-se o bitcoin</td><td>Não</td><td>Sim, se o empréstimo for pago</td></tr><tr><td>Impostos</td><td>Pode haver mais-valia</td><td>Em regra, pedir o empréstimo não é vender. Se a garantia for liquidada, conta como uma venda <!-- [VERIFICAR] junto de contabilista. --></td></tr><tr><td>Custos</td><td>Taxa da venda</td><td>Juros, mais comissões da plataforma</td></tr><tr><td>Risco principal</td><td>Perder as subidas futuras</td><td>Perder a garantia, falência do credor e juros</td></tr></tbody>
       </table>
     </div>
     <h2>Como funciona</h2>
     <ol>
-      <li>Entrega-se Bitcoin ao credor como garantia (normalmente através de uma plataforma).</li>
-      <li>Recebe-se um empréstimo de uma percentagem do valor (o <strong>LTV</strong>, <em>loan-to-value</em>), por exemplo 40% a 50%.</li>
-      <li>Pagam-se juros. Quando tudo é devolvido, recupera-se o Bitcoin.</li>
-      <li>Se o preço cair e o rácio piorar, o credor pede mais garantia (<em>margin call</em>). Se não for dada, o credor <strong>liquida</strong> uma parte ou todo o Bitcoin.</li>
+      <li><strong>Entrega-se o bitcoin ao credor</strong> como garantia, normalmente através de uma plataforma.</li>
+      <li><strong>Recebe-se uma parte do valor.</strong> A percentagem chama-se <strong>LTV</strong> (<em>loan-to-value</em>), por exemplo 40 % a 50 %. Com 10.000 € em bitcoin e um LTV de 50 %, recebem-se 5.000 €.</li>
+      <li><strong>Pagam-se juros</strong> enquanto o empréstimo durar. Quando tudo é devolvido, recupera-se o bitcoin.</li>
+      <li><strong>Se o preço cair, o LTV sobe.</strong> A garantia passa a valer menos, e o empréstimo pesa mais em relação a ela. O credor pede então mais garantia (<em>margin call</em>). Se não a receber, <strong>liquida</strong> uma parte ou todo o bitcoin, ou seja, vende-o.</li>
     </ol>
+    <h2>Um exemplo com números</h2>
+    <p>O Tomás dá como garantia 10.000 € em bitcoin e recebe 5.000 €, com um LTV de 50 %. Suponha-se que a plataforma liquida a garantia quando o LTV chega a 80 %. Os valores são inventados, e cada plataforma fixa os seus.</p>
+    <figure class="fig">
+      <svg viewBox="0 0 420 216" role="img" aria-labelledby="f13-t f13-d" style="max-width:480px">
+        <title id="f13-t">O que acontece à garantia quando o preço cai</title>
+        <desc id="f13-d">Barras do valor da garantia de 10.000 euros em bitcoin, com um empréstimo de 5.000 euros. No início, a garantia vale 10.000 euros e o LTV é 50 por cento. Se cai 20 por cento, vale 8.000 euros e o LTV é 62,5 por cento. Se cai 37,5 por cento, vale 6.250 euros e o LTV é 80 por cento, o ponto em que, neste exemplo, a garantia é vendida. Se cai 50 por cento, vale 5.000 euros e o LTV é 100 por cento.</desc>
+        <text x="8" y="36" font-size="14" font-weight="700" fill="#0a0a0a">No início</text><rect x="104" y="14" width="260" height="30" rx="6" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="112" y="34" font-size="13" font-weight="600" fill="#0a0a0a">10.000 €</text><text x="404" y="34" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 50 %</text><text x="8" y="80" font-size="14" font-weight="700" fill="#0a0a0a">Cai 20 %</text><rect x="104" y="58" width="208" height="30" rx="6" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="112" y="78" font-size="13" font-weight="600" fill="#0a0a0a">8.000 €</text><text x="404" y="78" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 62,5 %</text><text x="8" y="124" font-size="14" font-weight="700" fill="#0a0a0a">Cai 37,5 %</text><rect x="104" y="102" width="162" height="30" rx="6" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="112" y="122" font-size="13" font-weight="600" fill="#0a0a0a">6.250 €</text><text x="404" y="122" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 80 %</text><text x="8" y="168" font-size="14" font-weight="700" fill="#0a0a0a">Cai 50 %</text><rect x="104" y="146" width="130" height="30" rx="6" fill="#fdeeee" stroke="#991b1b" stroke-width="2"/><text x="112" y="166" font-size="13" font-weight="600" fill="#0a0a0a">5.000 €</text><text x="404" y="166" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 100 %</text><line x1="234" y1="6" x2="234" y2="190" stroke="#991b1b" stroke-width="2" stroke-dasharray="5 4"/><text x="234" y="204" text-anchor="middle" font-size="12" font-weight="600" fill="#991b1b">o empréstimo: 5.000 €</text>
+      </svg>
+      <figcaption>Um exemplo com números inventados. O empréstimo de 5.000 € não muda, mas a garantia encolhe, e o LTV sobe até ao ponto de liquidação (aqui, 80 %).</figcaption>
+    </figure>
+    <p>Para o LTV chegar a 80 %, a garantia tem de valer 5.000 ÷ 0,8 = 6.250 €, ou seja, o bitcoin tem de cair 37,5 %. Uma queda destas já aconteceu várias vezes, em poucas semanas. Se isso acontecer, a plataforma vende o bitcoin do Tomás para cobrir o empréstimo, e o Tomás perde o bitcoin e fica só com os 5.000 € que já gastou. Os juros também contam, porque aumentam o que se deve e fazem o LTV subir mesmo sem o preço mexer.</p>
+    <h2>Quem empresta</h2>
+    <p>Há duas famílias. As <strong>plataformas centralizadas</strong> são empresas que guardam a garantia e decidem os termos. As <strong>finanças descentralizadas</strong> (DeFi, lição 4.4 do Curso 2) fazem o mesmo com contratos inteligentes: a garantia fica trancada num programa, e a liquidação é automática, sem que ninguém possa negociar. Nas primeiras, o risco é a empresa. Nas segundas, é o código e a falta de recurso se algo falhar.</p>
     <h2>Os riscos</h2>
     <div class="cards two">
-      <div class="card"><span class="n">RISCO 1</span><h3>Liquidação</h3><p>Se o preço do Bitcoin cai depressa, é possível perder a garantia, no pior momento.</p></div>
-      <div class="card"><span class="n">RISCO 2</span><h3>Contraparte</h3><p>Em 2022, plataformas como a Celsius e a BlockFi, que emprestavam e guardavam Bitcoin de clientes, faliram. A garantia fica com o credor.</p></div>
-      <div class="card"><span class="n">RISCO 3</span><h3>Reutilização</h3><p>Alguns credores reutilizam as garantias dos clientes para outros negócios. Se correr mal, não estão onde se pensava.</p></div>
-      <div class="card"><span class="n">RISCO 4</span><h3>Timing</h3><p>Pedir um empréstimo num máximo de mercado é pedir problemas. Se o preço cai 50%, a garantia vale metade.</p></div>
+      <div class="card"><span class="n">RISCO 1</span><h3>Liquidação</h3><p>Se o preço cai depressa, a garantia pode ser vendida no pior momento, e perde-se o bitcoin. Foi o que o exemplo acima mostrou.</p></div>
+      <div class="card"><span class="n">RISCO 2</span><h3>Contraparte</h3><p>Em 2022, plataformas como a Celsius, a BlockFi e a Voyager, que emprestavam e guardavam bitcoin de clientes, entraram em insolvência. Quem lá tinha bitcoin passou a ser credor numa falência, com a esperança de receber só parte do valor. <!-- [VERIFICAR] Confirmar as datas e a situação dos credores da Celsius, BlockFi e Voyager com fontes primárias. --></p></div>
+      <div class="card"><span class="n">RISCO 3</span><h3>Reutilização</h3><p>Alguns credores reutilizam as garantias dos clientes noutros negócios. Se esses negócios correrem mal, a garantia pode já não estar com o credor.</p></div>
+      <div class="card"><span class="n">RISCO 4</span><h3>Timing</h3><p>Pedir o empréstimo quando o preço está no máximo deixa pouco espaço para uma queda. Em ciclos anteriores, o preço caiu 75 % ou mais, e uma queda dessas passa muito além do ponto de liquidação.</p></div>
     </div>
     <div class="callout warning">
       <span class="tag">Atenção</span>
-      <p>Um empréstimo com garantia em Bitcoin amplifica o risco. Ganha-se se o preço sobe, mas pode perder-se muito mais depressa se descer. É um produto para quem sabe o que faz e tem folga. Para a maioria, vender ou simplesmente não pedir é mais seguro.</p>
+      <p>Um empréstimo com garantia em bitcoin aumenta o risco. Se o dinheiro for usado para comprar mais bitcoin, os ganhos e as perdas ficam maiores, e uma queda do preço pode fazer perder a garantia muito depressa. É um produto para quem sabe o que faz e tem folga. Para a maioria, vender, ou simplesmente não pedir, costuma ser mais seguro.</p>
     </div>
-    <h2>Se alguma vez for considerado</h2>
-    <ul class="checklist">
-      <li><label><input type="checkbox" id="c-1-3-1-1"><span>Sei exatamente o LTV e o preço a que seria liquidado.</span></label></li>
-      <li><label><input type="checkbox" id="c-1-3-1-2"><span>Sei quem guarda o meu Bitcoin e se o pode reutilizar.</span></label></li>
-      <li><label><input type="checkbox" id="c-1-3-1-3"><span>A plataforma está autorizada na UE e posso verificá-lo no registo da ESMA.</span></label></li>
-      <li><label><input type="checkbox" id="c-1-3-1-4"><span>Tenho folga para dar mais garantia sem ser forçado a vender.</span></label></li>
-      <li><label><input type="checkbox" id="c-1-3-1-5"><span>Falei com um contabilista sobre o enquadramento fiscal.</span></label></li>
+    <h2>O que confirmar antes de pedir um empréstimo</h2>
+    <ul>
+      <li><strong>O LTV e o preço de liquidação.</strong> Convém saber exatamente a que preço a garantia seria vendida.</li>
+      <li><strong>Quem guarda o bitcoin.</strong> E se essa entidade o pode reutilizar.</li>
+      <li><strong>A autorização da plataforma.</strong> Tem de estar autorizada na UE, o que se confirma no registo da ESMA.</li>
+      <li><strong>A folga.</strong> Convém poder dar mais garantia sem ser forçado a vender.</li>
+      <li><strong>O enquadramento fiscal.</strong> Convém falar com um contabilista.</li>
     </ul>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      Pedir emprestado com Bitcoin como garantia adia um imposto, mas troca-o por outros riscos, que são liquidação e contraparte.
+      Pedir dinheiro emprestado com bitcoin como garantia evita vender e pode adiar um imposto, mas troca esse custo por outros riscos: a liquidação da garantia, quando o preço cai, e a falência do credor. O LTV é o número que mostra a distância a que se está desse ponto.
     </div>
-    <h2>Verificar o que se aprendeu</h2>
+    <h2>Verificação</h2>
 
-    <fieldset class="quiz" data-answer="0">
-      <legend>O que é o LTV?</legend>
-      <label class="opt"><input type="radio" name="q1"><span>A percentagem do valor da garantia que se recebe como empréstimo</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>A taxa da rede</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>O preço do Bitcoin</span></label>
+    <fieldset class="quiz" data-answer="1">
+      <legend>O Tomás dá 10.000 € em bitcoin como garantia e recebe 5.000 €. Qual é o LTV inicial?</legend>
+      <label class="opt"><input type="radio" name="q1"><span>20 %</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>50 %</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>200 %</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Loan-to-value, ou seja, quanto se pede emprestado em relação ao valor da garantia.</p>
+      <p class="explanation" hidden>O LTV é o empréstimo a dividir pelo valor da garantia: 5.000 ÷ 10.000 = 50 %.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>O que acontece se o preço do Bitcoin cai muito e a garantia não for reforçada?</legend>
-      <label class="opt"><input type="radio" name="q2"><span>Nada</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>O credor pode liquidar a garantia</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>O empréstimo desaparece</span></label>
+      <legend>A plataforma liquida a garantia quando o LTV chega a 80 %. Com um empréstimo de 5.000 €, quanto tem de cair o bitcoin do Tomás?</legend>
+      <label class="opt"><input type="radio" name="q2"><span>20 %</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>37,5 %</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>80 %</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>É o risco de liquidação.</p>
+      <p class="explanation" hidden>A garantia tem de valer 5.000 ÷ 0,8 = 6.250 €, o que corresponde a uma queda de 37,5 % em relação aos 10.000 € iniciais.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="0">
-      <legend>Qual foi um dos riscos que se materializou em 2022?</legend>
-      <label class="opt"><input type="radio" name="q3"><span>Falência de credores com garantias de clientes</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Fecho da rede Bitcoin</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Proibição do Bitcoin na UE</span></label>
+      <legend>Porque é que a falência de plataformas como a Celsius e a BlockFi, em 2022, mostra um risco destes empréstimos?</legend>
+      <label class="opt"><input type="radio" name="q3"><span>Porque a garantia, uma vez entregue, fica sob controlo do credor, e pode perder-se se ele falir</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Porque o bitcoin deixou de funcionar</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Porque a lei proibiu os empréstimos</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Celsius, BlockFi e outros faliram e muitos clientes ficaram sem acesso.</p>
+      <p class="explanation" hidden>Quem entrega bitcoin como garantia confia no credor. Se este falir, quem lá tinha bitcoin torna-se um credor entre outros.</p>
     </fieldset>
 
 
     <h2>Fontes</h2>
     <ul class="sources">
-      <li>Casos Celsius e BlockFi (2022): comunicados de falência e imprensa financeira. <!-- [VERIFICAR] com fontes primárias. --></li>
-      <li>Registo de prestadores de serviços de criptoativos da ESMA: <a href="https://www.esma.europa.eu" target="_blank" rel="noopener">esma.europa.eu</a>.</li>
+      <li><a href="https://www.esma.europa.eu" target="_blank" rel="noopener">ESMA</a>: registos de prestadores de serviços de criptoativos.</li>
+      <li>Lição 4.4 do Curso 2, «Altcoins, DeFi e contratos inteligentes».</li>
     </ul>
 
     <div class="done-row">
