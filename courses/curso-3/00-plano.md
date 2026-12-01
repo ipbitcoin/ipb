@@ -5,18 +5,18 @@ Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos rea
 Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recomendações de compra nem previsões de preço.
 
 ## Módulo 0 · Início
-- 0.1 Antes de começar (9 min)
+- 0.1 Antes de começar (6 min)
 
 ## Módulo 1 · Usos e adoção
-- 1.1 Pagar e receber com Bitcoin (10 min)
+- 1.1 Pagar e receber com Bitcoin (13 min)
 - 1.2 Poupar a longo prazo (11 min)
 - 1.3 Empréstimos com Bitcoin como garantia (8 min)
 - 1.4 ETFs, empresas e Estados (9 min)
-- 1.5 Adoção e transição: posições (10 min)
+- 1.5 Adoção e transição (10 min)
 
 ## Módulo 2 · Crédito digital
 - 2.1 Capital, crédito e dinheiro (9 min)
-- 2.2 A estrutura de capital: quem recebe primeiro (8 min)
+- 2.2 A estrutura de capital (8 min)
 - 2.3 Como se fabrica crédito digital (8 min)
 - 2.4 De onde vem o rendimento (9 min)
 - 2.5 Do crédito ao dinheiro digital (9 min)

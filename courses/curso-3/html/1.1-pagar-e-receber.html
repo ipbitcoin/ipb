@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pagar e receber com Bitcoin | Curso 3 | Instituto Português de Bitcoin</title>
-  <meta name="description" content="Lição 1.1 do Curso 3: No fim desta lição, será possível dizer como se paga e como se recebe com bitcoin, na camada base e na Lightning, onde isso faz sentido, quanto custa e o que acontece, para efeitos fiscais, quando se gasta bitcoin.">
+  <meta name="description" content="Lição 1.1 do Curso 3: No fim desta lição, será possível explicar como se paga e se recebe com bitcoin, na camada base e na camada Lightning, e o que acontece, para efeitos fiscais, quando se gasta.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
@@ -25,10 +25,10 @@
 
     <p class="eyebrow">Módulo 1 · Usos e adoção · Lição 1.1</p>
     <h1>Pagar e receber com Bitcoin</h1>
-    <p class="lead">No fim desta lição, será possível dizer como se paga e como se recebe com bitcoin, na camada base e na Lightning, onde isso faz sentido, quanto custa e o que acontece, para efeitos fiscais, quando se gasta bitcoin.</p>
-    <p class="meta"><span>10 min de leitura</span><span>3 perguntas</span></p>
-    <h2>Pagar com bitcoin é escolher entre duas redes</h2>
-    <p>O bitcoin circula por duas vias, e quase tudo o que se diz sobre «pagar com bitcoin» depende de qual delas se usa. A primeira é a <strong>camada base</strong> (<em>on-chain</em>): o pagamento é uma transação registada na blockchain, que os mineradores incluem num bloco. A segunda é a <strong>Lightning</strong>: uma rede de canais construída por cima da blockchain, onde os pagamentos se fazem entre utilizadores sem passarem por ela. As duas movem o mesmo bitcoin. Diferem no preço, na rapidez e naquilo para que servem.</p>
+    <p class="lead">No fim desta lição, será possível explicar como se paga e se recebe com bitcoin, na camada base e na camada Lightning, e o que acontece, para efeitos fiscais, quando se gasta.</p>
+    <p class="meta"><span>13 min de leitura</span><span>3 perguntas</span></p>
+    <h2>Duas vias para pagar com bitcoin</h2>
+    <p>Há duas vias para pagar com bitcoin, e quase tudo o que se diz sobre o assunto depende da que se usa. Na <strong>camada base</strong> (<em>on-chain</em>), o pagamento é uma transação que fica registada na blockchain, depois de um minerador a incluir num bloco. Na <strong>Lightning</strong>, os pagamentos passam por canais abertos entre utilizadores, e não são registados um a um na blockchain. Nas duas vias, o que se move é o mesmo bitcoin. O que muda é o custo, a rapidez e o tipo de pagamento a que cada uma se adequa.</p>
     <figure class="fig">
       <div class="fig-tabs" role="group" aria-label="Escolher o caso" hidden>
         <button type="button" data-fig-show="f11-s1" aria-pressed="true">On-chain</button><button type="button" data-fig-show="f11-s2" aria-pressed="false">Lightning</button>
@@ -43,69 +43,73 @@
     <div class="table-wrap">
       <table>
         <thead><tr><th></th><th>On-chain</th><th>Lightning</th></tr></thead>
-        <tbody><tr><td>Rapidez</td><td>Cerca de dez minutos até ao primeiro bloco. Quanto maior o valor, mais confirmações convém esperar</td><td>Segundos</td></tr><tr><td>Custo</td><td>Uma taxa que depende do tamanho da transação em bytes e do aperto da fila, e não do valor enviado. Pode ser pequena ou pesada, consoante o momento</td><td>Muito baixo. Cada nó do caminho cobra uma fração mínima</td></tr><tr><td>Serve para</td><td>Valores maiores, poupança e pagamentos sem pressa</td><td>Pagamentos pequenos e frequentes</td></tr><tr><td>Fica registado</td><td>Sim, para sempre, de forma pública</td><td>Não. Só se regista a abertura e o fecho do canal</td></tr><tr><td>Limite principal</td><td>A fila e o espaço dos blocos</td><td>Liquidez dos canais e gestão da carteira</td></tr></tbody>
+        <tbody><tr><td>Rapidez</td><td>Cerca de dez minutos</td><td>Segundos</td></tr><tr><td>Custo</td><td>Uma taxa que não depende do valor enviado, e que sobe quando a rede está congestionada</td><td>Muito baixo</td></tr><tr><td>Serve para</td><td>Valores maiores e pagamentos sem pressa</td><td>Pagamentos pequenos e frequentes</td></tr><tr><td>Fica registado</td><td>Sim, de forma pública e permanente</td><td>Não, só a abertura e o fecho do canal</td></tr></tbody>
       </table>
     </div>
-    <p>Um exemplo com números inventados. O Tomás quer pagar 3 € de café à Teresa. On-chain, se a rede estiver cheia, a taxa pode ser maior do que o café, e o pagamento só fica confirmado daqui a um quarto de hora. Na Lightning, o café fica pago em segundos, por uma fração de cêntimo. Já para pagar 2.000 € de uma renda, a lógica inverte-se: on-chain, a taxa é a mesma de um pagamento pequeno e a confirmação num bloco dá mais segurança do que um canal.</p>
+    <p>A via depende do que se paga. Se o Tomás pagar um café de 3 € à Teresa, a Lightning é a escolha natural, porque fica pago em segundos, por uma fração de cêntimo. On-chain, a taxa pode ser maior do que o café, e o pagamento pode demorar um quarto de hora. Já numa viagem de 2.000 €, a taxa pesa pouco, porque não depende do valor, e compensa esperar pela confirmação, porque depois o pagamento fica registado na blockchain.</p>
     <h2>Receber</h2>
-    <ol>
-      <li><strong>Escolher o tipo de pagamento.</strong> Na carteira, abrir <em>Receber</em>. On-chain, a carteira mostra um endereço novo. Na Lightning, cria uma <strong>fatura</strong>, que é um pedido de pagamento com o valor e o prazo já fixados.</li>
-      <li><strong>Passar os dados com cuidado.</strong> Mostrar o código QR, ou enviar o endereço ou a fatura por um canal em que se confie. Se alguém trocar o endereço pelo caminho, o pagamento vai para outra pessoa e não volta.</li>
-      <li><strong>Esperar a confirmação.</strong> Na Lightning, o pagamento chega em segundos. On-chain, aparece quase de imediato como <em>por confirmar</em>, e fica confirmado quando entra num bloco.</li>
-    </ol>
-    <p>Uma carteira de autocustódia (lição 5.3 do Curso 2) recebe pagamentos sem pedir licença a ninguém. Uma carteira <em>custodial</em> é mais fácil de usar, mas quem guarda o bitcoin é o fornecedor, e o saldo depende dele. Um negócio que queira receber com regularidade usa um serviço que cria as faturas e, se quiser, converte o valor para euros. Há soluções de código aberto, como o BTCPay Server, que o comerciante pode alojar. <!-- [VERIFICAR] Confirmar se o IPB quer referir soluções de comerciante específicas. --></p>
+    <p>Para receber bitcoin, é preciso dar a quem vai pagar a indicação de para onde enviar o dinheiro, e essa indicação muda conforme a via. On-chain, é um <strong>endereço</strong>, uma sequência de letras e números criada pela carteira de quem recebe, que faz o papel de um IBAN. Na Lightning, é uma <strong>fatura</strong>, um pedido de pagamento que já traz o valor e o prazo para pagar. O endereço e a fatura costumam passar-se por <strong>código QR</strong>, que a carteira de quem paga lê.</p>
+    <p>A rapidez com que o dinheiro chega também depende da via. Na Lightning, o pagamento chega em segundos. On-chain, o pagamento só fica confirmado quando um minerador o inclui num bloco, o que demora, em média, cerca de dez minutos, e pode demorar mais se a rede estiver congestionada.</p>
+    <p>Receber depende ainda de quem guarda as chaves da carteira (lição 5.3 do Curso 2). Numa carteira de <strong>autocustódia</strong>, as chaves ficam com quem a usa, e por isso o bitcoin é só dessa pessoa e ninguém tem de autorizar o que se recebe ou se gasta. Numa carteira <em>custodial</em>, as chaves ficam com uma empresa, que guarda o bitcoin em nome do cliente. É mais fácil de usar, mas o saldo depende dessa empresa. Se ela falhar, ou bloquear a conta, quem a usa fica sem acesso ao bitcoin. Uma loja que receba bitcoin com frequência costuma recorrer a um serviço que cria uma fatura para cada compra e, se o comerciante quiser, converte o valor para euros, para não ficar exposto à variação do preço. <!-- [VERIFICAR] Confirmar se o IPB quer referir soluções de comerciante específicas. --></p>
     <h2>Pagar</h2>
-    <ol>
-      <li><strong>Ler o código QR</strong>, ou colar o endereço ou a fatura.</li>
-      <li><strong>Confirmar no ecrã</strong> o valor, o destinatário e a taxa. Depois de enviado, o pagamento não se reverte.</li>
-      <li><strong>Enviar.</strong> Na Lightning, fica concluído de imediato. On-chain, passa à fila e fica registado quando um bloco o incluir.</li>
-    </ol>
+    <p>Quem paga lê o código QR na sua carteira, ou cola o endereço ou a fatura, confere o valor, o destinatário e a taxa, e envia. A partir daí, não há volta a dar. Um pagamento em bitcoin não se reverte, e não há um banco a quem pedir o dinheiro de volta. Na Lightning, o pagamento fica concluído quase de imediato. On-chain, espera numa fila até um bloco o incluir.</p>
     <div class="callout warning">
       <span class="tag">Cuidados antes de enviar</span>
-      <p>Há programas maliciosos que trocam, na área de transferência, o endereço copiado pelo do atacante. Por isso, convém comparar o endereço <strong>completo</strong> no ecrã da carteira, e não só o princípio e o fim. Se o valor for grande, convém fazer primeiro um envio de teste com uma quantia pequena. E não há botão de desfazer.</p>
+      <p>Alguns programas maliciosos trocam, ao colar, o endereço copiado pelo endereço do atacante. Por isso, convém comparar o endereço <strong>completo</strong> no ecrã da carteira, e não apenas o princípio e o fim. Se o valor for grande, convém enviar primeiro uma quantia pequena, como teste. Depois de enviado, o pagamento não se pode desfazer.</p>
     </div>
-    <h2>Onde se aceita, e porque é difícil</h2>
-    <p>Alguns comerciantes, plataformas e serviços de pagamento aceitam bitcoin, mas são uma minoria, e em Portugal nenhum comerciante é obrigado a aceitá-lo. Há caixas automáticas em algumas cidades, que costumam cobrar taxas e margens elevadas. O mapa muda depressa, e um bom ponto de partida é o BTC Map. <!-- [VERIFICAR] Estado atual da aceitação em Portugal. --> Nos Estados Unidos, a Block (Square) começou a permitir pagamentos em bitcoin na Lightning nos terminais de comerciantes em outubro de 2025, e a River estima que a Lightning tenha movido, em novembro de 2025, cerca de 1,17 mil milhões de dólares em 5,2 milhões de transações. <!-- [VERIFICAR] Square (outubro de 2025) e volume de novembro de 2025 segundo a River; confirmar nas fontes originais. --> É um volume real, mas pequeno face aos meios de pagamento comuns.</p>
-    <p>A dificuldade não está na interface. As carteiras de hoje já se usam como qualquer aplicação de pagamentos. O que falta é <strong>liquidez</strong>, no sentido de haver sítios onde gastar. E há um segundo travão, que é o imposto: quem recebe bitcoin como ordenado ou como pagamento tem de o declarar, e quem o gasta vende-o, como se explica a seguir.</p>
-    <h2>Remessas</h2>
-    <p>As remessas, o dinheiro que quem emigrou envia à família, são o uso que mais se cita. Segundo o Banco Mundial, enviar 200 dólares custava em média 6,49 % do valor no primeiro trimestre de 2025, e o objetivo do G20 é chegar a 5 %. <!-- [VERIFICAR] Média global de 6,49 % (Banco Mundial, Remittance Prices Worldwide, 1.º trimestre de 2025); confirmar a última edição. --> Na Lightning, o envio custa quase nada. O custo reaparece nos extremos, na passagem de euros ou dólares para bitcoin e de bitcoin para dinheiro local, com taxas, margens e, nalguns países, restrições. Quem recebe também precisa de uma forma simples de levantar o dinheiro.</p>
-    <p>El Salvador é o caso mais conhecido. Em 2021 tornou o bitcoin moeda de curso legal, e em janeiro de 2025, no acordo com o FMI, passou a ser voluntário para as empresas aceitá-lo. <!-- [VERIFICAR] Alteração de janeiro de 2025 (aceitação voluntária no setor privado); a fonte tem de confirmar o estatuto legal exato. --> Um uso obrigatório por lei não criou, por si só, o hábito de pagar com bitcoin.</p>
+    <h2>Onde se pode pagar com bitcoin</h2>
+    <p>Em Portugal, aceitar bitcoin é uma escolha de cada comerciante. Nenhum é obrigado a fazê-lo, e os que aceitam, entre lojas, plataformas e serviços de pagamento, são ainda uma pequena minoria. Como a lista muda depressa, o BTC Map é um bom ponto de partida para ver o que existe por perto. <!-- [VERIFICAR] Estado atual da aceitação em Portugal. --></p>
+    <p>Lá fora, o quadro é parecido, com números maiores mas ainda pequenos. Nos Estados Unidos, a Block (Square) começou, em outubro de 2025, a permitir que os comerciantes recebam pagamentos em bitcoin pela Lightning nos seus terminais de pagamento. Segundo a River, a Lightning moveu, em novembro de 2025, cerca de 1,17 mil milhões de dólares, em 5,2 milhões de transações, o que dá em média cerca de 225 dólares por transação. <!-- [VERIFICAR] Square (outubro de 2025) e volume de novembro de 2025 segundo a River; confirmar nas fontes originais. --> É um volume real, mas pequeno ao lado dos meios de pagamento habituais.</p>
+    <p>A interface não é o obstáculo, porque as carteiras de hoje usam-se como qualquer aplicação de pagamentos. O que falta são <strong>sítios onde gastar</strong>, e isso só muda com mais comerciantes que aceitem bitcoin e mais clientes dispostos a pagar com ele.</p>
+    <p>Há ainda um segundo travão, o imposto, que pesa em dois momentos diferentes.</p>
+    <ul>
+      <li><strong>Ao receber.</strong> Bitcoin recebido como ordenado, ou como pagamento de um serviço, conta como rendimento, tal como se fosse pago em euros, e tem de ser declarado pelo seu valor em euros na data em que se recebe (categoria A, se for um ordenado, ou B, se for um serviço prestado por conta própria). <!-- [VERIFICAR] Valor em euros à data do recebimento e enquadramento nas categorias A e B; confirmar na lição 3.2 e junto da AT. --></li>
+      <li><strong>Ao gastar.</strong> Para efeitos fiscais, gastar bitcoin é vendê-lo. Se valia mais quando se gastou do que quando se comprou, essa diferença é uma mais-valia, que pode ter de ser declarada e paga, conforme o tempo durante o qual se deteve o bitcoin.</li>
+    </ul>
+    <h2>O bitcoin como moeda legal, em El Salvador</h2>
+    <p>Em 2021, El Salvador aprovou a «Lei do Bitcoin», que entrou em vigor em setembro desse ano e fez do país o primeiro a dar ao bitcoin curso legal, ao lado do dólar. <!-- [VERIFICAR] Lei do Bitcoin aprovada em junho e em vigor desde setembro de 2021; confirmar na fonte. --></p>
+    <p>Curso legal quer dizer que o bitcoin passou a poder ser usado por lei para pagar dívidas e que as empresas passaram, em regra, a ter de o aceitar nos pagamentos, desde que tivessem meios técnicos para isso. Para ajudar a adoção, o Estado criou uma carteira própria, a Chivo, e ofereceu 30 dólares em bitcoin a quem a instalasse. <!-- [VERIFICAR] Obrigatoriedade de aceitação pelas empresas e respetivas exceções; carteira Chivo e bónus de 30 dólares; confirmar na fonte. --></p>
+    <p>O objetivo era fazer do bitcoin um meio de pagamento corrente, e não só um ativo para guardar. Os dados disponíveis apontam para uma utilização baixa no dia a dia, com poucas pessoas e poucas empresas a usá-lo com regularidade. <!-- [VERIFICAR] Inquéritos e estudos sobre a utilização do bitcoin em El Salvador; indicar a fonte e os números antes de publicar. --></p>
+    <p>Em janeiro de 2025, no acordo com o FMI, a aceitação pelas empresas passou a ser voluntária, e o Estado deixou de obrigar as empresas a aceitá-lo. <!-- [VERIFICAR] Alteração de janeiro de 2025 (aceitação voluntária no setor privado); a fonte tem de confirmar o estatuto legal exato. --></p>
+    <p>A lição que costuma tirar-se é que impor o uso por lei não bastou para criar o hábito de pagar com bitcoin. Um meio de pagamento só se impõe se houver razões para o escolher, como ser mais barato, mais rápido ou mais fácil do que as alternativas, e uma lei pode obrigar a aceitá-lo, mas não obriga ninguém a querer usá-lo. Quem defende o bitcoin costuma responder que ele não precisa de ser imposto, e que a adoção que conta é a que nasce da escolha de cada pessoa, como acontece em Portugal, onde nenhum comerciante é obrigado a aceitá-lo.</p>
     <h2>Gastar é vender</h2>
-    <p>Em Portugal, pagar uma compra com bitcoin conta, para efeitos fiscais, como vender esse bitcoin pelo valor do que se comprou. Um exemplo com números inventados. O Tomás comprou 0,01 bitcoin por 300 € e, oito meses depois, usa-o para pagar um computador de 500 €. Para efeitos fiscais, vendeu o bitcoin por 500 €, ou seja, teve uma mais-valia de 200 €, e como o deteve menos de 365 dias, essa mais-valia é, em regra, tributada a 28 %, o que dá 56 €. Se o tivesse detido durante 365 dias ou mais, a mais-valia estaria, em regra, isenta. A lição 3.2 explica as regras e as exceções, e o que convém perguntar a um contabilista.</p>
+    <p>Em Portugal, quando se paga uma compra com bitcoin, o fisco trata a operação como se o bitcoin tivesse sido vendido, e vendido pelo valor em euros do que se comprou. Por isso, gastar bitcoin pode dar origem a imposto, mesmo sem nunca se passar por euros.</p>
+    <p>Veja-se um exemplo, com números inventados. O Tomás comprou 0,01 bitcoin por 300 €. Oito meses depois, usou-o para pagar um computador de 500 €. Para o fisco, o Tomás vendeu o bitcoin por 500 €. Como o comprou por 300 €, teve uma mais-valia de 200 €, que é a diferença entre o preço de venda e o preço de compra.</p>
+    <p>O que acontece a seguir depende do tempo durante o qual o Tomás teve o bitcoin. Como o deteve durante menos de 365 dias, a mais-valia é, em regra, tributada a 28 %, o que dá 56 € de imposto. Se o tivesse detido durante 365 dias ou mais, estaria, em regra, isenta de imposto, embora a operação tivesse de ser declarada. A lição 3.2 explica as regras e as exceções.</p>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      A camada base serve para liquidar e a Lightning para pagar. O que trava os pagamentos com bitcoin é haver poucos sítios onde gastar, e não a interface. E, em Portugal, cada pagamento com bitcoin é também uma venda para efeitos fiscais.
+      Há duas vias para pagar com bitcoin. A camada base serve melhor para valores maiores e pagamentos sem pressa, e a Lightning para pagamentos pequenos e frequentes. O que trava o uso do bitcoin como meio de pagamento é haver poucos sítios onde gastar, e nem uma lei como a de El Salvador resolveu isso. E em Portugal, gastar bitcoin conta como vendê-lo, o que pode dar origem a imposto.
     </div>
     <h2>Verificação</h2>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>O Tomás quer pagar um café de 3 € à Teresa. Qual é, em regra, a melhor via, e porquê?</legend>
-      <label class="opt"><input type="radio" name="q1"><span>On-chain, porque fica registado para sempre</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>Lightning, porque o pagamento é rápido e a taxa é muito baixa</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>Tanto faz, porque a taxa on-chain é sempre igual ao valor</span></label>
+      <legend>O Tomás quer pagar um café de 3 € à Teresa. Que via faz mais sentido?</legend>
+      <label class="opt"><input type="radio" name="q1"><span>A camada base, porque o pagamento fica registado para sempre</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>A Lightning, porque o pagamento chega em segundos e custa uma fração de cêntimo</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>Tanto faz, porque as duas vias custam o mesmo</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Para valores pequenos e frequentes, a Lightning é mais rápida e mais barata. A taxa on-chain depende do tamanho da transação e do estado da fila, e não do valor.</p>
+      <p class="explanation" hidden>Para valores pequenos, a Lightning é mais rápida e mais barata. Na camada base, a taxa não depende do valor, e por isso, num café, pode pesar mais do que ele.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>Porque é que o pagamento com bitcoin ainda não é comum?</legend>
-      <label class="opt"><input type="radio" name="q2"><span>Porque as carteiras são impossíveis de usar</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>Porque há poucos sítios onde gastar, ou seja, falta liquidez</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>Porque a lei proíbe pagar com bitcoin</span></label>
+      <legend>O que mais trava o uso do bitcoin como meio de pagamento?</legend>
+      <label class="opt"><input type="radio" name="q2"><span>As carteiras são demasiado difíceis de usar</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Há poucos sítios onde gastar, e em Portugal nenhum comerciante é obrigado a aceitá-lo</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>A lei portuguesa proíbe pagar com bitcoin</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>As carteiras já são fáceis. O que falta é haver quem aceite bitcoin, e em Portugal nenhum comerciante é obrigado a aceitá-lo.</p>
+      <p class="explanation" hidden>As carteiras já se usam como qualquer aplicação de pagamentos. O que falta são comerciantes que aceitem bitcoin, e em El Salvador nem a obrigação por lei criou o hábito de pagar com ele.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>O Tomás comprou 0,01 bitcoin por 300 € e, oito meses depois, usa-o para pagar um computador de 500 €. Para efeitos fiscais, o que se passou?</legend>
-      <label class="opt"><input type="radio" name="q3"><span>Nada, porque não converteu em euros</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Vendeu o bitcoin por 500 €, teve uma mais-valia de 200 € e, por ter menos de 365 dias, pode pagar 28 %</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Pagou imposto sobre os 500 € inteiros</span></label>
+      <legend>O Tomás comprou 0,01 bitcoin por 300 € e, oito meses depois, usou-o para pagar um computador de 500 €. Para o fisco, o que aconteceu?</legend>
+      <label class="opt"><input type="radio" name="q3"><span>Nada, porque o Tomás não converteu o bitcoin em euros</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Vendeu o bitcoin por 500 €, teve uma mais-valia de 200 € e, como o deteve menos de 365 dias, pode pagar 28 % sobre esses 200 €</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Paga imposto sobre os 500 € inteiros</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Gastar bitcoin é vendê-lo pelo valor do que se compra. A mais-valia é a diferença para o custo, e o tempo de detenção conta.</p>
+      <p class="explanation" hidden>Gastar bitcoin equivale a vendê-lo pelo valor do que se compra. O imposto incide sobre a mais-valia, que é a diferença para o preço de compra, e o tempo de detenção conta.</p>
     </fieldset>
 
 
@@ -113,7 +117,6 @@
     <ul class="sources">
       <li><a href="https://btcmap.org" target="_blank" rel="noopener">BTC Map</a>: mapa de comerciantes.</li>
       <li><a href="https://btcpayserver.org" target="_blank" rel="noopener">BTCPay Server</a>.</li>
-      <li><a href="https://remittanceprices.worldbank.org" target="_blank" rel="noopener">Banco Mundial, Remittance Prices Worldwide</a>, edição do 1.º trimestre de 2025.</li>
       <li>Lições 3.2, 5.3 e 5.5 do Curso 2.</li>
     </ul>
 

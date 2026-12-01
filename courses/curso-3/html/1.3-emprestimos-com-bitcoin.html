@@ -28,7 +28,7 @@
     <p class="lead">No fim desta lição, será possível explicar como funciona um empréstimo com bitcoin como garantia, calcular o LTV e o ponto de liquidação num exemplo, e dizer quais são os riscos.</p>
     <p class="meta"><span>8 min de leitura</span><span>3 perguntas</span></p>
     <h2>A ideia</h2>
-    <p>Quem precisa de euros tem duas opções. Pode vender o bitcoin, ou pode usá-lo como <strong>garantia</strong> (<em>colateral</em>) de um empréstimo. No segundo caso, continua a ser dono do bitcoin, recebe dinheiro e tem de o devolver com juros. Se não o devolver, o credor fica com a garantia. A atração é evitar vender: quem acredita que o bitcoin vai valer mais não quer desfazer-se dele, e quem teria uma mais-valia a pagar adia-a.</p>
+    <p>Quem precisa de euros tem duas opções. Pode vender o bitcoin, ou pode usá-lo como <strong>garantia</strong> (<em>colateral</em>) de um empréstimo. No segundo caso, continua a ser dono do bitcoin, recebe dinheiro e tem de o devolver com juros. Se não o devolver, o credor fica com a garantia. A atração é evitar vender. Quem acredita que o bitcoin vai valer mais não quer desfazer-se dele, e quem teria uma mais-valia a pagar adia-a.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th></th><th>Vender</th><th>Empréstimo com garantia</th></tr></thead>
@@ -40,7 +40,7 @@
       <li><strong>Entrega-se o bitcoin ao credor</strong> como garantia, normalmente através de uma plataforma.</li>
       <li><strong>Recebe-se uma parte do valor.</strong> A percentagem chama-se <strong>LTV</strong> (<em>loan-to-value</em>), por exemplo 40 % a 50 %. Com 10.000 € em bitcoin e um LTV de 50 %, recebem-se 5.000 €.</li>
       <li><strong>Pagam-se juros</strong> enquanto o empréstimo durar. Quando tudo é devolvido, recupera-se o bitcoin.</li>
-      <li><strong>Se o preço cair, o LTV sobe.</strong> A garantia passa a valer menos, e o empréstimo pesa mais em relação a ela. O credor pede então mais garantia (<em>margin call</em>). Se não a receber, <strong>liquida</strong> uma parte ou todo o bitcoin, ou seja, vende-o.</li>
+      <li><strong>Se o preço cair, o LTV sobe.</strong> A garantia passa a valer menos, e o empréstimo pesa mais em relação a ela. O credor pede então mais garantia (<em>margin call</em>). Se não a receber, <strong>liquida</strong> uma parte ou todo o bitcoin, vendendo-o.</li>
     </ol>
     <h2>Um exemplo com números</h2>
     <p>O Tomás dá como garantia 10.000 € em bitcoin e recebe 5.000 €, com um LTV de 50 %. Suponha-se que a plataforma liquida a garantia quando o LTV chega a 80 %. Os valores são inventados, e cada plataforma fixa os seus.</p>
@@ -52,9 +52,9 @@
       </svg>
       <figcaption>Um exemplo com números inventados. O empréstimo de 5.000 € não muda, mas a garantia encolhe, e o LTV sobe até ao ponto de liquidação (aqui, 80 %).</figcaption>
     </figure>
-    <p>Para o LTV chegar a 80 %, a garantia tem de valer 5.000 ÷ 0,8 = 6.250 €, ou seja, o bitcoin tem de cair 37,5 %. Uma queda destas já aconteceu várias vezes, em poucas semanas. Se isso acontecer, a plataforma vende o bitcoin do Tomás para cobrir o empréstimo, e o Tomás perde o bitcoin e fica só com os 5.000 € que já gastou. Os juros também contam, porque aumentam o que se deve e fazem o LTV subir mesmo sem o preço mexer.</p>
+    <p>Para o LTV chegar a 80 %, a garantia tem de valer 5.000 ÷ 0,8 = 6.250 €, e por isso o bitcoin tem de cair 37,5 %. Uma queda destas já aconteceu várias vezes, em poucas semanas. Se isso acontecer, a plataforma vende o bitcoin do Tomás para cobrir o empréstimo, e o Tomás perde o bitcoin e fica só com os 5.000 € que já gastou. Os juros também contam, porque aumentam o que se deve e fazem o LTV subir mesmo sem o preço mexer.</p>
     <h2>Quem empresta</h2>
-    <p>Há duas famílias. As <strong>plataformas centralizadas</strong> são empresas que guardam a garantia e decidem os termos. As <strong>finanças descentralizadas</strong> (DeFi, lição 4.4 do Curso 2) fazem o mesmo com contratos inteligentes: a garantia fica trancada num programa, e a liquidação é automática, sem que ninguém possa negociar. Nas primeiras, o risco é a empresa. Nas segundas, é o código e a falta de recurso se algo falhar.</p>
+    <p>Há duas famílias. As <strong>plataformas centralizadas</strong> são empresas que guardam a garantia e decidem os termos. As <strong>finanças descentralizadas</strong> (DeFi, lição 4.4 do Curso 2) fazem o mesmo com contratos inteligentes. A garantia fica trancada num programa, e a liquidação é automática, sem que ninguém possa negociar. Nas primeiras, o risco é a empresa. Nas segundas, é o código e a falta de recurso se algo falhar.</p>
     <h2>Os riscos</h2>
     <div class="cards two">
       <div class="card"><span class="n">RISCO 1</span><h3>Liquidação</h3><p>Se o preço cai depressa, a garantia pode ser vendida no pior momento, e perde-se o bitcoin. Foi o que o exemplo acima mostrou.</p></div>
@@ -76,7 +76,7 @@
     </ul>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      Pedir dinheiro emprestado com bitcoin como garantia evita vender e pode adiar um imposto, mas troca esse custo por outros riscos: a liquidação da garantia, quando o preço cai, e a falência do credor. O LTV é o número que mostra a distância a que se está desse ponto.
+      Pedir dinheiro emprestado com bitcoin como garantia evita vender e pode adiar um imposto, mas troca esse custo por outros riscos, que são a liquidação da garantia, quando o preço cai, e a falência do credor. O LTV é o número que mostra a distância a que se está desse ponto.
     </div>
     <h2>Verificação</h2>
 
@@ -87,7 +87,7 @@
       <label class="opt"><input type="radio" name="q1"><span>200 %</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>O LTV é o empréstimo a dividir pelo valor da garantia: 5.000 ÷ 10.000 = 50 %.</p>
+      <p class="explanation" hidden>O LTV é o empréstimo a dividir pelo valor da garantia. Aqui, 5.000 ÷ 10.000 = 50 %.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="1">
