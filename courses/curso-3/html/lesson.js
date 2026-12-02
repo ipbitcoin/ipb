@@ -717,27 +717,97 @@
   var dcaAmount = document.getElementById("dca-amount");
   if (dcaAmount) {
     var dcaOut = document.getElementById("dca-out");
-    var prices = [80, 60, 50, 55, 70, 85, 75, 65, 80, 95, 100, 90];
+    var dcaFee = document.getElementById("dca-fee");
+    var dcaScen = document.getElementById("dca-scenario");
+    var dcaChart = document.getElementById("dca-chart");
+    var dcaScenarios = {
+      sobeDesce: [80, 60, 50, 55, 70, 85, 75, 65, 80, 95, 100, 90],
+      sobe: [50, 55, 60, 58, 65, 72, 80, 85, 92, 98, 105, 110],
+      caiRecupera: [100, 80, 60, 45, 40, 45, 60, 75, 90, 100, 105, 110],
+      cai: [100, 95, 90, 92, 80, 75, 70, 60, 62, 55, 50, 45]
+    };
+    var dcaPt = function (n, d) {
+      var t = pt(n, d).replace(/[\u00a0\u202f ]/g, ".");
+      return t.replace(/^(\d{1,3})(\d{3})(?=,|$)/, "$1.$2");
+    };
+    var dcaSigned = function (n, d) { return (n < 0 ? "−" : "+") + dcaPt(Math.abs(n), d); };
+    var dcaDraw = function (prices, avgDca, entry) {
+      var W = 420, H = 200, L = 46, R = 14, T = 14, B = 30, n = prices.length;
+      var all = prices.concat([avgDca, entry]);
+      var lo = Math.max(0, Math.floor((Math.min.apply(null, all) - 5) / 20) * 20);
+      var hi = Math.ceil((Math.max.apply(null, all) + 5) / 20) * 20;
+      var x = function (i) { return L + i * (W - L - R) / (n - 1); };
+      var y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+      var halo = "paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round";
+      var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Preço do bitcoin em cada mês do cenário escolhido, com o preço médio do DCA e o preço da compra única">';
+      for (var t = lo; t <= hi; t += 20) {
+        s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="rgb(0 0 0 / .08)"/>';
+        s += '<text x="' + (L - 6) + '" y="' + (y(t) + 4) + '" text-anchor="end" font-size="13" style="fill:var(--faint)">' + t + '</text>';
+      }
+      s += '<text x="' + (L - 6) + '" y="' + (H - 9) + '" text-anchor="end" font-size="13" style="fill:var(--faint)">Mês</text>';
+      var pts = prices.map(function (v, i) { return x(i).toFixed(1) + "," + y(v).toFixed(1); }).join(" ");
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(entry) + '" y2="' + y(entry) + '" stroke="#525252" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(avgDca) + '" y2="' + y(avgDca) + '" stroke="#f29500" stroke-width="1.5" stroke-dasharray="5 4"/>';
+      s += '<polyline points="' + pts + '" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linejoin="round"/>';
+      prices.forEach(function (v, i) {
+        s += '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="4" fill="#f29500" stroke="#fff" stroke-width="1.5"/>';
+        s += '<text x="' + x(i).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="13" style="fill:var(--faint)">' + (i + 1) + '</text>';
+      });
+      var above = avgDca < entry;
+      s += '<text x="' + (W - R) + '" y="' + (y(avgDca) + (above ? 14 : -5)) + '" text-anchor="end" font-size="13" font-weight="600" style="fill:#9a5b00;' + halo + '">média DCA: ' + dcaPt(avgDca, 0) + '</text>';
+      s += '<text x="' + (L + 4) + '" y="' + (y(entry) + (above ? -5 : 14)) + '" font-size="13" font-weight="600" style="fill:#404040;' + halo + '">compra única: ' + dcaPt(entry, 0) + '</text>';
+      s += "</svg>";
+      s += '<div class="dca-legend"><span><i style="border-color:#0a0a0a"></i>preço em cada mês</span><span><i style="border-color:#f29500;border-top-style:dashed"></i>preço médio pago no DCA</span><span><i style="border-color:#525252;border-top-style:dashed"></i>preço da compra única</span></div>';
+      s += '<p class="dca-note">Preços em milhares de euros por bitcoin. Cada ponto laranja é uma compra do DCA.</p>';
+      dcaChart.innerHTML = s;
+    };
     var dcaRun = function () {
       var a = parseFloat(dcaAmount.value);
-      if (!isFinite(a) || a <= 0) { dcaOut.textContent = "Escrever um valor positivo."; return; }
-      var invested = a * prices.length, btcDca = 0;
-      prices.forEach(function (p) { btcDca += a / (p * 1000); });
-      var btcLump = invested / (prices[0] * 1000);
-      var last = prices[prices.length - 1] * 1000;
-      dcaOut.innerHTML = "";
-      [
-        "Investe-se no total <strong>" + pt(invested, 0) + "\u00a0€</strong>.",
-        "<strong>DCA:</strong> preço médio de compra " + pt(invested / btcDca, 0) + "\u00a0€. Valor no fim: <strong>" + pt(btcDca * last, 0) + "\u00a0€</strong>.",
-        "<strong>Compra única no mês 1:</strong> preço " + pt(prices[0] * 1000, 0) + "\u00a0€. Valor no fim: <strong>" + pt(btcLump * last, 0) + "\u00a0€</strong>."
-      ].forEach(function (t) {
-        var p = document.createElement("p");
-        p.style.margin = "0 0 6px";
-        p.innerHTML = t;
-        dcaOut.appendChild(p);
-      });
+      var fee = parseFloat(dcaFee.value);
+      if (!isFinite(fee) || fee < 0) fee = 0;
+      dcaChart.innerHTML = "";
+      if (!isFinite(a) || a <= 0) { dcaOut.textContent = "Escrever um valor positivo para a compra mensal."; return; }
+      if (fee >= a) { dcaOut.textContent = "A taxa tem de ser menor do que o valor de cada compra."; return; }
+      var base = dcaScenarios[dcaScen.value];
+      var p = base.map(function (v) { return v * 1000; });
+      var n = p.length, total = a * n, last = p[n - 1];
+      var btcDca = 0;
+      p.forEach(function (v) { btcDca += (a - fee) / v; });
+      var btcLump = (total - fee) / p[0];
+      var vDca = btcDca * last, vLump = btcLump * last;
+      var avgDca = total / btcDca, avgLump = total / btcLump;
+      var mean = p.reduce(function (s, v) { return s + v; }, 0) / n;
+      var diff = vDca - vLump, tie = Math.abs(diff) < 0.5;
+      dcaDraw(base, avgDca / 1000, avgLump / 1000);
+      var box = function (title, sub, btc, avg, value, win) {
+        var res = value - total, cls = res < 0 ? "neg" : "pos";
+        return '<div class="dca-res' + (win ? " win" : "") + '"><h4>' + title + (win ? ' <span class="tag-win">melhor</span>' : "") + '</h4><p class="sub">' + sub + '</p><dl>' +
+          '<div><dt>Preço médio por bitcoin</dt><dd>' + dcaPt(avg, 0) + ' €</dd></div>' +
+          '<div><dt>Bitcoin comprado</dt><dd>' + dcaPt(btc, 5) + ' BTC</dd></div>' +
+          '<div><dt>Valor no mês ' + n + '</dt><dd>' + dcaPt(value, 0) + ' €</dd></div>' +
+          '<div><dt>Resultado</dt><dd class="' + cls + '">' + dcaSigned(res, 0) + ' € (' + dcaSigned(res / total * 100, 1) + ' %)</dd></div></dl></div>';
+      };
+      var verdict;
+      if (tie) {
+        verdict = "Neste cenário, os dois terminam com o mesmo valor.";
+      } else if (diff > 0) {
+        verdict = "Neste cenário, o DCA termina <strong>" + dcaPt(diff, 0) + " € à frente</strong>. " + (p[0] > mean
+          ? "O preço do mês 1 estava acima da média do ano, e a compra única pagou por isso mais por cada bitcoin."
+          : "Apesar de o preço do mês 1 estar abaixo da média do ano, o DCA foi comprando ao longo da descida e da subida e pagou menos em média.");
+      } else {
+        verdict = "Neste cenário, a compra única termina <strong>" + dcaPt(-diff, 0) + " € à frente</strong>. " + (p[0] < mean
+          ? "O preço do mês 1 estava abaixo da média do ano, e a compra única aproveitou isso."
+          : "Apesar de o preço do mês 1 estar acima da média do ano, o preço acabou por subir mais ainda.");
+      }
+      if (fee > 0) verdict += " As taxas custaram " + dcaPt(fee * n, 2) + " € ao DCA, que faz " + n + " compras, e " + dcaPt(fee, 2) + " € à compra única, que faz uma.";
+      dcaOut.innerHTML = '<div class="dca-grid">' +
+        box("DCA", n + " compras de " + dcaPt(a, 2) + " €", btcDca, avgDca, vDca, !tie && diff > 0) +
+        box("Compra única", "1 compra de " + dcaPt(total, 2) + " € no mês 1", btcLump, avgLump, vLump, !tie && diff < 0) +
+        '</div><p class="dca-verdict">' + verdict + "</p>";
     };
     dcaAmount.addEventListener("input", dcaRun);
+    dcaFee.addEventListener("input", dcaRun);
+    dcaScen.addEventListener("change", dcaRun);
     dcaRun();
   }
 

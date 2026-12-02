@@ -112,6 +112,25 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tool { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; margin-top: 14px; }
 .tool label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
 .tool-out { grid-column: 1 / -1; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.tool-wide { grid-column: 1 / -1; }
+.dca-chart svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.dca-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--font); font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.dca-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.dca-note { font-family: var(--font); font-size: 13px; color: var(--faint); margin: 4px 0 0; }
+.dca-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-family: var(--font); }
+.dca-res { border-radius: 12px; padding: 14px 16px; background: #fafafa; box-shadow: var(--shadow-border); min-width: 0; }
+.dca-res.win { background: var(--brand-soft); }
+.dca-res h4 { margin: 0; font-size: 16px; color: var(--ink); }
+.dca-res .tag-win { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #9a5b00; margin-left: 6px; }
+.dca-res .sub { font-size: 13px; color: var(--faint); margin: 2px 0 8px; }
+.dca-res dl { margin: 0; }
+.dca-res dl > div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; line-height: 1.4; padding: 6px 0; border-top: 1px solid var(--line); }
+.dca-res dt { color: var(--muted); }
+.dca-res dd { margin: 0; color: var(--ink); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.dca-res dd.pos { color: var(--ok); }
+.dca-res dd.neg { color: var(--bad); }
+.dca-verdict { font-family: var(--font); font-size: 15px; line-height: 1.55; color: var(--text); margin: 12px 0 0; }
+@media (max-width: 640px) { .dca-grid { grid-template-columns: 1fr; } }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px;
