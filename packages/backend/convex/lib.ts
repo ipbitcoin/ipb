@@ -66,6 +66,12 @@ export const LINK_KINDS = ["featured", "link", "social"] as const;
 
 export const linkKind = v.union(...LINK_KINDS.map((kind) => v.literal(kind)));
 
+export function isLinkKind(
+  value: unknown
+): value is (typeof LINK_KINDS)[number] {
+  return LINK_KINDS.some((kind) => kind === value);
+}
+
 /** The marks a link can wear; the shared UI layer draws each one. */
 export const LINK_ICONS = [
   "x",
@@ -93,9 +99,15 @@ export const LINK_ICONS = [
 
 export const linkIcon = v.union(...LINK_ICONS.map((icon) => v.literal(icon)));
 
+export function isLinkIcon(
+  value: unknown
+): value is (typeof LINK_ICONS)[number] {
+  return LINK_ICONS.some((icon) => icon === value);
+}
+
 /** Addresses a link may point to: web pages, email and phone numbers. */
 export function isLinkUrl(url: string): boolean {
-  return /^(?:https?:\/\/[^\s/]+\.[^\s]+|mailto:\S+@\S+|tel:\+?[\d\s-]+)$/i.test(
+  return /^(?:https?:\/\/[^\s/]+\.[^\s]+|mailto:\S+@\S+|tel:\+?[\d -]+)$/i.test(
     url
   );
 }
