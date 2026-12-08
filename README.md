@@ -1,68 +1,114 @@
-# institutobitcoin.pt — monorepo
+<div align="center">
+<h1>institutobitcoin.pt</h1>
+<p>Website, admin and links page for the Instituto Português de Bitcoin</p>
+</div>
 
-Bun-workspaces monorepo for the Instituto Português de Bitcoin website, replacing the old Nuxt + Strapi split.
-
-## Layout
+A Bun-workspaces monorepo of three Nuxt apps on one Convex backend, with media on Cloudflare R2. It replaces the old Nuxt + Strapi split.
 
 | Path | What |
 | --- | --- |
-| `apps/www` | Public site (Nuxt 4, port 3000). SSR reads from Convex via `ConvexHttpClient` inside `useAsyncData` — fully server-rendered for SEO. |
-| `apps/admin` | CMS replacement (Nuxt 4, port 3001). Config-driven CRUD over every collection, media upload to R2, session auth via `nuxt-auth-utils`. |
-| `apps/links` | links.institutobitcoin.pt (Nuxt 4, port 3002). One link-in-bio page, managed in the admin's Links screen. Ships no JavaScript (`noScripts`), cached at the edge with ISR (60 s); `/go/<id>` counts a click and redirects. |
-| `packages/backend` | `@ipb/backend` — Convex schema, queries/mutations, R2 component, one-time Strapi migration scripts. |
-| `packages/ui` | `@ipb/ui` — shared Nuxt layer: `UiButton`, `UiTextInput`, `UiYesNoField`, `UiCopyText`, `Icon*`, Tailwind theme tokens. |
+| `apps/www` | Public site, port 3000. Fully server-rendered from Convex for SEO. Payments through Stripe and OpenNode. |
+| `apps/admin` | Admin, port 3001. CRUD over every collection, media uploads to R2, invite-only accounts, and an MCP server at `/mcp` for AI apps. |
+| `apps/links` | [links.institutobitcoin.pt](https://links.institutobitcoin.pt), port 3002. A link-in-bio page that ships no JavaScript, cached at the edge for 60 s. `/go/<id>` counts a click and redirects. |
+| `packages/backend` | `@ipb/backend`: Convex schema and functions, R2 and Resend components, Strapi migration scripts. |
+| `packages/ui` | `@ipb/ui`: shared Nuxt layer with components, icons and Tailwind theme tokens. |
 
-## Dev
+## Getting started
 
-```sh
+### Requirements
+
+- [Bun](https://bun.sh) 1.3+ and [Node](https://nodejs.org/) (Bun installs, Node runs Nuxt)
+- A [Convex](https://convex.dev) project
+- A [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket, for media
+- Optionally, a [Resend](https://resend.com) key for email, and [Stripe](https://stripe.com) and [OpenNode](https://opennode.com) keys for payments
+
+### 1. Install
+
+```bash
 bun install
-bun run dev:backend   # convex dev (writes CONVEX_URL to packages/backend/.env.local)
-bun run dev:www       # http://localhost:3000
-bun run dev:admin     # http://localhost:3001
-bun run dev:links     # http://localhost:3002
-bun run lint          # ultracite check (oxlint + oxfmt)
-bun run format        # ultracite fix
 ```
 
-Each app reads `.env.local` (see its `.env.example`). Bun is the package manager; Node runs Nuxt.
+### 2. Connect Convex
 
-## Data model notes
+```bash
+bun run dev:backend
+```
 
-- One Convex document per content entry, with localized fields as `{ pt, en }` pairs. Public queries take a `locale` arg and return flattened, old-frontend-shaped objects with absolute CDN media URLs.
-- Media lives in Cloudflare R2 (`@convex-dev/r2`); documents store the R2 **key**, URLs are built as `https://$CDN_HOST/<key>`.
-- Draft/publish is a `published` boolean; public queries filter it, admin sees everything.
-- `importId` on migrated tables is the old Strapi documentId — used only by the idempotent import scripts; delete after cutover.
+Pick the Convex project and leave it running. It pushes functions on every save and writes `CONVEX_URL` to `packages/backend/.env.local`.
 
-## Auth (admin)
+### 3. Set Convex env vars
 
-Invite-only. Create a row in the Convex dashboard (`adminUsers` table): `{ email, active: true }`. On first login the invitee sets their password (scrypt hash stored in Convex). Deactivate with `active: false` or delete the row.
+```bash
+npx convex env set SERVICE_KEY xxxxx     # shared secret, also set in each app
+npx convex env set CDN_HOST xxxxx        # public host of the R2 bucket
+npx convex env set R2_TOKEN xxxxx
+npx convex env set R2_ACCESS_KEY_ID xxxxx
+npx convex env set R2_SECRET_ACCESS_KEY xxxxx
+npx convex env set R2_ENDPOINT xxxxx
+npx convex env set R2_BUCKET xxxxx
+npx convex env set RESEND_API_KEY xxxxx  # optional
+npx convex env set EMAIL_FROM xxxxx      # optional
+```
 
-## Migration (Strapi → Convex + R2)
+Run them from `packages/backend`. Without `RESEND_API_KEY` no email is sent, and the www dev server returns verification codes instead. `EMAIL_FROM` defaults to `IPB <no-reply@institutobitcoin.pt>`.
 
-Scripts in `packages/backend/scripts/migrate/`, run in order with env vars per script header:
+### 4. Configure the apps
 
-1. `01-export.ts` — pull all collections (pt+en, published+drafts) + media manifest from Strapi REST
-2. `02-merge-locales.ts` — merge per-locale documents by documentId
-3. `03-media-to-r2.ts` — upload all media to R2, emit media map
-4. `04-import.ts` — transform + import into Convex (idempotent, dependency-ordered)
-5. `05-verify.ts` — counts, R2 HEAD checks, slug uniqueness, content spot-checks
+Copy each app's `.env.example` to `.env.local` and fill it in. `CONVEX_URL` and `SERVICE_KEY` match the values above.
 
-Re-runnable: a final delta run just before cutover picks up late edits.
+### 5. Run
 
-## Deploy (Vercel)
+```bash
+bun run dev:www      # http://localhost:3000
+bun run dev:admin    # http://localhost:3001
+bun run dev:links    # http://localhost:3002
+```
 
-Convex functions deploy via GitHub Actions (`.github/workflows/convex-deploy.yml`) on pushes to `main` that touch `packages/backend/convex/**` — repo secret `CONVEX_DEPLOY_KEY` (production deploy key from the Convex dashboard). Vercel never runs `convex deploy`.
+Admin accounts are invite-only: add a row to the `adminUsers` table in the Convex dashboard (`{ email, active: true }`). The invitee sets a password on first login. Set `active: false` or delete the row to revoke access.
 
-Three Vercel projects from this repo (enable "Include source files outside of Root Directory"):
+### Checks
 
-- **www** — root `apps/www`, default build (`bun run build`), env per `apps/www/.env.example` with `CONVEX_URL` set manually to the production deployment URL.
-- **admin** — root `apps/admin`, default build, env per `apps/admin/.env.example`. Domain `admin.institutobitcoin.pt`, noindex.
-- **links** — root `apps/links`, default build, env per `apps/links/.env.example` (`CONVEX_URL`, `SERVICE_KEY`). Domain `links.institutobitcoin.pt`; enable Web Analytics for pageviews.
+```bash
+bun run lint         # oxlint and oxfmt, through ultracite
+bun run format       # the same, fixing what it can
+bun run build        # build every app
+```
 
-Order matters on schema changes: the Convex workflow must run before (or without) app redeploys that depend on new functions — push backend changes first or rerun the app deploy after.
+## Data model
 
-One Convex project, two deployments (dev via `convex dev`, prod via `convex deploy`). Two R2 buckets: `ipbitcoin-media-dev` (public `r2.dev` URL) and `ipbitcoin-media` (custom domain `cdn.institutobitcoin.pt`). Per-deployment Convex env vars: `SERVICE_KEY`, `CDN_HOST`, `R2_TOKEN`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET` — dev points at the dev bucket/`r2.dev` host, prod at the prod bucket/CDN domain. Email goes through the Convex Resend component: `RESEND_API_KEY` (unset in dev = no email, the www dev server returns verification codes instead) and optional `EMAIL_FROM` (default `IPB <no-reply@institutobitcoin.pt>`, domain must be verified in Resend).
+- One Convex document per entry, with localized fields as `{ pt, en }` pairs. Public queries take a `locale` and return flattened objects with absolute CDN URLs.
+- Documents store the R2 key of each file. URLs are `https://$CDN_HOST/<key>`.
+- Drafts are `published: false`. Public queries hide them; the admin sees everything.
 
-See `MIGRATION_PLAN.md` for the full cutover runbook (Stripe webhook events, key rotation, DNS switch).
+## Deploying
+
+Convex deploys from GitHub Actions on pushes to `main` that touch `packages/backend`, using the `CONVEX_DEPLOY_KEY` secret. Vercel never runs `convex deploy`, so push backend changes before app changes that depend on them.
+
+Each app is its own Vercel project, rooted at its folder with "Include source files outside of Root Directory" on and env vars from its `.env.example`:
+
+- **www**: `institutobitcoin.pt`, with `CONVEX_URL` set to the production deployment
+- **admin**: `admin.institutobitcoin.pt`, noindex
+- **links**: `links.institutobitcoin.pt`, with Web Analytics on for pageviews
+
+There are two Convex deployments (dev and prod) and two R2 buckets: `ipbitcoin-media-dev` on its `r2.dev` URL and `ipbitcoin-media` on `cdn.institutobitcoin.pt`.
+
+## Migrating from Strapi
+
+Scripts in `packages/backend/scripts/migrate/` run in order (env vars in each header): export, merge locales, media to R2, import, verify. They are idempotent, so a final run just before cutover picks up late edits. `importId` holds the old Strapi id and goes away after cutover.
+
+See [MIGRATION_PLAN.md](MIGRATION_PLAN.md) for the full cutover runbook.
+
+## Tech stack
+
+- [Nuxt](https://nuxt.com/) on [Vue](https://vuejs.org/) — the three apps
+- [Convex](https://convex.dev) — database and server functions
+- [Convex R2 component](https://www.convex.dev/components/cloudflare-r2) — media on Cloudflare R2
+- [Convex Resend component](https://www.convex.dev/components/resend) — email
+- [nuxt-auth-utils](https://github.com/atinux/nuxt-auth-utils) — admin sessions
+- [Tailwind CSS](https://tailwindcss.com/) and [Reka UI](https://reka-ui.com/) — styling and components
+- [Nuxt i18n](https://i18n.nuxtjs.org/) and [Nuxt SEO](https://nuxtseo.com/) — locales and SEO
+- [Stripe](https://stripe.com) and [OpenNode](https://opennode.com) — payments and Bitcoin donations
+- [Vercel](https://vercel.com) — hosting
+- [Bun](https://bun.sh) and [Ultracite](https://www.ultracite.ai/) — workspaces and lint
 
 ### Deploy: 13
