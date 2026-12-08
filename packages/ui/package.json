@@ -6,7 +6,8 @@
   "main": "./nuxt.config.ts",
   "exports": {
     ".": "./nuxt.config.ts",
-    "./theme.css": "./assets/theme.css"
+    "./theme.css": "./assets/theme.css",
+    "./links": "./types/links.ts"
   },
   "dependencies": {
     "reka-ui": "catalog:",
