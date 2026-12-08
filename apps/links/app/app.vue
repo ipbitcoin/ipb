@@ -21,7 +21,8 @@ const img = useImage();
 const { data, error } = await useAsyncData("links", () =>
   new ConvexHttpClient(String(config.public.CONVEX_URL)).query(
     api.links.list,
-    {}
+    // To the minute: schedules turn over, and Convex's cache still holds.
+    { now: Math.floor(Date.now() / 60_000) * 60_000 }
   )
 );
 // An error page isn't cached by Vercel's ISR; an empty page would be.

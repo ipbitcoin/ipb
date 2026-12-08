@@ -57,7 +57,7 @@ Three Vercel projects from this repo (enable "Include source files outside of Ro
 
 - **www** — root `apps/www`, default build (`bun run build`), env per `apps/www/.env.example` with `CONVEX_URL` set manually to the production deployment URL.
 - **admin** — root `apps/admin`, default build, env per `apps/admin/.env.example`. Domain `admin.institutobitcoin.pt`, noindex.
-- **links** — root `apps/links`, default build, env per `apps/links/.env.example` (`CONVEX_URL` only). Domain `links.institutobitcoin.pt`; enable Web Analytics for pageviews.
+- **links** — root `apps/links`, default build, env per `apps/links/.env.example` (`CONVEX_URL`, `SERVICE_KEY`). Domain `links.institutobitcoin.pt`; enable Web Analytics for pageviews.
 
 Order matters on schema changes: the Convex workflow must run before (or without) app redeploys that depend on new functions — push backend changes first or rerun the app deploy after.
 

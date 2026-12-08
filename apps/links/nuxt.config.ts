@@ -13,6 +13,9 @@ const vercelImages = {
 export default defineNuxtConfig({
   app: {
     head: {
+      // iOS Safari only shows :active styles once the page listens for
+      // touches; an empty handler is enough, and the page stays script-free.
+      bodyAttrs: { ontouchstart: "" },
       htmlAttrs: { lang: "pt-PT" },
       link: [
         { href: "/favicon.png", rel: "icon", type: "image/png" },
@@ -51,11 +54,15 @@ export default defineNuxtConfig({
     // One page of plain HTML and CSS: no framework JavaScript at all. Vercel
     // caches it at the edge and renders it again at most once a minute, so
     // an edit in the admin shows within about a minute, with no rebuild.
-    "/": { isr: 60, noScripts: true },
+    // `allowQuery: []`: one cached copy whatever the query string, so the
+    // utm_* and fbclid that social apps add don't each force a fresh render.
+    "/": { isr: { allowQuery: [], expiration: 60 }, noScripts: true },
     // Counted redirects: never cached.
     "/go/**": { headers: { "cache-control": "no-store" } },
   },
   runtimeConfig: {
+    // Lets /go/<id> count clicks; must match the Convex env SERVICE_KEY.
+    SERVICE_KEY: process.env.SERVICE_KEY,
     public: {
       CONVEX_URL: process.env.CONVEX_URL,
       SITE_URL,

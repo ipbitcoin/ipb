@@ -21,9 +21,13 @@
   }
 }
 
-/* Reduced motion: the entrance keeps its fade, drops the rise. */
+/* Reduced motion: no rise and no cascade, everything fades in together. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --animate-fade-up: fadeIn 200ms ease-out both;
+  }
+
+  .animate-fade-up {
+    animation-delay: 0ms !important;
   }
 }
