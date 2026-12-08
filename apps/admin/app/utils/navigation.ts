@@ -21,6 +21,10 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Coleções",
   },
   {
+    items: [{ label: "Links", to: "/links" }],
+    label: "Links",
+  },
+  {
     items: [{ label: "Ideias", to: "/social" }],
     label: "Redes Sociais",
   },

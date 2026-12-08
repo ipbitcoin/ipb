@@ -24,10 +24,12 @@
     "dev": "bun run --filter './apps/*' dev",
     "dev:www": "bun --cwd apps/www dev",
     "dev:admin": "bun --cwd apps/admin dev",
+    "dev:links": "bun --cwd apps/links dev",
     "dev:backend": "bun --cwd packages/backend dev",
     "build": "bun run --filter './apps/*' build",
     "build:www": "bun --cwd apps/www build",
     "build:admin": "bun --cwd apps/admin build",
+    "build:links": "bun --cwd apps/links build",
     "lint": "ultracite check",
     "format": "ultracite fix"
   },

@@ -45,7 +45,14 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{ accept?: string }>();
+const props = defineProps<{
+  accept?: string;
+  /**
+   * Leave a replaced object in place; the form deletes it once the new key is
+   * saved, so a cancelled edit can't leave a live page pointing at nothing.
+   */
+  keepReplaced?: boolean;
+}>();
 const model = defineModel<string | undefined>();
 
 const config = useRuntimeConfig();
@@ -88,7 +95,7 @@ async function onFileChange(event: Event) {
     await $fetch("/api/upload-sync", { body: { key }, method: "POST" });
     model.value = key;
     // Delete the replaced object (best-effort)
-    if (previousKey) {
+    if (previousKey && !props.keepReplaced) {
       $fetch("/api/media-delete", {
         body: { key: previousKey },
         method: "POST",

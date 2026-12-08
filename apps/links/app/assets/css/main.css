@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "@ipb/ui/theme.css";
+
+/* Scan the shared UI layer for Tailwind classes (outside default sources) */
+@source "../../../../../packages/ui/components";
+
+@theme {
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #fff;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-neutral-950);
+  }
+}
+
+/* Reduced motion: no rise and no cascade, everything fades in together. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-fade-up: fadeIn 200ms ease-out both;
+  }
+
+  .animate-fade-up {
+    animation-delay: 0ms !important;
+  }
+}

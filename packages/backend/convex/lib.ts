@@ -58,6 +58,60 @@ export const IDEA_PLATFORMS = ["youtube", "tiktok", "instagram", "x"] as const;
 export const ideaPlatform = v.union(
   ...IDEA_PLATFORMS.map((platform) => v.literal(platform))
 );
+/**
+ * Where a link sits on links.institutobitcoin.pt: a large card at the top, a
+ * row in the main list, or a round icon under the institute's name.
+ */
+export const LINK_KINDS = ["featured", "link", "social"] as const;
+
+export const linkKind = v.union(...LINK_KINDS.map((kind) => v.literal(kind)));
+
+export function isLinkKind(
+  value: unknown
+): value is (typeof LINK_KINDS)[number] {
+  return LINK_KINDS.some((kind) => kind === value);
+}
+
+/** The marks a link can wear; the shared UI layer draws each one. */
+export const LINK_ICONS = [
+  "x",
+  "linkedin",
+  "nostr",
+  "youtube",
+  "instagram",
+  "tiktok",
+  "spotify",
+  "substack",
+  "github",
+  "discord",
+  "telegram",
+  "whatsapp",
+  "website",
+  "link",
+  "email",
+  "calendar",
+  "document",
+  "book",
+  "podcast",
+  "video",
+  "heart",
+] as const;
+
+export const linkIcon = v.union(...LINK_ICONS.map((icon) => v.literal(icon)));
+
+export function isLinkIcon(
+  value: unknown
+): value is (typeof LINK_ICONS)[number] {
+  return LINK_ICONS.some((icon) => icon === value);
+}
+
+/** Addresses a link may point to: web pages, email and phone numbers. */
+export function isLinkUrl(url: string): boolean {
+  return /^(?:https?:\/\/[^\s/]+\.[^\s]+|mailto:\S+@\S+|tel:\+?[\d -]+)$/i.test(
+    url
+  );
+}
+
 export type Locale = "pt" | "en";
 
 export interface LocalizedString {
