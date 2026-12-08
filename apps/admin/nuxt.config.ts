@@ -49,6 +49,10 @@ export default defineNuxtConfig({
     public: {
       CDN_HOST: process.env.NUXT_PUBLIC_CDN_HOST ?? "cdn.institutobitcoin.pt",
       CONVEX_URL: process.env.CONVEX_URL,
+      // The public links page, opened from the admin's Links screen.
+      LINKS_URL:
+        process.env.NUXT_PUBLIC_LINKS_URL ??
+        "https://links.institutobitcoin.pt",
     },
   },
   vite: {

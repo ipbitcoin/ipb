@@ -110,9 +110,7 @@ function clean<T extends LinkInput>(fields: T): T {
     throw new Error("O título é obrigatório.");
   }
   if (!isLinkUrl(url)) {
-    throw new Error(
-      "URL inválido: use https://…, mailto:… ou tel:…"
-    );
+    throw new Error("URL inválido: use https://…, mailto:… ou tel:…");
   }
   if (
     fields.startsAt !== undefined &&
@@ -180,14 +178,18 @@ export const adminUpdate = mutation({
 /** A drag on the admin's list: the link's new kind and place within it. */
 export const adminMove = mutation({
   args: {
-    id: v.id("links"),
+    id: v.string(),
     kind: linkKind,
     order: v.number(),
     serviceKey: v.string(),
   },
   handler: async (ctx, args) => {
     assertServiceKey(args.serviceKey);
-    await ctx.db.patch(args.id, {
+    const id = ctx.db.normalizeId("links", args.id);
+    if (!id) {
+      throw new Error("Link not found");
+    }
+    await ctx.db.patch(id, {
       kind: args.kind,
       order: args.order,
       updatedAt: Date.now(),
