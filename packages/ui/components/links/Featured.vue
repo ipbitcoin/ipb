@@ -28,22 +28,30 @@
       />
     </span>
 
-    <span class="flex items-end gap-4 p-4 pt-3.5">
+    <span
+      class="flex items-end gap-4"
+      :class="link.image ? 'p-4 pt-3.5' : 'p-5'"
+    >
       <span class="flex min-w-0 flex-1 flex-col gap-1.5">
         <span
-          class="flex items-center gap-2 font-mono text-[10.5px]/none font-medium tracking-[0.14em] text-neutral-500 uppercase"
+          class="flex items-center gap-2.5 font-mono text-[11px]/none font-medium tracking-[0.12em] text-neutral-500 uppercase"
         >
           <span aria-hidden="true" class="size-1.5 bg-brand" />
           Destaque
         </span>
         <span
-          class="text-[17px]/6 font-semibold tracking-[-0.017em] text-balance text-neutral-950"
+          class="line-clamp-3 font-semibold text-pretty wrap-break-word text-neutral-950"
+          :class="
+            link.image
+              ? 'text-[17px]/6 tracking-[-0.017em]'
+              : 'text-xl/7 tracking-[-0.025em]'
+          "
         >
           {{ link.title }}
         </span>
         <span
           v-if="link.subtitle"
-          class="line-clamp-2 text-sm/5 text-pretty text-neutral-600"
+          class="line-clamp-2 text-sm/5 text-pretty wrap-break-word text-neutral-600"
         >
           {{ link.subtitle }}
         </span>

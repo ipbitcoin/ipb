@@ -24,13 +24,13 @@
 
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
       <span
-        class="line-clamp-2 text-[15px]/5 font-medium tracking-[-0.011em] text-pretty text-neutral-950"
+        class="line-clamp-2 text-[15px]/5 font-medium tracking-[-0.011em] text-pretty wrap-break-word text-neutral-950"
       >
         {{ link.title }}
       </span>
       <span
         v-if="link.subtitle"
-        class="truncate text-[13px]/4.5 text-neutral-500"
+        class="line-clamp-2 text-[13px]/4.5 text-pretty wrap-break-word text-neutral-500"
       >
         {{ link.subtitle }}
       </span>

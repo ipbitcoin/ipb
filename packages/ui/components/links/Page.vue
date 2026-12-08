@@ -11,7 +11,7 @@
       class="pointer-events-none absolute top-0 left-1/2 -z-10 size-80 -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(closest-side,oklch(0.82_0.15_70/0.22),transparent)]"
     />
 
-    <main class="mx-auto flex w-full max-w-[30rem] flex-col px-5 pt-14 pb-10">
+    <main class="mx-auto flex w-full max-w-[30rem] flex-col px-5 pt-14 pb-12">
       <header class="flex flex-col items-center text-center">
         <div
           :class="enter"
@@ -30,16 +30,17 @@
           </svg>
         </div>
 
+        <!-- The headline is the page's name: it doesn't wait for the mark. -->
         <h1
           :class="enter"
-          :style="delay(1)"
-          class="mt-5 text-[1.375rem]/7 font-semibold tracking-[-0.022em] text-balance text-neutral-950"
+          :style="delay(0)"
+          class="mt-5 text-[1.75rem]/8 font-normal tracking-[-0.035em] text-balance text-neutral-950"
         >
           Instituto Português de Bitcoin
         </h1>
         <p
           :class="enter"
-          :style="delay(2)"
+          :style="delay(1)"
           class="mt-2 max-w-[19rem] text-[15px]/[1.45] text-pretty text-neutral-600"
         >
           Investigação, educação e política pública sobre Bitcoin em Portugal.
@@ -49,7 +50,7 @@
           v-if="socials.length > 0"
           aria-label="Redes sociais"
           :class="enter"
-          :style="delay(3)"
+          :style="delay(2)"
           class="mt-6"
         >
           <ul class="flex flex-wrap justify-center gap-2">
@@ -73,7 +74,7 @@
           v-for="(link, index) in featured"
           :key="link.id"
           :class="enter"
-          :style="delay(4 + index)"
+          :style="delay(3 + index)"
         >
           <LinksFeatured :link="link" :target="target" :eager="index === 0" />
         </li>
@@ -81,14 +82,14 @@
 
       <ul
         v-if="rows.length > 0"
-        class="flex flex-col gap-2.5"
+        class="flex flex-col gap-3"
         :class="featured.length > 0 ? 'mt-3' : 'mt-9'"
       >
         <li
           v-for="(link, index) in rows"
           :key="link.id"
           :class="enter"
-          :style="delay(4 + featured.length + index)"
+          :style="delay(3 + featured.length + index)"
         >
           <LinksRow :link="link" :target="target" />
         </li>
@@ -100,27 +101,27 @@
       >
         <slot name="empty">Sem links publicados.</slot>
       </p>
-
-      <footer
-        class="mt-12 flex flex-col items-center gap-2 text-center"
-        :class="enter"
-        :style="delay(5 + featured.length + rows.length)"
-      >
-        <a
-          href="https://institutobitcoin.pt"
-          :target="target"
-          class="group/site inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px]/none font-medium tracking-[0.12em] text-neutral-500 uppercase transition-colors duration-150 ease-out hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          institutobitcoin.pt
-          <IconArrow
-            class="size-3 -rotate-45 transition-[translate] duration-150 ease-out motion-safe:group-hover/site:translate-x-px motion-safe:group-hover/site:-translate-y-px"
-          />
-        </a>
-        <p class="text-xs text-neutral-400">
-          © {{ year }} Instituto Português de Bitcoin
-        </p>
-      </footer>
     </main>
+
+    <footer
+      class="mx-auto flex w-full max-w-[30rem] flex-col items-center gap-1 px-5 pt-2 pb-10 text-center"
+      :class="enter"
+      :style="delay(4 + featured.length + rows.length)"
+    >
+      <a
+        href="https://institutobitcoin.pt"
+        :target="target"
+        class="group/site inline-flex items-center gap-1.5 rounded-full px-3 py-2.5 font-mono text-[11px]/none font-medium tracking-[0.12em] text-neutral-500 uppercase transition-colors duration-150 ease-out hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        institutobitcoin.pt
+        <IconArrow
+          class="size-3 -rotate-45 transition-[translate] duration-150 ease-out motion-safe:group-hover/site:translate-x-px motion-safe:group-hover/site:-translate-y-px"
+        />
+      </a>
+      <p class="text-xs text-neutral-500">
+        © {{ year }} Instituto Português de Bitcoin
+      </p>
+    </footer>
   </div>
 </template>
 
@@ -148,10 +149,13 @@ const year = new Date().getFullYear();
 
 const enter = computed(() => (props.animated ? "animate-fade-up" : ""));
 
-/** Each piece follows the one above it; long lists stop adding delay. */
+/**
+ * Each piece follows the one above it. The cascade stops after a few steps,
+ * so a long list is never kept waiting.
+ */
 function delay(step: number) {
   return props.animated
-    ? { animationDelay: `${Math.min(step, 12) * 45}ms` }
+    ? { animationDelay: `${Math.min(step, 6) * 40}ms` }
     : undefined;
 }
 </script>
