@@ -2,7 +2,14 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import type { Validator } from "convex/values";
 
-import { ideaPlatform, ideaStatus, labelColor, taskStatus } from "./lib";
+import {
+  ideaPlatform,
+  ideaStatus,
+  labelColor,
+  linkIcon,
+  linkKind,
+  taskStatus,
+} from "./lib";
 
 // Localized string pair: one Convex document holds both locales.
 const localized = <T extends Validator<unknown, "required", string>>(t: T) =>
@@ -330,6 +337,22 @@ export default defineSchema({
   })
     .index("by_admin", ["adminId"])
     .index("by_client", ["clientId"]),
+
+  // links.institutobitcoin.pt, in page order within each kind.
+  links: defineTable({
+    clicks: v.number(),
+    endsAt: v.optional(v.number()), // hidden from this moment on (ms)
+    icon: v.optional(linkIcon),
+    imageKey: v.optional(v.string()), // R2 key; wins over the icon
+    kind: linkKind,
+    order: v.number(),
+    published: v.boolean(),
+    startsAt: v.optional(v.number()), // shown from this moment on (ms)
+    subtitle: v.optional(v.string()),
+    title: v.string(),
+    updatedAt: v.number(),
+    url: v.string(),
+  }).index("by_kind_order", ["kind", "order"]),
 
   // A grant's tokens, by the SHA-256 of each; the tokens themselves aren't kept.
   mcpTokens: defineTable({
