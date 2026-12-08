@@ -8,6 +8,7 @@ Bun-workspaces monorepo for the Instituto Português de Bitcoin website, replaci
 | --- | --- |
 | `apps/www` | Public site (Nuxt 4, port 3000). SSR reads from Convex via `ConvexHttpClient` inside `useAsyncData` — fully server-rendered for SEO. |
 | `apps/admin` | CMS replacement (Nuxt 4, port 3001). Config-driven CRUD over every collection, media upload to R2, session auth via `nuxt-auth-utils`. |
+| `apps/links` | links.institutobitcoin.pt (Nuxt 4, port 3002). One link-in-bio page, managed in the admin's Links screen. Ships no JavaScript (`noScripts`), cached at the edge with ISR (60 s); `/go/<id>` counts a click and redirects. |
 | `packages/backend` | `@ipb/backend` — Convex schema, queries/mutations, R2 component, one-time Strapi migration scripts. |
 | `packages/ui` | `@ipb/ui` — shared Nuxt layer: `UiButton`, `UiTextInput`, `UiYesNoField`, `UiCopyText`, `Icon*`, Tailwind theme tokens. |
 
@@ -18,6 +19,7 @@ bun install
 bun run dev:backend   # convex dev (writes CONVEX_URL to packages/backend/.env.local)
 bun run dev:www       # http://localhost:3000
 bun run dev:admin     # http://localhost:3001
+bun run dev:links     # http://localhost:3002
 bun run lint          # ultracite check (oxlint + oxfmt)
 bun run format        # ultracite fix
 ```
@@ -51,10 +53,11 @@ Re-runnable: a final delta run just before cutover picks up late edits.
 
 Convex functions deploy via GitHub Actions (`.github/workflows/convex-deploy.yml`) on pushes to `main` that touch `packages/backend/convex/**` — repo secret `CONVEX_DEPLOY_KEY` (production deploy key from the Convex dashboard). Vercel never runs `convex deploy`.
 
-Two Vercel projects from this repo (enable "Include source files outside of Root Directory"):
+Three Vercel projects from this repo (enable "Include source files outside of Root Directory"):
 
 - **www** — root `apps/www`, default build (`bun run build`), env per `apps/www/.env.example` with `CONVEX_URL` set manually to the production deployment URL.
 - **admin** — root `apps/admin`, default build, env per `apps/admin/.env.example`. Domain `admin.institutobitcoin.pt`, noindex.
+- **links** — root `apps/links`, default build, env per `apps/links/.env.example` (`CONVEX_URL` only). Domain `links.institutobitcoin.pt`; enable Web Analytics for pageviews.
 
 Order matters on schema changes: the Convex workflow must run before (or without) app redeploys that depend on new functions — push backend changes first or rerun the app deploy after.
 

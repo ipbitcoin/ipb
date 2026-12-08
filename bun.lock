@@ -39,6 +39,24 @@
         "vue-tsc": "^3.3.7",
       },
     },
+    "apps/links": {
+      "name": "@ipb/links",
+      "dependencies": {
+        "@ipb/backend": "workspace:*",
+        "@ipb/ui": "workspace:*",
+        "@nuxt/image": "2.0.0",
+        "@nuxtjs/google-fonts": "3.2.0",
+        "@tailwindcss/vite": "catalog:",
+        "convex": "catalog:",
+        "nuxt": "catalog:",
+        "tailwindcss": "catalog:",
+        "vue": "catalog:",
+        "vue-router": "catalog:",
+      },
+      "devDependencies": {
+        "typescript": "catalog:",
+      },
+    },
     "apps/www": {
       "name": "@ipb/www",
       "dependencies": {
@@ -438,6 +456,8 @@
     "@ipb/admin": ["@ipb/admin@workspace:apps/admin"],
 
     "@ipb/backend": ["@ipb/backend@workspace:packages/backend"],
+
+    "@ipb/links": ["@ipb/links@workspace:apps/links"],
 
     "@ipb/ui": ["@ipb/ui@workspace:packages/ui"],
 

@@ -1,0 +1,27 @@
+{
+  "name": "@ipb/links",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev --dotenv .env.local",
+    "dev:prod": "nuxt dev --dotenv .env",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@ipb/backend": "workspace:*",
+    "@ipb/ui": "workspace:*",
+    "@nuxt/image": "2.0.0",
+    "@nuxtjs/google-fonts": "3.2.0",
+    "@tailwindcss/vite": "catalog:",
+    "convex": "catalog:",
+    "nuxt": "catalog:",
+    "tailwindcss": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
