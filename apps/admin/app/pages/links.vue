@@ -14,6 +14,9 @@
             class="size-3.5 -rotate-45 transition-[translate] duration-150 ease-out group-hover/site:translate-x-px group-hover/site:-translate-y-px"
           />
         </a>
+        <p class="text-sm text-neutral-500">
+          Arraste para reordenar ou mudar de secção.
+        </p>
       </div>
       <div class="ml-auto flex items-center gap-3">
         <span
@@ -29,7 +32,9 @@
       </div>
     </header>
 
-    <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_23rem]">
+    <div
+      class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_23rem]"
+    >
       <div v-if="!links" class="flex flex-col gap-8" aria-busy="true">
         <div v-for="n in 3" :key="n" class="flex flex-col gap-2">
           <div class="h-4 w-28 animate-pulse rounded bg-neutral-200" />
@@ -62,7 +67,10 @@
 
       <!-- What visitors see right now, drawn by the public page's own
            components. Edits reach the real page within about a minute. -->
-      <aside class="sticky top-8 hidden flex-col items-center gap-3 xl:flex">
+      <aside
+        aria-label="Pré-visualização"
+        class="sticky top-8 hidden flex-col items-center gap-3 lg:flex"
+      >
         <div
           class="w-full rounded-[2.75rem] bg-neutral-950 p-2.5 shadow-[0_0_0_1px_oklch(0_0_0/0.1),0_24px_48px_-16px_oklch(0_0_0/0.35)]"
         >
@@ -142,7 +150,7 @@ const preview = computed(() =>
 
 const totalClicks = computed(() => {
   const total = (links.value ?? []).reduce((sum, l) => sum + l.clicks, 0);
-  return `${new Intl.NumberFormat("pt-PT").format(total)} ${total === 1 ? "clique" : "cliques"}`;
+  return `${new Intl.NumberFormat("pt-PT").format(total)} ${total === 1 ? "clique" : "cliques"} no total`;
 });
 
 const editorOpen = ref(false);
@@ -170,6 +178,19 @@ function patchLinks(changes: Map<string, Partial<LinkDoc>>) {
 }
 
 async function onMove(moves: CardMove[]) {
+  const iconless = moves.find(
+    (move) =>
+      move.status === "social" &&
+      !links.value?.find((link) => link._id === move.id)?.icon
+  );
+  if (iconless) {
+    // Social links are their icon alone; the server refuses one without.
+    toast.error(
+      "Escolha um ícone para este link antes de o pôr nas redes sociais."
+    );
+    await refresh();
+    return;
+  }
   // Optimistic: reflect the drop at once, reconcile on failure.
   patchLinks(
     new Map(
@@ -189,8 +210,8 @@ async function onMove(moves: CardMove[]) {
         })
       )
     );
-  } catch {
-    toast.error("Não foi possível mover o link.");
+  } catch (error: unknown) {
+    toast.error(fetchErrorMessage(error) ?? "Não foi possível mover o link.");
     await refresh();
   }
 }
@@ -204,8 +225,10 @@ async function togglePublished(link: LinkDoc, published: boolean) {
       body: linkPayload({ ...link, published }),
       method: "PUT",
     });
-  } catch {
-    toast.error("Não foi possível atualizar o link.");
+  } catch (error: unknown) {
+    toast.error(
+      fetchErrorMessage(error) ?? "Não foi possível atualizar o link."
+    );
     await refresh();
   }
 }

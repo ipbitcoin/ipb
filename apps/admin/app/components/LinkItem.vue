@@ -15,8 +15,8 @@
 
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
       <span
-        class="truncate text-sm font-medium text-neutral-900"
-        :class="status === 'live' ? '' : 'text-neutral-500'"
+        class="truncate text-sm font-medium"
+        :class="status === 'live' ? 'text-neutral-900' : 'text-neutral-500'"
       >
         {{ link.title }}
       </span>
@@ -41,9 +41,8 @@
 
     <SwitchRoot
       :model-value="link.published"
-      :aria-label="link.published ? 'Despublicar' : 'Publicar'"
-      :title="link.published ? 'Publicado' : 'Rascunho'"
-      class="relative flex h-5 w-8.5 shrink-0 cursor-pointer items-center rounded-full bg-neutral-200 p-0.5 outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand data-[state=checked]:bg-neutral-900"
+      :aria-label="`Publicado: ${link.title}`"
+      class="relative flex before:absolute before:-inset-2 before:content-[''] h-5 w-8.5 shrink-0 cursor-pointer items-center rounded-full bg-neutral-200 p-0.5 outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand data-[state=checked]:bg-neutral-900"
       @update:model-value="(value) => emit('toggle', value)"
     >
       <SwitchThumb

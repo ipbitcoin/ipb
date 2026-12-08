@@ -4,44 +4,42 @@
     :title="link ? 'Editar link' : 'Novo link'"
     :description="KIND_HINT[form.kind]"
   >
-    <form class="flex flex-col gap-5" @submit.prevent="save">
-      <div
-        role="radiogroup"
+    <form class="flex flex-col gap-5" novalidate @submit.prevent="save">
+      <RadioGroupRoot
+        v-model="kind"
         aria-label="Tipo"
+        orientation="horizontal"
         class="grid grid-cols-3 gap-1 rounded-lg bg-neutral-950/5 p-1"
       >
-        <button
+        <RadioGroupItem
           v-for="group in KIND_GROUPS"
           :key="group.key"
-          type="button"
-          role="radio"
-          :aria-checked="form.kind === group.key"
-          class="h-8 cursor-pointer rounded-md text-sm font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-brand"
-          :class="
-            form.kind === group.key
-              ? 'bg-white text-neutral-950 shadow-border'
-              : 'text-neutral-500 hover:text-neutral-900'
-          "
-          @click="form.kind = group.key"
+          :value="group.key"
+          class="h-8 cursor-pointer rounded-md text-sm font-medium text-neutral-500 outline-none transition-[background-color,color,box-shadow] duration-150 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-brand data-[state=checked]:bg-white data-[state=checked]:text-neutral-950 data-[state=checked]:shadow-border"
         >
           {{ group.label }}
-        </button>
-      </div>
+        </RadioGroupItem>
+      </RadioGroupRoot>
 
       <AdminField label="Título" required html-for="link-title">
         <input
           id="link-title"
+          ref="titleInput"
           v-model="form.title"
           type="text"
-          required
           maxlength="80"
           class="field-input"
+          :aria-invalid="Boolean(errors.title)"
+          :aria-describedby="errors.title ? 'link-title-error' : undefined"
           :placeholder="
             form.kind === 'social'
               ? 'Ex.: X (@ipbitcoin)'
               : 'Ex.: Próxima formação'
           "
         />
+        <p v-if="errors.title" id="link-title-error" :class="ERROR">
+          {{ errors.title }}
+        </p>
       </AdminField>
 
       <AdminField
@@ -52,15 +50,21 @@
       >
         <input
           id="link-url"
+          ref="urlInput"
           v-model="form.url"
           type="text"
           inputmode="url"
           autocomplete="off"
           spellcheck="false"
-          required
           class="field-input font-mono text-[13px]!"
           placeholder="https://"
+          :aria-invalid="Boolean(errors.url)"
+          :aria-describedby="errors.url ? 'link-url-error' : undefined"
+          @blur="checkUrl"
         />
+        <p v-if="errors.url" id="link-url-error" :class="ERROR">
+          {{ errors.url }}
+        </p>
       </AdminField>
 
       <AdminField
@@ -80,38 +84,30 @@
 
       <AdminField
         label="Ícone"
-        :hint="
-          form.kind === 'social'
-            ? undefined
-            : form.imageKey
-              ? 'A imagem substitui o ícone'
-              : 'Opcional'
-        "
+        :required="form.kind === 'social'"
+        :hint="iconHint"
       >
-        <div
-          role="radiogroup"
+        <ToggleGroupRoot
+          v-model="icon"
+          type="single"
           aria-label="Ícone"
+          :aria-describedby="errors.icon ? 'link-icon-error' : undefined"
           class="grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1"
         >
-          <button
+          <ToggleGroupItem
             v-for="key in LINK_ICONS"
             :key="key"
-            type="button"
-            role="radio"
-            :aria-checked="form.icon === key"
+            :value="key"
             :aria-label="ICON_LABELS[key]"
             :title="ICON_LABELS[key]"
-            class="grid aspect-square cursor-pointer place-items-center rounded-lg outline-none transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-2 focus-visible:outline-brand"
-            :class="
-              form.icon === key
-                ? 'bg-neutral-950 text-white'
-                : 'text-neutral-600 hover:bg-neutral-950/5 hover:text-neutral-950'
-            "
-            @click="pickIcon(key)"
+            class="grid aspect-square cursor-pointer place-items-center rounded-lg text-neutral-600 outline-none transition-[background-color,color] duration-150 hover:bg-neutral-950/5 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-brand data-[state=on]:bg-neutral-950 data-[state=on]:text-white"
           >
             <LinksIcon :name="key" class="size-[1.125rem]" />
-          </button>
-        </div>
+          </ToggleGroupItem>
+        </ToggleGroupRoot>
+        <p v-if="errors.icon" id="link-icon-error" :class="ERROR">
+          {{ errors.icon }}
+        </p>
       </AdminField>
 
       <AdminField
@@ -123,14 +119,27 @@
             : 'Quadrada, opcional'
         "
       >
-        <AdminMediaUpload v-model="form.imageKey" accept="image/*" />
+        <AdminMediaUpload
+          v-model="form.imageKey"
+          accept="image/*"
+          keep-replaced
+        />
+        <p
+          v-if="form.kind === 'featured' && !form.imageKey"
+          class="text-xs text-amber-700"
+        >
+          Sem capa, o destaque perde força: junte uma imagem.
+        </p>
       </AdminField>
 
-      <fieldset class="flex flex-col gap-1.5">
+      <fieldset
+        class="flex flex-col gap-1.5"
+        :aria-describedby="errors.schedule ? 'link-schedule-error' : undefined"
+      >
         <legend class="field-label mb-1.5">
           Agendamento
           <span class="ml-2 text-xs font-normal text-neutral-500">
-            Opcional
+            Opcional · hora local
           </span>
         </legend>
         <div class="grid gap-3 sm:grid-cols-2">
@@ -145,13 +154,18 @@
           <label class="flex flex-col gap-1 text-xs text-neutral-500">
             Esconder a partir de
             <input
+              ref="endsInput"
               v-model="form.endsAt"
               type="datetime-local"
               :min="form.startsAt || undefined"
               class="field-input"
+              :aria-invalid="Boolean(errors.schedule)"
             />
           </label>
         </div>
+        <p v-if="errors.schedule" id="link-schedule-error" :class="ERROR">
+          {{ errors.schedule }}
+        </p>
       </fieldset>
 
       <label
@@ -169,11 +183,11 @@
       </label>
 
       <p
-        v-if="error"
+        v-if="errors.form"
         role="alert"
         class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
       >
-        {{ error }}
+        {{ errors.form }}
       </p>
 
       <footer class="flex items-center gap-2 border-t border-neutral-100 pt-4">
@@ -188,18 +202,12 @@
         </button>
         <span
           v-if="link"
-          class="text-xs text-neutral-400 tabular-nums"
+          class="text-xs text-neutral-500 tabular-nums"
           :title="`${link.clicks} cliques desde a criação`"
         >
           {{ link.clicks }} {{ link.clicks === 1 ? "clique" : "cliques" }}
         </span>
-        <UiButton
-          type="submit"
-          size="sm"
-          class="ml-auto"
-          :loading="saving"
-          :disabled="!form.title.trim() || !form.url.trim()"
-        >
+        <UiButton type="submit" size="sm" class="ml-auto" :loading="saving">
           {{ link ? "Guardar" : "Criar link" }}
         </UiButton>
       </footer>
@@ -209,6 +217,7 @@
 
 <script setup lang="ts">
 import { isLinkUrl, LINK_ICONS } from "@ipb/backend/lib";
+import type { AcceptableValue } from "reka-ui";
 import { toast } from "vue-sonner";
 
 import type { LinkDoc, LinkIcon, LinkKind } from "~/utils/links";
@@ -216,6 +225,8 @@ import {
   fromLocalInput,
   ICON_LABELS,
   iconForUrl,
+  isLinkIcon,
+  isLinkKind,
   KIND_GROUPS,
   toLocalInput,
 } from "~/utils/links";
@@ -231,6 +242,8 @@ const open = defineModel<boolean>("open", { default: false });
 const emit = defineEmits<{ saved: [] }>();
 
 const { confirm } = useConfirm();
+
+const ERROR = "text-xs text-red-700";
 
 const KIND_HINT: Record<LinkKind, string> = {
   featured: "Cartão grande no topo da página, com imagem de capa.",
@@ -262,10 +275,60 @@ const form = reactive<LinkForm>({
   url: "",
 });
 
+interface LinkErrors {
+  form?: string;
+  icon?: string;
+  schedule?: string;
+  title?: string;
+  url?: string;
+}
+
+const errors = reactive<LinkErrors>({});
+
 const saving = ref(false);
-const error = ref("");
 /** Picked by hand: a pasted URL no longer changes it. */
 const iconPicked = ref(false);
+
+const titleInput = useTemplateRef<HTMLInputElement>("titleInput");
+const urlInput = useTemplateRef<HTMLInputElement>("urlInput");
+const endsInput = useTemplateRef<HTMLInputElement>("endsInput");
+
+const kind = computed({
+  get: () => form.kind,
+  set: (value: AcceptableValue) => {
+    if (typeof value === "string" && isLinkKind(value)) {
+      form.kind = value;
+    }
+  },
+});
+
+// Picking the chosen icon again clears it.
+const icon = computed({
+  get: () => form.icon,
+  set: (value: AcceptableValue | AcceptableValue[]) => {
+    form.icon =
+      typeof value === "string" && isLinkIcon(value) ? value : undefined;
+    iconPicked.value = form.icon !== undefined;
+    errors.icon = undefined;
+  },
+});
+
+const iconHint = computed((): string | undefined => {
+  if (form.icon && !iconPicked.value) {
+    return "Detetado pelo URL";
+  }
+  if (form.kind !== "social") {
+    return form.imageKey ? "A imagem substitui o ícone" : "Opcional";
+  }
+});
+
+function clearErrors() {
+  errors.form = undefined;
+  errors.icon = undefined;
+  errors.schedule = undefined;
+  errors.title = undefined;
+  errors.url = undefined;
+}
 
 function resetForm() {
   const { link } = props;
@@ -278,8 +341,9 @@ function resetForm() {
   form.subtitle = link?.subtitle ?? "";
   form.title = link?.title ?? "";
   form.url = link?.url ?? "";
-  iconPicked.value = Boolean(link?.icon);
-  error.value = "";
+  // A saved link keeps the icon it has, even none: reopening it mustn't guess.
+  iconPicked.value = Boolean(link);
+  clearErrors();
 }
 
 // Stays mounted so the close animation can play; re-seed on every open.
@@ -291,13 +355,56 @@ watch(
     if (!iconPicked.value) {
       form.icon = iconForUrl(url.trim());
     }
+    if (errors.url && isLinkUrl(url.trim())) {
+      errors.url = undefined;
+    }
   }
 );
 
-function pickIcon(key: LinkIcon) {
-  // Picking the chosen one again clears it.
-  form.icon = form.icon === key ? undefined : key;
-  iconPicked.value = form.icon !== undefined;
+watch(
+  () => form.title,
+  (title) => {
+    if (title.trim()) {
+      errors.title = undefined;
+    }
+  }
+);
+
+const URL_ERROR = "URL inválido: use https://…, mailto:… ou tel:…";
+
+/** On leaving the field: a typo shows before saving. */
+function checkUrl() {
+  const url = form.url.trim();
+  errors.url = url && !isLinkUrl(url) ? URL_ERROR : undefined;
+}
+
+/** Field by field; focuses the first field that's wrong. */
+function validate(startsAt?: number, endsAt?: number): boolean {
+  clearErrors();
+  const url = form.url.trim();
+  if (!form.title.trim()) {
+    errors.title = "Escreva um título.";
+  }
+  if (!url) {
+    errors.url = "Indique para onde o link leva.";
+  } else if (!isLinkUrl(url)) {
+    errors.url = URL_ERROR;
+  }
+  if (form.kind === "social" && !form.icon) {
+    errors.icon = "As redes sociais mostram só o ícone: escolha um.";
+  }
+  if (startsAt !== undefined && endsAt !== undefined && endsAt <= startsAt) {
+    errors.schedule = "O fim tem de ser depois do início.";
+  }
+  const first = errors.title
+    ? titleInput.value
+    : errors.url
+      ? urlInput.value
+      : errors.schedule
+        ? endsInput.value
+        : null;
+  first?.focus();
+  return !(errors.title || errors.url || errors.icon || errors.schedule);
 }
 
 function orderOnSave(): number {
@@ -309,19 +416,9 @@ function orderOnSave(): number {
 }
 
 async function save() {
-  error.value = "";
   const startsAt = fromLocalInput(form.startsAt);
   const endsAt = fromLocalInput(form.endsAt);
-  if (!isLinkUrl(form.url.trim())) {
-    error.value = "URL inválido: use https://…, mailto:… ou tel:…";
-    return;
-  }
-  if (form.kind === "social" && !form.icon) {
-    error.value = "Escolha um ícone: as redes sociais mostram só o ícone.";
-    return;
-  }
-  if (startsAt !== undefined && endsAt !== undefined && endsAt <= startsAt) {
-    error.value = "O fim tem de ser depois do início.";
+  if (!validate(startsAt, endsAt)) {
     return;
   }
   saving.value = true;
@@ -348,11 +445,19 @@ async function save() {
     } else {
       await $fetch("/api/data/links", { body: payload, method: "POST" });
     }
+    // The replaced image goes only now: cancelling keeps the page's image.
+    const replaced = props.link?.imageKey;
+    if (replaced && replaced !== payload.imageKey) {
+      $fetch("/api/media-delete", {
+        body: { key: replaced },
+        method: "POST",
+      }).catch(() => {});
+    }
     toast.success(props.link ? "Link guardado." : "Link criado.");
     emit("saved");
     open.value = false;
   } catch (saveError: unknown) {
-    error.value = fetchErrorMessage(saveError) ?? "Erro ao guardar.";
+    errors.form = fetchErrorMessage(saveError) ?? "Erro ao guardar.";
   } finally {
     saving.value = false;
   }

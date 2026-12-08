@@ -1,5 +1,7 @@
-import { LINK_ICONS, LINK_KINDS } from "@ipb/backend/lib";
+import type { LINK_ICONS, LINK_KINDS } from "@ipb/backend/lib";
 import type { LinkView } from "@ipb/ui/links";
+
+export { isLinkIcon, isLinkKind } from "@ipb/backend/lib";
 
 export type LinkKind = (typeof LINK_KINDS)[number];
 export type LinkIcon = (typeof LINK_ICONS)[number];
@@ -19,14 +21,6 @@ export interface LinkDoc {
   title: string;
   updatedAt: number;
   url: string;
-}
-
-export function isLinkKind(value: string): value is LinkKind {
-  return LINK_KINDS.some((kind) => kind === value);
-}
-
-export function isLinkIcon(value: string): value is LinkIcon {
-  return LINK_ICONS.some((icon) => icon === value);
 }
 
 export const KIND_GROUPS: {
@@ -135,6 +129,7 @@ export function previewLinks(
 ): LinkView[] {
   return links
     .filter((link) => linkStatus(link, now) === "live")
+    .toSorted((a, b) => a.order - b.order)
     .map((link) => ({
       href: link.url,
       icon: link.icon ?? null,

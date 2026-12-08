@@ -1,9 +1,6 @@
 import { api } from "@ipb/backend/api";
-import { LINK_KINDS } from "@ipb/backend/lib";
-
-function isLinkKind(value: unknown): value is (typeof LINK_KINDS)[number] {
-  return LINK_KINDS.some((kind) => kind === value);
-}
+import { isLinkKind } from "@ipb/backend/lib";
+import { ConvexError } from "convex/values";
 
 /** A drag on the Links screen: the link's new kind and place within it. */
 export default defineEventHandler(async (event) => {
@@ -34,7 +31,13 @@ export default defineEventHandler(async (event) => {
     });
   } catch (error) {
     throw createError({
-      message: error instanceof Error ? error.message : "Move failed",
+      // A refusal written for people (ConvexError) reaches the admin as is.
+      message:
+        error instanceof ConvexError
+          ? String(error.data)
+          : error instanceof Error
+            ? error.message
+            : "Move failed",
       statusCode: 400,
     });
   }
