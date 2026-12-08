@@ -1,16 +1,18 @@
+![Instituto Português de Bitcoin banner](assets/banner.png)
+
 <div align="center">
 <h1>institutobitcoin.pt</h1>
 <p>Website, admin and links page for the Instituto Português de Bitcoin</p>
 </div>
 
-A Bun-workspaces monorepo of three Nuxt apps on one Convex backend, with media on Cloudflare R2. It replaces the old Nuxt + Strapi split.
+A Bun-workspaces monorepo of three Nuxt apps on one Convex backend, with media on Cloudflare R2.
 
 | Path | What |
 | --- | --- |
 | `apps/www` | Public site, port 3000. Fully server-rendered from Convex for SEO. Payments through Stripe and OpenNode. |
 | `apps/admin` | Admin, port 3001. CRUD over every collection, media uploads to R2, invite-only accounts, and an MCP server at `/mcp` for AI apps. |
 | `apps/links` | [links.institutobitcoin.pt](https://links.institutobitcoin.pt), port 3002. A link-in-bio page that ships no JavaScript, cached at the edge for 60 s. `/go/<id>` counts a click and redirects. |
-| `packages/backend` | `@ipb/backend`: Convex schema and functions, R2 and Resend components, Strapi migration scripts. |
+| `packages/backend` | `@ipb/backend`: Convex schema and functions, R2 and Resend components. |
 | `packages/ui` | `@ipb/ui`: shared Nuxt layer with components, icons and Tailwind theme tokens. |
 
 ## Getting started
@@ -91,12 +93,6 @@ Each app is its own Vercel project, rooted at its folder with "Include source fi
 - **links**: `links.institutobitcoin.pt`, with Web Analytics on for pageviews
 
 There are two Convex deployments (dev and prod) and two R2 buckets: `ipbitcoin-media-dev` on its `r2.dev` URL and `ipbitcoin-media` on `cdn.institutobitcoin.pt`.
-
-## Migrating from Strapi
-
-Scripts in `packages/backend/scripts/migrate/` run in order (env vars in each header): export, merge locales, media to R2, import, verify. They are idempotent, so a final run just before cutover picks up late edits. `importId` holds the old Strapi id and goes away after cutover.
-
-See [MIGRATION_PLAN.md](MIGRATION_PLAN.md) for the full cutover runbook.
 
 ## Tech stack
 
