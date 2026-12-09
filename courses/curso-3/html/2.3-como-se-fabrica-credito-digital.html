@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Como se fabrica crédito digital | Curso 3 | Instituto Português de Bitcoin</title>
-  <meta name="description" content="Lição 2.3 do Curso 3: No fim desta lição, será possível dizer o que a Strategy procura com o STRC (menos oscilação, duração curta e rendimento) e que ferramentas usa, que são o par, o dividendo ajustável, a emissão e a recompra, e as reservas em dólares.">
+  <meta name="description" content="Lição 2.3 do Curso 3: No fim desta lição, será possível dizer o que um título de crédito digital procura (menos oscilação, duração curta e rendimento) e que ferramentas usa, que são o par, o dividendo ajustável, a emissão e a recompra, e as reservas em dólares.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
@@ -25,70 +25,65 @@
 
     <p class="eyebrow">Módulo 2 · Crédito digital · Lição 2.3</p>
     <h1>Como se fabrica crédito digital</h1>
-    <p class="lead">No fim desta lição, será possível dizer o que a Strategy procura com o STRC (menos oscilação, duração curta e rendimento) e que ferramentas usa, que são o par, o dividendo ajustável, a emissão e a recompra, e as reservas em dólares.</p>
+    <p class="lead">No fim desta lição, será possível dizer o que um título de crédito digital procura (menos oscilação, duração curta e rendimento) e que ferramentas usa, que são o par, o dividendo ajustável, a emissão e a recompra, e as reservas em dólares.</p>
     <p class="meta"><span>8 min de leitura</span><span>3 perguntas</span></p>
     <h2>Os três objetivos</h2>
-    <p>Segundo a Strategy, o crédito digital tem três objetivos. <!-- [VERIFICAR] Os três objetivos («strip volatility, compress duration, extract yield») vêm de «How Strategy Engineers Digital Credit», 29 de setembro de 2026. --></p>
+    <p>O crédito digital tem três objetivos. <!-- [VERIFICAR] Os três objetivos («strip volatility, compress duration, extract yield») vêm de «How Strategy Engineers Digital Credit», 29 de setembro de 2026. --></p>
     <ul>
       <li><strong>Retirar volatilidade.</strong> Fazer com que as oscilações do bitcoin cheguem menos a quem tem o título. Como a lição anterior mostrou, há camadas por baixo.</li>
       <li><strong>Encurtar a duração.</strong> A duração mede quanto o preço de um título é sensível às taxas de juro e quanto tempo se espera pelo dinheiro. Encurtá-la quer dizer receber os pagamentos mais cedo e depender menos dessa sensibilidade.</li>
-      <li><strong>Extrair rendimento.</strong> O bitcoin não paga cupão. O rendimento é pago pela empresa, com as condições do título, e é por isso que a estrutura da empresa importa.</li>
+      <li><strong>Extrair rendimento.</strong> O bitcoin não paga cupão. O rendimento é pago pelo emissor, com as condições do título, e é por isso que a estrutura do emissor importa.</li>
     </ul>
     <h3>Porque a duração conta, com um exemplo</h3>
-    <p>Um título perpétuo que paga 4 por ano vale 100 quando os juros de mercado são 4 %, porque 4 ÷ 0,04 = 100. Se os juros sobem para 8 %, ninguém paga 100 por um título que rende 4, e o preço cai para 50, porque 4 ÷ 0,08 = 50. Um título perpétuo com taxa fixa perde, assim, metade do valor só porque os juros subiram, sem que a empresa tenha feito nada. Se a taxa do título puder subir com o mercado, o preço mexe muito menos. É essa a ideia de uma taxa ajustável, e o motivo de a Strategy lhe dar tanto peso.</p>
-    <h2>O STRC por dentro</h2>
-    <p>O STRC é o título em que a Strategy aplica estas ideias. As peças principais são estas.</p>
+    <p>Um título perpétuo que paga 4 por ano vale 100 quando os juros de mercado são 4 %, porque 4 ÷ 0,04 = 100. Se os juros sobem para 8 %, ninguém paga 100 por um título que rende 4, e o preço cai para 50, porque 4 ÷ 0,08 = 50. Um título perpétuo com taxa fixa perde, assim, metade do valor só porque os juros subiram, sem que o emissor tenha feito nada. Se a taxa do título puder subir com o mercado, o preço mexe muito menos. É essa a ideia de uma taxa ajustável.</p>
+    <h2>O título por dentro</h2>
+    <p>Um título de crédito digital aplica estas ideias com algumas peças principais.</p>
     <div class="cards">
-      <div class="card"><span class="n">PAR</span><h3>Um preço de referência</h3><p>O título tem um valor nominal, o par, de 100 dólares por ação. A empresa tenta que o preço de mercado fique perto dele, e fala em manter o STRC entre 99 e 100 dólares. <!-- [VERIFICAR] Par de 100 dólares e intervalo-alvo de 99 a 100 dólares (Bitcoin Magazine, 2026); confirmar no prospeto. --></p></div>
-      <div class="card"><span class="n">DIVIDENDO</span><h3>Uma taxa que se ajusta</h3><p>A taxa muda, em regra todos os meses. A empresa olha para o preço do título, para o que pagam alternativas parecidas, para o bitcoin e para as reservas.</p></div>
-      <div class="card"><span class="n">OFERTA</span><h3>Emitir ou recomprar</h3><p>A empresa pode criar ou retirar ações do STRC consoante o preço, como mostra o esquema.</p></div>
+      <div class="card"><span class="n">PAR</span><h3>Um preço de referência</h3><p>O título tem um valor nominal, o par, por exemplo 100 dólares por ação. O emissor tenta que o preço de mercado fique perto dele, por exemplo entre 99 e 100 dólares.</p></div>
+      <div class="card"><span class="n">DIVIDENDO</span><h3>Uma taxa que se ajusta</h3><p>A taxa muda, em regra todos os meses. O emissor olha para o preço do título, para o que pagam alternativas parecidas, para o bitcoin e para as reservas.</p></div>
+      <div class="card"><span class="n">OFERTA</span><h3>Emitir ou recomprar</h3><p>O emissor pode criar ou retirar ações do título consoante o preço, como mostra o esquema.</p></div>
     </div>
     <figure class="fig">
       <svg viewBox="0 0 420 298" role="img" aria-labelledby="f23-t f23-d" style="max-width:480px">
-        <title id="f23-t">Como a Strategy gere a oferta de STRC</title>
-        <desc id="f23-d">O preço do STRC em relação ao par decide o que a empresa faz. Acima do par, pode emitir mais STRC e entra capital. Abaixo do par, pode recomprar STRC, e saem ações e os dividendos futuros que lhes correspondem. Nos dois casos, ajusta o dividendo e as reservas.</desc>
-        <rect x="110" y="8" width="200" height="52" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="210.0" y="29.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Preço do STRC</text><text x="210.0" y="48.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">em relação ao par</text><path d="M160 60 V86 H103 V104" fill="none" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="98,98 108,98 103,106" fill="#0a0a0a"/><path d="M260 60 V86 H317 V104" fill="none" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="312,98 322,98 317,106" fill="#0a0a0a"/><rect x="8" y="106" width="190" height="104" rx="12" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="103.0" y="144.0" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Acima do par</text><text x="103.0" y="163.0" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Emitir mais STRC</text><text x="103.0" y="182.0" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Entra capital</text><rect x="222" y="106" width="190" height="104" rx="12" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="317.0" y="134.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Abaixo do par</text><text x="317.0" y="153.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Recomprar STRC</text><text x="317.0" y="172.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Saem ações e dividendos</text><text x="317.0" y="191.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">futuros</text><line x1="103" y1="210" x2="103" y2="230" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="98,230 108,230 103,238" fill="#0a0a0a"/><line x1="317" y1="210" x2="317" y2="230" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="312,230 322,230 317,238" fill="#0a0a0a"/><rect x="8" y="238" width="404" height="52" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="210.0" y="259.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Em ambos os casos, ajustar</text><text x="210.0" y="278.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">o dividendo e as reservas</text>
+        <title id="f23-t">Como o emissor gere a oferta do título</title>
+        <desc id="f23-d">O preço do título em relação ao par decide o que o emissor faz. Acima do par, pode emitir mais títulos e entra capital. Abaixo do par, pode recomprar títulos, e saem ações e os dividendos futuros que lhes correspondem. Nos dois casos, ajusta o dividendo e as reservas.</desc>
+        <rect x="110" y="8" width="200" height="52" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="210.0" y="29.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Preço do título</text><text x="210.0" y="48.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">em relação ao par</text><path d="M160 60 V86 H103 V104" fill="none" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="98,98 108,98 103,106" fill="#0a0a0a"/><path d="M260 60 V86 H317 V104" fill="none" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="312,98 322,98 317,106" fill="#0a0a0a"/><rect x="8" y="106" width="190" height="104" rx="12" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="103.0" y="144.0" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Acima do par</text><text x="103.0" y="163.0" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Emitir mais títulos</text><text x="103.0" y="182.0" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Entra capital</text><rect x="222" y="106" width="190" height="104" rx="12" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="317.0" y="134.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Abaixo do par</text><text x="317.0" y="153.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Recomprar títulos</text><text x="317.0" y="172.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">Saem ações e dividendos</text><text x="317.0" y="191.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">futuros</text><line x1="103" y1="210" x2="103" y2="230" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="98,230 108,230 103,238" fill="#0a0a0a"/><line x1="317" y1="210" x2="317" y2="230" stroke="#0a0a0a" stroke-width="2.2"/><polygon points="312,230 322,230 317,238" fill="#0a0a0a"/><rect x="8" y="238" width="404" height="52" rx="12" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="210.0" y="259.5" text-anchor="middle" font-size="14" font-weight="700" fill="#0a0a0a">Em ambos os casos, ajustar</text><text x="210.0" y="278.5" text-anchor="middle" font-size="13" font-weight="500" fill="#525252">o dividendo e as reservas</text>
       </svg>
-      <figcaption>A oferta de STRC acompanha o preço. As decisões são da empresa e nenhuma é obrigatória.</figcaption>
+      <figcaption>A oferta do título acompanha o preço. As decisões são do emissor e nenhuma é obrigatória.</figcaption>
     </figure>
-    <h2>O dividendo a subir em 2026</h2>
-    <p>O que a empresa fez com a taxa em 2026 mostra o mecanismo a funcionar. À medida que o preço do STRC ia descendo abaixo do par, a Strategy foi subindo a taxa, para tornar o título mais atraente.</p>
-    <ol class="timeline">
-      <li><span class="when">Jan. 2026</span><strong>Taxa de 11,00 %</strong><p>Sobe de 10,75 %, no início do mês.</p></li>
-      <li><span class="when">Fev. e mar. 2026</span><strong>Taxa de 11,25 % e 11,50 %</strong><p>Duas subidas de 0,25 pontos percentuais, uma por mês.</p></li>
-      <li><span class="when">Jul. 2026</span><strong>Taxa de 12,00 %</strong><p>Subida de 0,50 pontos percentuais, para os períodos a partir de 1 de julho.</p></li>
-    </ol>
-    <p><!-- [VERIFICAR] Taxas do STRC em 2026 (Cointelegraph, Bitcoin Magazine, Yahoo Finance); confirmar nos comunicados da Strategy e verificar se houve alterações posteriores. -->Para quem tem o título, 12 % ao ano sobre o valor de referência de 100 dólares são cerca de 1 dólar por mês por ação. A Teresa, com 10 ações compradas ao par, 1.000 dólares, recebia cerca de 10 dólares por mês. Mas o dividendo é uma promessa da empresa, e não uma garantia, e uma taxa mais alta não protege o preço do título nem o capital.</p>
-    <p>A taxa de dividendo é um compromisso. Uma taxa mais alta atrai mais procura, mas a empresa passa a pagar mais, e esse custo cai sobre as reservas e sobre as ações ordinárias. A recompra abaixo do par retira ações e os dividendos que lhes corresponderiam, e a emissão acima do par traz dinheiro, mas cria novos dividendos a pagar. A própria Strategy avisa que uma política de recompra <em>não</em> garante um preço mínimo.</p>
+    <h2>O dividendo a subir, com um exemplo</h2>
+    <p>Quando o preço do título desce abaixo do par, o emissor pode subir a taxa para o tornar mais atraente. Com números inventados, a taxa pode ir de 10,00 % para 10,25 % e para 10,50 %, em meses sucessivos, enquanto o preço fica abaixo do par.</p>
+    <p>Para quem tem o título, 12 % ao ano sobre o valor de referência de 100 dólares são cerca de 1 dólar por mês por ação. A Teresa, com 10 ações compradas ao par, 1.000 dólares, receberia cerca de 10 dólares por mês. Mas o dividendo é uma promessa do emissor, e não uma garantia, e uma taxa mais alta não protege o preço do título nem o capital.</p>
+    <p>A taxa de dividendo é um compromisso. Uma taxa mais alta atrai mais procura, mas o emissor passa a pagar mais, e esse custo cai sobre as reservas e sobre as ações ordinárias. A recompra abaixo do par retira ações e os dividendos que lhes corresponderiam, e a emissão acima do par traz dinheiro, mas cria novos dividendos a pagar. Uma política de recompra <em>não</em> garante um preço mínimo.</p>
     <h2>Dois cofres em dólares</h2>
-    <p>A Strategy separa o dinheiro em dólares em dois fins diferentes.</p>
+    <p>O emissor separa o dinheiro em dólares em dois fins diferentes.</p>
     <ul>
       <li><strong>A reserva em dólares</strong> paga os dividendos das preferenciais e os juros das obrigações. Serve para garantir que os pagamentos continuam.</li>
-      <li><strong>O caixa em dólares</strong> é para a empresa usar em comprar bitcoin, recomprar dívida ou ações. Não inclui a reserva nem o dinheiro das despesas correntes.</li>
+      <li><strong>O caixa em dólares</strong> é para o emissor usar em comprar bitcoin, recomprar dívida ou ações. Não inclui a reserva nem o dinheiro das despesas correntes.</li>
     </ul>
     <p>A divisão evita contar o mesmo dólar duas vezes, como cobertura dos pagamentos e como dinheiro livre para investir.</p>
     <h2>Dividendos todos os dias</h2>
-    <p>A Strategy propôs que os dividendos das preferenciais cotadas nos EUA passem a acumular todos os dias do calendário, incluindo fins de semana e feriados, e a pagar-se no dia útil seguinte ao da declaração. Se for aprovado, encurta o intervalo entre ganhar o rendimento e recebê-lo. Não cria um direito de resgate diário nem garante o preço do título.</p>
+    <p>Há desenhos em que os dividendos das preferenciais acumulam todos os dias do calendário, incluindo fins de semana e feriados, e se pagam no dia útil seguinte ao da declaração. Isto encurta o intervalo entre ganhar o rendimento e recebê-lo. Não cria um direito de resgate diário nem garante o preço do título.</p>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      O STRC é gerido como um termóstato. A empresa ajusta o dividendo, emite acima do par, recompra abaixo e mantém uma reserva em dólares para pagar. Nada disto obriga a empresa a manter o preço, e uma recompra não é um preço mínimo garantido.
+      Um título de crédito digital é gerido como um termóstato. O emissor ajusta o dividendo, emite acima do par, recompra abaixo e mantém uma reserva em dólares para pagar. Nada disto obriga o emissor a manter o preço, e uma recompra não é um preço mínimo garantido.
     </div>
     <h2>Verificação</h2>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>Quando o STRC negoceia abaixo do par, o que pode a Strategy fazer?</legend>
-      <label class="opt"><input type="radio" name="q1"><span>Emitir mais ações do STRC</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>Recomprar ações do STRC, retirando-as e aos dividendos futuros que lhes correspondem</span></label>
+      <legend>Quando o título negoceia abaixo do par, o que pode o emissor fazer?</legend>
+      <label class="opt"><input type="radio" name="q1"><span>Emitir mais ações do título</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>Recomprar ações do título, retirando-as e aos dividendos futuros que lhes correspondem</span></label>
       <label class="opt"><input type="radio" name="q1"><span>Garantir o preço do par a todos os investidores</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Recomprar abaixo do par retira ações e dividendos futuros. Mas a recompra é uma decisão da empresa e não garante um preço mínimo.</p>
+      <p class="explanation" hidden>Recomprar abaixo do par retira ações e dividendos futuros. Mas a recompra é uma decisão do emissor e não garante um preço mínimo.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="0">
       <legend>Porque perde valor um título perpétuo de taxa fixa quando os juros sobem?</legend>
       <label class="opt"><input type="radio" name="q2"><span>Porque ninguém paga o valor de referência por um título que rende menos do que o mercado</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>Porque a empresa deixa de pagar</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Porque o emissor deixa de pagar</span></label>
       <label class="opt"><input type="radio" name="q2"><span>Porque o bitcoin cai</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
@@ -102,13 +97,13 @@
       <label class="opt"><input type="radio" name="q3"><span>Para recomprar ações ordinárias</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>A reserva paga os dividendos e os juros. O caixa serve para a empresa usar, e a divisão evita contar o mesmo dólar duas vezes.</p>
+      <p class="explanation" hidden>A reserva paga os dividendos e os juros. O caixa serve para o emissor usar, e a divisão evita contar o mesmo dólar duas vezes.</p>
     </fieldset>
 
 
     <h2>Fontes</h2>
     <ul class="sources">
-      <li>Michael Saylor, «How Strategy Engineers Digital Credit», strategy.com, 29 de setembro de 2026: <a href="https://www.strategy.com/media/articles/how-strategy-engineers-digital-credit" target="_blank" rel="noopener">strategy.com</a>.</li>
+      <li>Strategy, «How Strategy Engineers Digital Credit», strategy.com, 29 de setembro de 2026: <a href="https://www.strategy.com/media/articles/how-strategy-engineers-digital-credit" target="_blank" rel="noopener">strategy.com</a>.</li>
       <li>Matt Pettigrew, «What is Digital Credit?», novembro de 2025: <a href="https://mattpettigrew.medium.com/what-is-digital-credit-350dd74b848d" target="_blank" rel="noopener">Medium</a>.</li>
       <li>Bitcoin Magazine e Cointelegraph, notícias sobre as subidas do dividendo do STRC em 2026: <a href="https://cointelegraph.com/news/strategy-raises-strc-dividend-11-50" target="_blank" rel="noopener">cointelegraph.com</a>.</li>
     </ul>
