@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Como se fabrica crédito digital | Curso 3 | Instituto Português de Bitcoin</title>
-  <meta name="description" content="Lição 2.3 do Curso 3: No fim desta lição, será possível dizer o que um título de crédito digital procura (menos oscilação, duração curta e rendimento) e que ferramentas usa, que são o par, o dividendo ajustável, a emissão e a recompra, e as reservas em dólares.">
+  <meta name="description" content="Lição 2.3 do Curso 3: No fim desta lição, será possível explicar como se cria e se mantém um título de crédito digital, e que ferramentas o emissor usa para gerir o preço e o dividendo.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
@@ -15,9 +15,9 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a href="#curso">← Curso 3 · A Revolução</a>
-    <span class="where">Lição 9 de 22</span>
+    <span class="where">Lição 9 de 20</span>
   </div>
-  <div class="progress" role="progressbar" aria-label="Progresso no curso" aria-valuemin="0" aria-valuemax="22" aria-valuenow="9"><span style="width:40.9%"></span></div>
+  <div class="progress" role="progressbar" aria-label="Progresso no curso" aria-valuemin="0" aria-valuemax="20" aria-valuenow="9"><span style="width:45%"></span></div>
 </header>
 
 <main class="page">
@@ -25,24 +25,26 @@
 
     <p class="eyebrow">Módulo 2 · Crédito digital · Lição 2.3</p>
     <h1>Como se fabrica crédito digital</h1>
-    <p class="lead">No fim desta lição, será possível dizer o que um título de crédito digital procura (menos oscilação, duração curta e rendimento) e que ferramentas usa, que são o par, o dividendo ajustável, a emissão e a recompra, e as reservas em dólares.</p>
-    <p class="meta"><span>8 min de leitura</span><span>3 perguntas</span></p>
-    <h2>Os três objetivos</h2>
-    <p>O crédito digital tem três objetivos. <!-- [VERIFICAR] Os três objetivos («strip volatility, compress duration, extract yield») vêm de «How Strategy Engineers Digital Credit», 29 de setembro de 2026. --></p>
+    <p class="lead">No fim desta lição, será possível explicar como se cria e se mantém um título de crédito digital, e que ferramentas o emissor usa para gerir o preço e o dividendo.</p>
+    <p class="meta"><span>10 min de leitura</span><span>3 perguntas</span></p>
+    <h2>O que o crédito digital procura</h2>
+    <p>Quem cria um título de crédito digital quer acumular o máximo de bitcoin possível. Para isso precisa de dinheiro, e o título serve para o ir buscar a investidores que querem um rendimento passivo, com juros altos, e menos oscilação do que a do bitcoin, sem o emissor ter de vender bitcoin. Para atrair esses investidores, o título tem de conseguir três coisas.</p>
     <ul>
-      <li><strong>Retirar volatilidade.</strong> Fazer com que as oscilações do bitcoin cheguem menos a quem tem o título. Como a lição anterior mostrou, há camadas por baixo.</li>
-      <li><strong>Encurtar a duração.</strong> A duração mede quanto o preço de um título é sensível às taxas de juro e quanto tempo se espera pelo dinheiro. Encurtá-la quer dizer receber os pagamentos mais cedo e depender menos dessa sensibilidade.</li>
-      <li><strong>Extrair rendimento.</strong> O bitcoin não paga cupão. O rendimento é pago pelo emissor, com as condições do título, e é por isso que a estrutura do emissor importa.</li>
+      <li><strong>Reduzir a oscilação.</strong> Fazer com que as oscilações do bitcoin cheguem menos a quem tem o título. É o que fazem as ações ordinárias e as preferenciais júnior, que ficam por baixo do título e absorvem as primeiras perdas.</li>
+      <li><strong>Depender menos das taxas de juro.</strong> Um título que paga sempre o mesmo fica menos atrativo quando os juros do mercado sobem, porque há alternativas que pagam mais, e por isso o preço desce. Quanto mais o preço reage aos juros, maior é a «duração» do título. O crédito digital procura reduzi-la, ajustando o dividendo.</li>
+      <li><strong>Pagar rendimento.</strong> O bitcoin não paga juros nem dividendos. O rendimento do título vem do emissor, que o paga em dólares segundo as condições do título. Por isso, o que importa é a capacidade do emissor para pagar, e não o bitcoin.</li>
     </ul>
-    <h3>Porque a duração conta, com um exemplo</h3>
-    <p>Um título perpétuo que paga 4 por ano vale 100 quando os juros de mercado são 4 %, porque 4 ÷ 0,04 = 100. Se os juros sobem para 8 %, ninguém paga 100 por um título que rende 4, e o preço cai para 50, porque 4 ÷ 0,08 = 50. Um título perpétuo com taxa fixa perde, assim, metade do valor só porque os juros subiram, sem que o emissor tenha feito nada. Se a taxa do título puder subir com o mercado, o preço mexe muito menos. É essa a ideia de uma taxa ajustável.</p>
+    <h3>Porque as taxas de juro contam, com um exemplo</h3>
+    <p>Um título perpétuo que paga 4 dólares por ano vale 100 quando os juros de mercado são 4 %, porque 4 ÷ 0,04 = 100. Se os juros sobem para 8 %, ninguém paga 100 por um título que só rende 4, e o preço cai para 50, porque 4 ÷ 0,08 = 50. O título perdeu metade do valor só porque os juros subiram, sem que o emissor tenha feito nada. Se o dividendo do título puder subir quando os juros do mercado sobem, o preço mexe muito menos. É isso que quer dizer ter um dividendo ajustável.</p>
     <h2>O título por dentro</h2>
-    <p>Um título de crédito digital aplica estas ideias com algumas peças principais.</p>
+    <p>Um título de crédito digital aplica estas ideias com três peças.</p>
     <div class="cards">
-      <div class="card"><span class="n">PAR</span><h3>Um preço de referência</h3><p>O título tem um valor nominal, o par, por exemplo 100 dólares por ação. O emissor tenta que o preço de mercado fique perto dele, por exemplo entre 99 e 100 dólares.</p></div>
-      <div class="card"><span class="n">DIVIDENDO</span><h3>Uma taxa que se ajusta</h3><p>A taxa muda, em regra todos os meses. O emissor olha para o preço do título, para o que pagam alternativas parecidas, para o bitcoin e para as reservas.</p></div>
-      <div class="card"><span class="n">OFERTA</span><h3>Emitir ou recomprar</h3><p>O emissor pode criar ou retirar ações do título consoante o preço, como mostra o esquema.</p></div>
+      <div class="card"><span class="n">PAR</span><h3>O valor de referência</h3><p>O preço da emissão e a base de cálculo do dividendo, por exemplo 100 dólares por ação.</p></div>
+      <div class="card"><span class="n">DIVIDENDO</span><h3>Uma taxa que se ajusta</h3><p>Uma percentagem do par, que muda em regra todos os meses.</p></div>
+      <div class="card"><span class="n">OFERTA</span><h3>Emitir ou recomprar</h3><p>Criar mais ações acima do par e, abaixo, comprá-las no mercado para as retirar de circulação.</p></div>
     </div>
+    <p>O preço de mercado do título sobe e desce, e o emissor tenta mantê-lo perto do par, por exemplo entre 99 e 100 dólares. Acima do par, o título vale mais do que o valor de referência. Abaixo, vale menos.</p>
+    <p>O emissor decide a taxa do dividendo olhando para o preço do título, para o que pagam alternativas parecidas, para o bitcoin e para as reservas. Acima do par, pode criar mais ações do título e receber dinheiro novo. Abaixo do par, pode recomprar ações no mercado e retirá-las de circulação, como mostra o esquema.</p>
     <figure class="fig">
       <svg viewBox="0 0 420 298" role="img" aria-labelledby="f23-t f23-d" style="max-width:480px">
         <title id="f23-t">Como o emissor gere a oferta do título</title>
@@ -51,53 +53,52 @@
       </svg>
       <figcaption>A oferta do título acompanha o preço. As decisões são do emissor e nenhuma é obrigatória.</figcaption>
     </figure>
-    <h2>O dividendo a subir, com um exemplo</h2>
-    <p>Quando o preço do título desce abaixo do par, o emissor pode subir a taxa para o tornar mais atraente. Com números inventados, a taxa pode ir de 10,00 % para 10,25 % e para 10,50 %, em meses sucessivos, enquanto o preço fica abaixo do par.</p>
-    <p>Para quem tem o título, 12 % ao ano sobre o valor de referência de 100 dólares são cerca de 1 dólar por mês por ação. A Teresa, com 10 ações compradas ao par, 1.000 dólares, receberia cerca de 10 dólares por mês. Mas o dividendo é uma promessa do emissor, e não uma garantia, e uma taxa mais alta não protege o preço do título nem o capital.</p>
-    <p>A taxa de dividendo é um compromisso. Uma taxa mais alta atrai mais procura, mas o emissor passa a pagar mais, e esse custo cai sobre as reservas e sobre as ações ordinárias. A recompra abaixo do par retira ações e os dividendos que lhes corresponderiam, e a emissão acima do par traz dinheiro, mas cria novos dividendos a pagar. Uma política de recompra <em>não</em> garante um preço mínimo.</p>
+    <h2>Como se ajusta o dividendo</h2>
+    <p>O dividendo ajusta-se para manter o preço do título perto do par. Quando o preço desce abaixo do par, o emissor pode subir a taxa, porque um dividendo mais alto torna o título mais atraente, atrai compradores e empurra o preço para cima. Com números inventados, a taxa pode passar de 10,00 % para 10,25 % e depois para 10,50 %, em meses sucessivos, enquanto o preço continua abaixo do par.</p>
+    <p>Um exemplo mostra o que isto significa para quem tem o título. Com uma taxa de 12 % ao ano sobre o valor de referência de 100 dólares, cada ação paga 12 dólares por ano, cerca de 1 dólar por mês. A Teresa comprou 10 ações ao par, por 1.000 dólares, e receberia por isso cerca de 10 dólares por mês. Mas o dividendo é só uma promessa do emissor. Não é garantido, e uma taxa mais alta também não protege o preço do título nem o dinheiro investido.</p>
+    <p>Subir a taxa tem um custo, porque o emissor passa a pagar mais. Esse dinheiro sai das reservas. E como as ações ordinárias só recebem o que sobra depois de pagar as preferenciais, sobra menos para elas e o seu valor pode descer. A emissão e a recompra também custam. Quando o emissor recompra abaixo do par, retira ações e os dividendos que lhes corresponderiam, mas gasta dinheiro para isso. Quando emite acima do par, recebe dinheiro, mas fica com novos dividendos para pagar. Por isso, o emissor pode tentar manter o preço perto do par, mas nenhuma destas decisões lhe garante que o preço não desce.</p>
+    <p>Em alguns desenhos, o dividendo conta todos os dias do calendário, incluindo fins de semana e feriados, e paga-se no dia útil seguinte ao da declaração. Quem tem o título vai assim ganhando rendimento dia a dia, e espera menos tempo para o receber. Mas isto não dá o direito de pedir o dinheiro de volta todos os dias, e o preço do título continua sem garantia.</p>
     <h2>Dois cofres em dólares</h2>
-    <p>O emissor separa o dinheiro em dólares em dois fins diferentes.</p>
+    <p>O emissor divide o dinheiro que tem em dólares em duas partes, cada uma com uma função.</p>
     <ul>
-      <li><strong>A reserva em dólares</strong> paga os dividendos das preferenciais e os juros das obrigações. Serve para garantir que os pagamentos continuam.</li>
-      <li><strong>O caixa em dólares</strong> é para o emissor usar em comprar bitcoin, recomprar dívida ou ações. Não inclui a reserva nem o dinheiro das despesas correntes.</li>
+      <li><strong>A reserva em dólares</strong> serve para pagar os dividendos das preferenciais e os juros das obrigações. É o dinheiro que garante que os pagamentos continuam, mesmo que entre pouco dinheiro novo.</li>
+      <li><strong>O dinheiro livre em dólares</strong> é o que o emissor pode gastar como quiser, por exemplo a comprar bitcoin ou a recomprar dívida e ações. Não inclui a reserva, nem o dinheiro das despesas correntes.</li>
     </ul>
-    <p>A divisão evita contar o mesmo dólar duas vezes, como cobertura dos pagamentos e como dinheiro livre para investir.</p>
-    <h2>Dividendos todos os dias</h2>
-    <p>Há desenhos em que os dividendos das preferenciais acumulam todos os dias do calendário, incluindo fins de semana e feriados, e se pagam no dia útil seguinte ao da declaração. Isto encurta o intervalo entre ganhar o rendimento e recebê-lo. Não cria um direito de resgate diário nem garante o preço do título.</p>
+    <p>A separação serve para não contar o mesmo dólar duas vezes. Se o dinheiro estivesse todo junto, o emissor podia dizer que ele garante os pagamentos e, ao mesmo tempo, gastá-lo a comprar bitcoin. Mas cada dólar só pode fazer uma coisa. Com as duas partes separadas, vê-se quanto está de facto guardado para pagar os dividendos.</p>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      Um título de crédito digital é gerido como um termóstato. O emissor ajusta o dividendo, emite acima do par, recompra abaixo e mantém uma reserva em dólares para pagar. Nada disto obriga o emissor a manter o preço, e uma recompra não é um preço mínimo garantido.
+      Quem cria um título de crédito digital quer acumular bitcoin, e o título serve para ir buscar dinheiro a investidores que querem rendimento com menos oscilação. Para isso, o emissor tenta manter o preço perto do par, ajustando o dividendo, emitindo acima do par e recomprando abaixo, e guarda uma reserva em dólares para pagar. Nada disto lhe garante que o preço não desce.
     </div>
     <h2>Verificação</h2>
 
-    <fieldset class="quiz" data-answer="1">
-      <legend>Quando o título negoceia abaixo do par, o que pode o emissor fazer?</legend>
-      <label class="opt"><input type="radio" name="q1"><span>Emitir mais ações do título</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>Recomprar ações do título, retirando-as e aos dividendos futuros que lhes correspondem</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>Garantir o preço do par a todos os investidores</span></label>
-      <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
-      <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Recomprar abaixo do par retira ações e dividendos futuros. Mas a recompra é uma decisão do emissor e não garante um preço mínimo.</p>
-    </fieldset>
-
     <fieldset class="quiz" data-answer="0">
-      <legend>Porque perde valor um título perpétuo de taxa fixa quando os juros sobem?</legend>
-      <label class="opt"><input type="radio" name="q2"><span>Porque ninguém paga o valor de referência por um título que rende menos do que o mercado</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>Porque o emissor deixa de pagar</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>Porque o bitcoin cai</span></label>
+      <legend>Para que serve a um emissor criar um título de crédito digital?</legend>
+      <label class="opt"><input type="radio" name="q1"><span>Para ir buscar dinheiro a investidores que querem rendimento e menos oscilação, e usá-lo para comprar mais bitcoin</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>Para vender o bitcoin que já tem</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>Para que o bitcoin passe a pagar juros</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Um título que paga 4 por ano vale 100 com juros de 4 % e só 50 com juros de 8 %. Por isso a duração e a taxa ajustável contam.</p>
+      <p class="explanation" hidden>O emissor quer acumular bitcoin sem vender o que já tem. O título atrai investidores que querem rendimento e menos oscilação do que o bitcoin tem.</p>
+    </fieldset>
+
+    <fieldset class="quiz" data-answer="2">
+      <legend>Quando o título negoceia abaixo do par, o que pode o emissor fazer?</legend>
+      <label class="opt"><input type="radio" name="q2"><span>Emitir mais ações do título, para receber dinheiro novo</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Garantir o preço do par a todos os investidores</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>Subir a taxa de dividendo ou recomprar ações do título, retirando-as de circulação</span></label>
+      <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
+      <div class="feedback" role="status" aria-live="polite"></div>
+      <p class="explanation" hidden>Subir o dividendo torna o título mais atraente, e recomprar abaixo do par retira ações e os dividendos que lhes corresponderiam. Mas nenhuma destas decisões garante que o preço não desce.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>Para que serve a «reserva em dólares», em separado do «caixa em dólares»?</legend>
-      <label class="opt"><input type="radio" name="q3"><span>Para comprar mais bitcoin</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Para pagar os dividendos e os juros, sem ser contada também como dinheiro livre para investir</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Para recomprar ações ordinárias</span></label>
+      <legend>Porque perde valor um título perpétuo de taxa fixa quando os juros do mercado sobem?</legend>
+      <label class="opt"><input type="radio" name="q3"><span>Porque o emissor deixa de pagar</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Porque ninguém paga o valor de referência por um título que rende menos do que o mercado</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Porque o bitcoin cai</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>A reserva paga os dividendos e os juros. O caixa serve para o emissor usar, e a divisão evita contar o mesmo dólar duas vezes.</p>
+      <p class="explanation" hidden>Um título que paga 4 dólares por ano vale 100 com juros de 4 % e só 50 com juros de 8 %. Por isso o dividendo ajustável conta.</p>
     </fieldset>
 
 
