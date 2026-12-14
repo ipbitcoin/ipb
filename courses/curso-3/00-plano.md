@@ -1,6 +1,6 @@
 # Curso 3 · A Revolução: plano
 
-Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 3 h 39 min. Sem workshops.
+Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 3 h 43 min. Sem workshops.
 
 Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recomendações de compra nem previsões de preço.
 
@@ -19,7 +19,7 @@ Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recome
 - 2.2 A estrutura de capital (9 min)
 - 2.3 Como se fabrica crédito digital (10 min)
 - 2.4 De onde vem o rendimento (21 min)
-- 2.5 Do crédito ao dinheiro digital (9 min)
+- 2.5 Do crédito ao dinheiro digital (13 min)
 - 2.6 Riscos e críticas (9 min)
 
 ## Módulo 3 · Estado e regras
