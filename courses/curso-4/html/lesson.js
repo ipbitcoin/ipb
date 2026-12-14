@@ -707,7 +707,7 @@
       }
       var sats = rate * size;
       var eur = sats / 1e8 * price;
-      feeOut.textContent = "Taxa: " + pt(sats, 0) + " satoshis, cerca de " + pt(eur, 2) + "\u00a0€ (com o preço do exemplo).";
+      feeOut.textContent = "Taxa: " + pt(sats, 0) + " satoshis, cerca de " + pt(eur, 2) + "€ (com o preço do exemplo).";
     };
     [feeRate, feeSize, feePrice].forEach(function (el) { el.addEventListener("input", feeRun); });
     feeRun();
@@ -727,9 +727,9 @@
       var last = prices[prices.length - 1] * 1000;
       dcaOut.innerHTML = "";
       [
-        "Investe-se no total <strong>" + pt(invested, 0) + "\u00a0€</strong>.",
-        "<strong>DCA:</strong> preço médio de compra " + pt(invested / btcDca, 0) + "\u00a0€. Valor no fim: <strong>" + pt(btcDca * last, 0) + "\u00a0€</strong>.",
-        "<strong>Compra única no mês 1:</strong> preço " + pt(prices[0] * 1000, 0) + "\u00a0€. Valor no fim: <strong>" + pt(btcLump * last, 0) + "\u00a0€</strong>."
+        "Investe-se no total <strong>" + pt(invested, 0) + "€</strong>.",
+        "<strong>DCA:</strong> preço médio de compra " + pt(invested / btcDca, 0) + "€. Valor no fim: <strong>" + pt(btcDca * last, 0) + "€</strong>.",
+        "<strong>Compra única no mês 1:</strong> preço " + pt(prices[0] * 1000, 0) + "€. Valor no fim: <strong>" + pt(btcLump * last, 0) + "€</strong>."
       ].forEach(function (t) {
         var p = document.createElement("p");
         p.style.margin = "0 0 6px";
@@ -767,21 +767,21 @@
       var r = assetRates[parseInt(assetRange.value, 10)];
       var price = 50000 / (r / 100);
       var w = Math.max(price / 10000000 * 404, 10);
-      var txt = assetPt(price) + " €";
+      var txt = assetPt(price) + "€";
       assetBar.setAttribute("width", w.toFixed(1));
       var pr = document.getElementById("f31-price");
       pr.textContent = txt;
       if (w > 240) { pr.setAttribute("x", (8 + w - 12).toFixed(1)); pr.setAttribute("text-anchor", "end"); }
       else { pr.setAttribute("x", (8 + w + 12).toFixed(1)); pr.setAttribute("text-anchor", "start"); }
       document.getElementById("f31-rate").textContent = assetFmt(r) + "%";
-      document.getElementById("f31-calc").textContent = "50.000 € ÷ " + assetFmt(r) + "% = " + txt;
+      document.getElementById("f31-calc").textContent = "50.000€ ÷ " + assetFmt(r) + "% = " + txt;
       assetRange.setAttribute("aria-valuetext", "juro de " + assetFmt(r) + "%, preço de " + txt);
     };
     assetRange.closest(".fig-slider").hidden = false;
     assetRange.addEventListener("input", assetRun);
     assetRun();
   }
-  // Poder de compra de 10.000 € ao longo de 20 anos (lição 3.5): o cursor muda a perda de valor por ano.
+  // Poder de compra de 10.000€ ao longo de 20 anos (lição 3.5): o cursor muda a perda de valor por ano.
   var pcRange = document.getElementById("f35-range");
   if (pcRange) {
     var pcFmt = function (n) { return String(n).replace(".", ","); };
@@ -800,13 +800,13 @@
       var dot = document.getElementById("f35-dot");
       dot.setAttribute("cx", ex); dot.setAttribute("cy", ey.toFixed(1));
       var lab = document.getElementById("f35-end");
-      lab.textContent = pcPt(end) + " €";
+      lab.textContent = pcPt(end) + "€";
       lab.setAttribute("x", ex - 8);
       lab.setAttribute("y", (ey + 30).toFixed(1));
       document.getElementById("f35-rate").textContent = r === 0 ? "Dinheiro estável" : "Perde " + pcFmt(r) + "% ao ano";
-      document.getElementById("f35-sum").textContent = r === 0 ? "o mesmo que hoje" : "o que hoje compram cerca de " + pcPt(end) + " €";
+      document.getElementById("f35-sum").textContent = r === 0 ? "o mesmo que hoje" : "o que hoje compram cerca de " + pcPt(end) + "€";
       document.getElementById("f35-out").textContent = pcFmt(r) + "%";
-      pcRange.setAttribute("aria-valuetext", "perda de " + pcFmt(r) + "% por ano, 10.000 € valem cerca de " + pcPt(end) + " € daqui a 20 anos");
+      pcRange.setAttribute("aria-valuetext", "perda de " + pcFmt(r) + "% por ano, 10.000€ valem cerca de " + pcPt(end) + "€ daqui a 20 anos");
     };
     pcRange.closest(".fig-slider").hidden = false;
     pcRange.addEventListener("input", pcRun);

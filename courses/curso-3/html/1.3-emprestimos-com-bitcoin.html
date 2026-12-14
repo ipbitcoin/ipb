@@ -38,22 +38,22 @@
     <h2>Como funciona</h2>
     <ol>
       <li><strong>Entrega-se o bitcoin ao credor.</strong> O bitcoin fica nas mãos do credor, normalmente uma plataforma, como garantia do empréstimo.</li>
-      <li><strong>Recebe-se dinheiro, mas só uma parte do valor do bitcoin.</strong> O <strong>LTV</strong> (<em>loan-to-value</em>) é a percentagem do valor da garantia que se recebe emprestada, e costuma andar entre 40 % e 50 %. Com 10.000 € em bitcoin e um LTV de 50 %, recebem-se 5.000 €. O credor fica assim com uma margem de segurança, porque se o preço cair um pouco a garantia continua a valer mais do que o empréstimo.</li>
+      <li><strong>Recebe-se dinheiro, mas só uma parte do valor do bitcoin.</strong> O <strong>LTV</strong> (<em>loan-to-value</em>) é a percentagem do valor da garantia que se recebe emprestada, e costuma andar entre 40% e 50%. Com 10.000€ em bitcoin e um LTV de 50%, recebem-se 5.000€. O credor fica assim com uma margem de segurança, porque se o preço cair um pouco a garantia continua a valer mais do que o empréstimo.</li>
       <li><strong>Pagam-se juros</strong> enquanto o empréstimo durar. Quando se devolve o dinheiro e os juros, o credor devolve o bitcoin.</li>
-      <li><strong>Se o preço cair, o LTV sobe.</strong> O dinheiro emprestado não muda, mas o bitcoin dado como garantia passa a valer menos. Por exemplo, quem recebeu 5.000 € com uma garantia de 10.000 € tem um LTV de 50 %. Se o bitcoin cair e a garantia passar a valer 8.000 €, os mesmos 5.000 € já são 62,5 % da garantia, e esse é o novo LTV. Quando o LTV chega a um limite definido pelo credor, este pede a quem pediu o empréstimo que entregue mais bitcoin como garantia (<em>margin call</em>). Se não o fizer, o credor <strong>liquida</strong> a garantia, vendendo uma parte ou todo o bitcoin para recuperar o dinheiro que emprestou.</li>
+      <li><strong>Se o preço cair, o LTV sobe.</strong> O dinheiro emprestado não muda, mas o bitcoin dado como garantia passa a valer menos. Por exemplo, quem recebeu 5.000€ com uma garantia de 10.000€ tem um LTV de 50%. Se o bitcoin cair e a garantia passar a valer 8.000€, os mesmos 5.000€ já são 62,5% da garantia, e esse é o novo LTV. Quando o LTV chega a um limite definido pelo credor, este pede a quem pediu o empréstimo que entregue mais bitcoin como garantia (<em>margin call</em>). Se não o fizer, o credor <strong>liquida</strong> a garantia, vendendo uma parte ou todo o bitcoin para recuperar o dinheiro que emprestou.</li>
     </ol>
     <h2>Um exemplo com números</h2>
-    <p>O Tomás dá como garantia 10.000 € em bitcoin e recebe 5.000 € emprestados, o que dá um LTV de 50 %. A plataforma liquida a garantia quando o LTV chega a 80 %. Estes valores são inventados, e cada plataforma define os seus. O esquema mostra o que acontece à garantia, e ao LTV, à medida que o preço do bitcoin cai.</p>
+    <p>O Tomás dá como garantia 10.000€ em bitcoin e recebe 5.000€ emprestados, o que dá um LTV de 50%. A plataforma liquida a garantia quando o LTV chega a 80%. Estes valores são inventados, e cada plataforma define os seus. O esquema mostra o que acontece à garantia, e ao LTV, à medida que o preço do bitcoin cai.</p>
     <figure class="fig">
       <svg viewBox="0 0 420 216" role="img" aria-labelledby="f13-t f13-d" style="max-width:480px">
         <title id="f13-t">O que acontece à garantia quando o preço cai</title>
         <desc id="f13-d">Barras do valor da garantia de 10.000 euros em bitcoin, com um empréstimo de 5.000 euros. No início, a garantia vale 10.000 euros e o LTV é 50 por cento. Se cai 20 por cento, vale 8.000 euros e o LTV é 62,5 por cento. Se cai 37,5 por cento, vale 6.250 euros e o LTV é 80 por cento, o ponto em que, neste exemplo, a garantia é vendida. Se cai 50 por cento, vale 5.000 euros e o LTV é 100 por cento.</desc>
-        <text x="8" y="36" font-size="14" font-weight="700" fill="#0a0a0a">No início</text><rect x="104" y="14" width="210" height="30" rx="6" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="112" y="34" font-size="13" font-weight="600" fill="#0a0a0a">10.000 €</text><text x="404" y="34" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 50 %</text><text x="8" y="80" font-size="14" font-weight="700" fill="#0a0a0a">Cai 20 %</text><rect x="104" y="58" width="168" height="30" rx="6" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="112" y="78" font-size="13" font-weight="600" fill="#0a0a0a">8.000 €</text><text x="404" y="78" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 62,5 %</text><text x="8" y="124" font-size="14" font-weight="700" fill="#0a0a0a">Cai 37,5 %</text><rect x="104" y="102" width="131" height="30" rx="6" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="112" y="122" font-size="13" font-weight="600" fill="#0a0a0a">6.250 €</text><text x="404" y="122" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 80 %</text><text x="8" y="168" font-size="14" font-weight="700" fill="#0a0a0a">Cai 50 %</text><rect x="104" y="146" width="105" height="30" rx="6" fill="#fdeeee" stroke="#991b1b" stroke-width="2"/><text x="112" y="166" font-size="13" font-weight="600" fill="#0a0a0a">5.000 €</text><text x="404" y="166" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 100 %</text><line x1="209" y1="6" x2="209" y2="190" stroke="#991b1b" stroke-width="2" stroke-dasharray="5 4"/><text x="209" y="204" text-anchor="middle" font-size="12" font-weight="600" fill="#991b1b">o empréstimo: 5.000 €</text>
+        <text x="8" y="36" font-size="14" font-weight="700" fill="#0a0a0a">No início</text><rect x="104" y="14" width="210" height="30" rx="6" fill="#ecf8f0" stroke="#166534" stroke-width="2"/><text x="112" y="34" font-size="13" font-weight="600" fill="#0a0a0a">10.000€</text><text x="404" y="34" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 50%</text><text x="8" y="80" font-size="14" font-weight="700" fill="#0a0a0a">Cai 20%</text><rect x="104" y="58" width="168" height="30" rx="6" fill="#f5f5f5" stroke="#a3a3a3" stroke-width="2"/><text x="112" y="78" font-size="13" font-weight="600" fill="#0a0a0a">8.000€</text><text x="404" y="78" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 62,5%</text><text x="8" y="124" font-size="14" font-weight="700" fill="#0a0a0a">Cai 37,5%</text><rect x="104" y="102" width="131" height="30" rx="6" fill="#fff7e6" stroke="#b45309" stroke-width="2"/><text x="112" y="122" font-size="13" font-weight="600" fill="#0a0a0a">6.250€</text><text x="404" y="122" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 80%</text><text x="8" y="168" font-size="14" font-weight="700" fill="#0a0a0a">Cai 50%</text><rect x="104" y="146" width="105" height="30" rx="6" fill="#fdeeee" stroke="#991b1b" stroke-width="2"/><text x="112" y="166" font-size="13" font-weight="600" fill="#0a0a0a">5.000€</text><text x="404" y="166" text-anchor="end" font-size="13" font-weight="700" fill="#0a0a0a">LTV 100%</text><line x1="209" y1="6" x2="209" y2="190" stroke="#991b1b" stroke-width="2" stroke-dasharray="5 4"/><text x="209" y="204" text-anchor="middle" font-size="12" font-weight="600" fill="#991b1b">o empréstimo: 5.000€</text>
       </svg>
-      <figcaption>Números inventados. O empréstimo de 5.000 € não muda, mas a garantia encolhe e o LTV sobe, até chegar ao ponto em que a plataforma vende a garantia (aqui, 80 %). A linha vermelha marca o valor do empréstimo.</figcaption>
+      <figcaption>Números inventados. O empréstimo de 5.000€ não muda, mas a garantia encolhe e o LTV sobe, até chegar ao ponto em que a plataforma vende a garantia (aqui, 80%). A linha vermelha marca o valor do empréstimo.</figcaption>
     </figure>
-    <p>O LTV chega a 80 % quando a garantia vale 6.250 €, porque 5.000 ÷ 0,8 = 6.250. Isso acontece se o bitcoin cair 37,5 %, de 10.000 € para 6.250 €. Uma queda destas já aconteceu várias vezes, em poucas semanas. Se acontecer, a plataforma vende o bitcoin do Tomás para recuperar o empréstimo, e o Tomás perde o bitcoin. Fica apenas com os 5.000 € que recebeu, e que já gastou.</p>
-    <p>Os juros também contam. Se forem somados à dívida, o que o Tomás deve vai aumentando com o tempo. Se, depois de algum tempo, a dívida passar de 5.000 € para 5.400 € e a garantia continuar a valer 10.000 €, o LTV sobe de 50 % para 54 %, sem que o preço do bitcoin tenha mudado. Quanto mais tempo durar o empréstimo, mais perto do ponto de liquidação o LTV fica.</p>
+    <p>O LTV chega a 80% quando a garantia vale 6.250€, porque 5.000 ÷ 0,8 = 6.250. Isso acontece se o bitcoin cair 37,5%, de 10.000€ para 6.250€. Uma queda destas já aconteceu várias vezes, em poucas semanas. Se acontecer, a plataforma vende o bitcoin do Tomás para recuperar o empréstimo, e o Tomás perde o bitcoin. Fica apenas com os 5.000€ que recebeu, e que já gastou.</p>
+    <p>Os juros também contam. Se forem somados à dívida, o que o Tomás deve vai aumentando com o tempo. Se, depois de algum tempo, a dívida passar de 5.000€ para 5.400€ e a garantia continuar a valer 10.000€, o LTV sobe de 50% para 54%, sem que o preço do bitcoin tenha mudado. Quanto mais tempo durar o empréstimo, mais perto do ponto de liquidação o LTV fica.</p>
     <h2>Quem empresta</h2>
     <p>Um empréstimo com garantia em bitcoin pode vir de dois tipos de credor.</p>
     <p>Nas <strong>plataformas centralizadas</strong>, o credor é uma empresa. Guarda o bitcoin dado como garantia, define o LTV, os juros e o preço de liquidação, e decide o que fazer se algo correr mal. O risco está na própria empresa, que pode falir ou usar mal a garantia.</p>
@@ -65,7 +65,7 @@
       <div class="card"><span class="n">RISCO 1</span><h3>Vender à força</h3><p>Se o preço cai depressa, a plataforma pode vender a garantia na pior altura, e o bitcoin perde-se por um preço baixo.</p></div>
       <div class="card"><span class="n">RISCO 2</span><h3>Falência do credor</h3><p>Em 2022, plataformas como a Celsius, a BlockFi e a Voyager emprestavam e guardavam bitcoin de clientes, e entraram em insolvência. Quem lá tinha bitcoin passou a ser um credor no processo de falência, sem garantia de recuperar tudo, e por vezes só recuperou uma parte. <!-- [VERIFICAR] Confirmar as datas e a situação dos credores da Celsius, BlockFi e Voyager com fontes primárias. --></p></div>
       <div class="card"><span class="n">RISCO 3</span><h3>Garantia reutilizada</h3><p>Alguns credores usam a garantia dos clientes noutros negócios, por exemplo emprestando-a a terceiros. Se esses negócios correm mal, o bitcoin pode já não estar com o credor quando for preciso devolvê-lo.</p></div>
-      <div class="card"><span class="n">RISCO 4</span><h3>Pedir no pior momento</h3><p>Quem pede o empréstimo quando o preço está no máximo tem pouca folga para uma queda. Em ciclos anteriores, o preço caiu 75 % ou mais, muito para lá dos 37,5 % do exemplo.</p></div>
+      <div class="card"><span class="n">RISCO 4</span><h3>Pedir no pior momento</h3><p>Quem pede o empréstimo quando o preço está no máximo tem pouca folga para uma queda. Em ciclos anteriores, o preço caiu 75% ou mais, muito para lá dos 37,5% do exemplo.</p></div>
     </div>
     <div class="callout warning">
       <span class="tag">Atenção</span>
@@ -86,23 +86,23 @@
     <h2>Verificação</h2>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>O Tomás dá 10.000 € em bitcoin como garantia e recebe 5.000 €. Qual é o LTV inicial?</legend>
-      <label class="opt"><input type="radio" name="q1"><span>20 %</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>50 %</span></label>
-      <label class="opt"><input type="radio" name="q1"><span>200 %</span></label>
+      <legend>O Tomás dá 10.000€ em bitcoin como garantia e recebe 5.000€. Qual é o LTV inicial?</legend>
+      <label class="opt"><input type="radio" name="q1"><span>20%</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>50%</span></label>
+      <label class="opt"><input type="radio" name="q1"><span>200%</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>O LTV é o empréstimo a dividir pelo valor da garantia. Aqui, 5.000 ÷ 10.000 = 50 %.</p>
+      <p class="explanation" hidden>O LTV é o empréstimo a dividir pelo valor da garantia. Aqui, 5.000 ÷ 10.000 = 50%.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="1">
-      <legend>A plataforma liquida a garantia quando o LTV chega a 80 %. Com um empréstimo de 5.000 €, quanto tem de cair o bitcoin do Tomás?</legend>
-      <label class="opt"><input type="radio" name="q2"><span>20 %</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>37,5 %</span></label>
-      <label class="opt"><input type="radio" name="q2"><span>80 %</span></label>
+      <legend>A plataforma liquida a garantia quando o LTV chega a 80%. Com um empréstimo de 5.000€, quanto tem de cair o bitcoin do Tomás?</legend>
+      <label class="opt"><input type="radio" name="q2"><span>20%</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>37,5%</span></label>
+      <label class="opt"><input type="radio" name="q2"><span>80%</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>A garantia tem de valer 5.000 ÷ 0,8 = 6.250 €, o que corresponde a uma queda de 37,5 % em relação aos 10.000 € iniciais.</p>
+      <p class="explanation" hidden>A garantia tem de valer 5.000 ÷ 0,8 = 6.250€, o que corresponde a uma queda de 37,5% em relação aos 10.000€ iniciais.</p>
     </fieldset>
 
     <fieldset class="quiz" data-answer="0">

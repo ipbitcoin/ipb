@@ -707,7 +707,7 @@
       }
       var sats = rate * size;
       var eur = sats / 1e8 * price;
-      feeOut.textContent = "Taxa: " + pt(sats, 0) + " satoshis, cerca de " + pt(eur, 2) + "\u00a0€ (com o preço do exemplo).";
+      feeOut.textContent = "Taxa: " + pt(sats, 0) + " satoshis, cerca de " + pt(eur, 2) + "€ (com o preço do exemplo).";
     };
     [feeRate, feeSize, feePrice].forEach(function (el) { el.addEventListener("input", feeRun); });
     feeRun();
@@ -782,27 +782,27 @@
       var box = function (title, sub, btc, avg, value, win) {
         var res = value - total, cls = res < 0 ? "neg" : "pos";
         return '<div class="dca-res' + (win ? " win" : "") + '"><h4>' + title + (win ? ' <span class="tag-win">melhor</span>' : "") + '</h4><p class="sub">' + sub + '</p><dl>' +
-          '<div><dt>Preço médio por bitcoin</dt><dd>' + dcaPt(avg, 0) + ' €</dd></div>' +
+          '<div><dt>Preço médio por bitcoin</dt><dd>' + dcaPt(avg, 0) + '€</dd></div>' +
           '<div><dt>Bitcoin comprado</dt><dd>' + dcaPt(btc, 5) + ' BTC</dd></div>' +
-          '<div><dt>Valor no mês ' + n + '</dt><dd>' + dcaPt(value, 0) + ' €</dd></div>' +
-          '<div><dt>Resultado</dt><dd class="' + cls + '">' + dcaSigned(res, 0) + ' € (' + dcaSigned(res / total * 100, 1) + ' %)</dd></div></dl></div>';
+          '<div><dt>Valor no mês ' + n + '</dt><dd>' + dcaPt(value, 0) + '€</dd></div>' +
+          '<div><dt>Resultado</dt><dd class="' + cls + '">' + dcaSigned(res, 0) + '€ (' + dcaSigned(res / total * 100, 1) + '%)</dd></div></dl></div>';
       };
       var verdict;
       if (tie) {
         verdict = "Neste cenário, os dois terminam com o mesmo valor.";
       } else if (diff > 0) {
-        verdict = "Neste cenário, o DCA termina <strong>" + dcaPt(diff, 0) + " € à frente</strong>. " + (p[0] > mean
+        verdict = "Neste cenário, o DCA termina <strong>" + dcaPt(diff, 0) + "€ à frente</strong>. " + (p[0] > mean
           ? "O preço do mês 1 estava acima da média do ano, e a compra única pagou por isso mais por cada bitcoin."
           : "Apesar de o preço do mês 1 estar abaixo da média do ano, o DCA foi comprando ao longo da descida e da subida e pagou menos em média.");
       } else {
-        verdict = "Neste cenário, a compra única termina <strong>" + dcaPt(-diff, 0) + " € à frente</strong>. " + (p[0] < mean
+        verdict = "Neste cenário, a compra única termina <strong>" + dcaPt(-diff, 0) + "€ à frente</strong>. " + (p[0] < mean
           ? "O preço do mês 1 estava abaixo da média do ano, e a compra única aproveitou isso."
           : "Apesar de o preço do mês 1 estar acima da média do ano, o preço acabou por subir mais ainda.");
       }
-      if (fee > 0) verdict += " As taxas custaram " + dcaPt(fee * n, 2) + " € ao DCA, que faz " + n + " compras, e " + dcaPt(fee, 2) + " € à compra única, que faz uma.";
+      if (fee > 0) verdict += " As taxas custaram " + dcaPt(fee * n, 2) + "€ ao DCA, que faz " + n + " compras, e " + dcaPt(fee, 2) + "€ à compra única, que faz uma.";
       dcaOut.innerHTML = '<div class="dca-grid">' +
-        box("DCA", n + " compras de " + dcaPt(a, 2) + " €", btcDca, avgDca, vDca, !tie && diff > 0) +
-        box("Compra única", "1 compra de " + dcaPt(total, 2) + " € no mês 1", btcLump, avgLump, vLump, !tie && diff < 0) +
+        box("DCA", n + " compras de " + dcaPt(a, 2) + "€", btcDca, avgDca, vDca, !tie && diff > 0) +
+        box("Compra única", "1 compra de " + dcaPt(total, 2) + "€ no mês 1", btcLump, avgLump, vLump, !tie && diff < 0) +
         '</div><p class="dca-verdict">' + verdict + "</p>";
     };
     dcaAmount.addEventListener("input", dcaRun);
@@ -837,21 +837,21 @@
       var r = assetRates[parseInt(assetRange.value, 10)];
       var price = 50000 / (r / 100);
       var w = Math.max(price / 10000000 * 404, 10);
-      var txt = assetPt(price) + " €";
+      var txt = assetPt(price) + "€";
       assetBar.setAttribute("width", w.toFixed(1));
       var pr = document.getElementById("f31-price");
       pr.textContent = txt;
       if (w > 240) { pr.setAttribute("x", (8 + w - 12).toFixed(1)); pr.setAttribute("text-anchor", "end"); }
       else { pr.setAttribute("x", (8 + w + 12).toFixed(1)); pr.setAttribute("text-anchor", "start"); }
       document.getElementById("f31-rate").textContent = assetFmt(r) + "%";
-      document.getElementById("f31-calc").textContent = "50.000 € ÷ " + assetFmt(r) + "% = " + txt;
+      document.getElementById("f31-calc").textContent = "50.000€ ÷ " + assetFmt(r) + "% = " + txt;
       assetRange.setAttribute("aria-valuetext", "juro de " + assetFmt(r) + "%, preço de " + txt);
     };
     assetRange.closest(".fig-slider").hidden = false;
     assetRange.addEventListener("input", assetRun);
     assetRun();
   }
-  // Poder de compra de 10.000 € ao longo de 20 anos (lição 3.5): o cursor muda a perda de valor por ano.
+  // Poder de compra de 10.000€ ao longo de 20 anos (lição 3.5): o cursor muda a perda de valor por ano.
   var pcRange = document.getElementById("f35-range");
   if (pcRange) {
     var pcFmt = function (n) { return String(n).replace(".", ","); };
@@ -870,13 +870,13 @@
       var dot = document.getElementById("f35-dot");
       dot.setAttribute("cx", ex); dot.setAttribute("cy", ey.toFixed(1));
       var lab = document.getElementById("f35-end");
-      lab.textContent = pcPt(end) + " €";
+      lab.textContent = pcPt(end) + "€";
       lab.setAttribute("x", ex - 8);
       lab.setAttribute("y", (ey + 30).toFixed(1));
       document.getElementById("f35-rate").textContent = r === 0 ? "Dinheiro estável" : "Perde " + pcFmt(r) + "% ao ano";
-      document.getElementById("f35-sum").textContent = r === 0 ? "o mesmo que hoje" : "o que hoje compram cerca de " + pcPt(end) + " €";
+      document.getElementById("f35-sum").textContent = r === 0 ? "o mesmo que hoje" : "o que hoje compram cerca de " + pcPt(end) + "€";
       document.getElementById("f35-out").textContent = pcFmt(r) + "%";
-      pcRange.setAttribute("aria-valuetext", "perda de " + pcFmt(r) + "% por ano, 10.000 € valem cerca de " + pcPt(end) + " € daqui a 20 anos");
+      pcRange.setAttribute("aria-valuetext", "perda de " + pcFmt(r) + "% por ano, 10.000€ valem cerca de " + pcPt(end) + "€ daqui a 20 anos");
     };
     pcRange.closest(".fig-slider").hidden = false;
     pcRange.addEventListener("input", pcRun);
