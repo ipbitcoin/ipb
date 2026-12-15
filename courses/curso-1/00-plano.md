@@ -1,6 +1,6 @@
 # Curso 1 · A Génese: plano
 
-Reescrito em novembro de 2026 a partir da estrutura temática (escola austríaca e Bitcoin). 29 lições, cerca de 5 h 8 min.
+Reescrito em novembro de 2026 a partir da estrutura temática (escola austríaca e Bitcoin). 29 lições, cerca de 5 h 10 min.
 
 Método de cada módulo: como funciona hoje → o que defendem os bancos centrais e os planeadores → o problema à luz da escola austríaca → como o Bitcoin responde → limites e objeções → verificação.
 
@@ -36,11 +36,11 @@ Regras: linguagem neutra (sem «tu»), «a Bitcoin» (rede) e «o Bitcoin» (ati
 ## Módulo 5 · O Bitcoin como resposta
 - 5.1 O que é a Bitcoin (13 min)
 - 5.2 Antes de Satoshi (11 min)
-- 5.3 Escassez digital (14 min)
+- 5.3 Escassez digital (15 min)
 - 5.4 O serviço que a Bitcoin presta (9 min)
 - 5.5 O que sustenta o valor da Bitcoin? (11 min)
 - 5.6 O Bitcoin é dinheiro? (11 min)
-- 5.7 A carteira de Bitcoin (8 min)
+- 5.7 A carteira de Bitcoin (9 min)
 - 5.8 Riscos e críticas (15 min)
 
 ## Módulo 6 · Primeiros passos

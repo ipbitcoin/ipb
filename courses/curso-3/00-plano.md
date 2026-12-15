@@ -1,6 +1,6 @@
 # Curso 3 · A Revolução: plano
 
-Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 4 h 20 min. Sem workshops.
+Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 4 h 23 min. Sem workshops.
 
 Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recomendações de compra nem previsões de preço.
 
@@ -29,7 +29,7 @@ Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recome
 - 3.4 Pode o Estado travar a Bitcoin? (13 min)
 
 ## Módulo 4 · Liberdade e responsabilidade
-- 4.1 Propriedade, confisco e censura (10 min)
+- 4.1 Propriedade, confisco e censura (13 min)
 - 4.2 Soberania é responsabilidade (8 min)
 - 4.3 Crime, ética e críticas (9 min)
 
