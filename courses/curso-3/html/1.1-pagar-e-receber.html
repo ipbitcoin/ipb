@@ -26,7 +26,7 @@
     <p class="eyebrow">Módulo 1 · Usos e adoção · Lição 1.1</p>
     <h1>Pagar e receber com Bitcoin</h1>
     <p class="lead">No fim desta lição, será possível explicar como se paga e se recebe com bitcoin, na camada base e na camada Lightning, e o que acontece, para efeitos fiscais, quando se gasta.</p>
-    <p class="meta"><span>13 min de leitura</span><span>3 perguntas</span></p>
+    <p class="meta"><span>14 min de leitura</span><span>3 perguntas</span></p>
     <h2>Duas vias para pagar com bitcoin</h2>
     <p>Há duas vias para pagar com bitcoin, e quase tudo o que se diz sobre o assunto depende da que se usa. Na <strong>camada base</strong> (<em>on-chain</em>), o pagamento é uma transação que fica registada na blockchain, depois de um minerador a incluir num bloco. Na <strong>Lightning</strong>, os pagamentos passam por canais abertos entre utilizadores, e não são registados um a um na blockchain. Nas duas vias, o que se move é o mesmo bitcoin. O que muda é o custo, a rapidez e o tipo de pagamento a que cada uma se adequa.</p>
     <figure class="fig">
@@ -50,12 +50,12 @@
     <h2>Receber</h2>
     <p>Para receber bitcoin, é preciso dar a quem vai pagar a indicação de para onde enviar o dinheiro, e essa indicação muda conforme a via. On-chain, é um <strong>endereço</strong>, uma sequência de letras e números criada pela carteira de quem recebe, que faz o papel de um IBAN. Na Lightning, é uma <strong>fatura</strong>, um pedido de pagamento que já traz o valor e o prazo para pagar. O endereço e a fatura costumam passar-se por <strong>código QR</strong>, que a carteira de quem paga lê.</p>
     <p>A rapidez com que o dinheiro chega também depende da via. Na Lightning, o pagamento chega em segundos. On-chain, o pagamento só fica confirmado quando um minerador o inclui num bloco, o que demora, em média, cerca de dez minutos, e pode demorar mais se a rede estiver congestionada.</p>
-    <p>Receber depende ainda de quem guarda as chaves da carteira (lição 5.3 do Curso 2). Numa carteira de <strong>autocustódia</strong>, as chaves ficam com quem a usa, e por isso o bitcoin é só dessa pessoa e ninguém tem de autorizar o que se recebe ou se gasta. Numa carteira <em>custodial</em>, as chaves ficam com uma empresa, que guarda o bitcoin em nome do cliente. É mais fácil de usar, mas o saldo depende dessa empresa. Se ela falhar, ou bloquear a conta, quem a usa fica sem acesso ao bitcoin. Uma loja que receba bitcoin com frequência costuma recorrer a um serviço que cria uma fatura para cada compra e, se o comerciante quiser, converte o valor para euros, para não ficar exposto à variação do preço. <!-- [VERIFICAR] Confirmar se o IPB quer referir soluções de comerciante específicas. --></p>
+    <p>Receber depende ainda de quem guarda as chaves da carteira. Numa carteira de <strong>autocustódia</strong>, as chaves ficam com quem a usa, e por isso o bitcoin é só dessa pessoa e ninguém tem de autorizar o que se recebe ou se gasta. Numa carteira <em>custodial</em>, as chaves ficam com uma empresa, que guarda o bitcoin em nome do cliente. É mais fácil de usar, mas o saldo depende dessa empresa. Se ela falhar, ou bloquear a conta, quem a usa fica sem acesso ao bitcoin. Uma loja que receba bitcoin com frequência costuma recorrer a um serviço que cria uma fatura para cada compra e, se o comerciante quiser, converte o valor para euros, para não ficar exposto à variação do preço. <!-- [VERIFICAR] Confirmar se o IPB quer referir soluções de comerciante específicas. --></p>
     <h2>Pagar</h2>
     <p>Quem paga lê o código QR na sua carteira, ou cola o endereço ou a fatura, confere o valor, o destinatário e a taxa, e envia. A partir daí, não há volta a dar. Um pagamento em bitcoin não se reverte, e não há um banco a quem pedir o dinheiro de volta. Na Lightning, o pagamento fica concluído quase de imediato. On-chain, espera numa fila até um bloco o incluir.</p>
     <div class="callout warning">
       <span class="tag">Cuidados antes de enviar</span>
-      <p>Alguns programas maliciosos trocam, ao colar, o endereço copiado pelo endereço do atacante. Por isso, convém comparar o endereço <strong>completo</strong> no ecrã da carteira, e não apenas o princípio e o fim. Se o valor for grande, convém enviar primeiro uma quantia pequena, como teste. Depois de enviado, o pagamento não se pode desfazer.</p>
+      <p>Alguns programas maliciosos trocam, ao colar, o endereço copiado pelo endereço do atacante. Por isso, vale a pena comparar o endereço <strong>completo</strong> no ecrã da carteira, e não apenas o princípio e o fim. Se o valor for grande, vale a pena enviar primeiro uma quantia pequena, como teste. Depois de enviado, o pagamento não se pode desfazer.</p>
     </div>
     <h2>Onde se pode pagar com bitcoin</h2>
     <p>Em Portugal, aceitar bitcoin é uma escolha de cada comerciante. Nenhum é obrigado a fazê-lo, e os que aceitam, entre lojas, plataformas e serviços de pagamento, são ainda uma pequena minoria. Como a lista muda depressa, o BTC Map é um bom ponto de partida para ver o que existe por perto. <!-- [VERIFICAR] Estado atual da aceitação em Portugal. --></p>
@@ -75,10 +75,12 @@
     <h2>Gastar é vender</h2>
     <p>Em Portugal, quando se paga uma compra com bitcoin, o fisco trata a operação como se o bitcoin tivesse sido vendido, e vendido pelo valor em euros do que se comprou. Por isso, gastar bitcoin pode dar origem a imposto, mesmo sem nunca se passar por euros.</p>
     <p>Veja-se um exemplo, com números inventados. O Tomás comprou 0,01 bitcoin por 300€. Oito meses depois, usou-o para pagar um computador de 500€. Para o fisco, o Tomás vendeu o bitcoin por 500€. Como o comprou por 300€, teve uma mais-valia de 200€, que é a diferença entre o preço de venda e o preço de compra.</p>
-    <p>O que acontece a seguir depende do tempo durante o qual o Tomás teve o bitcoin. Como o deteve durante menos de 365 dias, a mais-valia é, em regra, tributada a 28%, o que dá 56€ de imposto. Se o tivesse detido durante 365 dias ou mais, estaria, em regra, isenta de imposto, embora a operação tivesse de ser declarada. A lição 3.2 explica as regras e as exceções.</p>
+    <p>O que acontece a seguir depende do tempo durante o qual o Tomás teve o bitcoin. Como o deteve durante menos de 365 dias, a mais-valia é, em regra, tributada a 28%, o que dá 56€ de imposto. Se o tivesse detido durante 365 dias ou mais, estaria, em regra, isenta de imposto, embora a operação tivesse de ser declarada.</p>
+    <p>Isto tem uma consequência prática. Quem espera que o bitcoin valorize e o gasta perde a subida que esperava, e ainda pode pagar imposto sobre o ganho. Por isso, muitas pessoas preferem pagar com euros e guardar o bitcoin, e o bitcoin que se gasta tende a ser o que foi comprado só para isso.</p>
+    <p>Mesmo assim, há razões para gastar bitcoin. A primeira é prática. Quem recebe o ordenado em bitcoin, ou só tem bitcoin, pode usá-lo diretamente, sem passar por euros. A segunda é a ideia de que cada pagamento ajuda a normalizar o bitcoin como dinheiro, porque mostra aos comerciantes que há clientes que o querem usar, e isso é uma forma de adoção que não depende de nenhuma lei. Em sentido contrário, o custo fiscal e a vontade de guardar o que se espera que valorize explicam porque se gasta tão pouco. <!-- [VERIFICAR] Ideia de «cada pagamento como voto na adoção», de um vídeo de opinião de Joe Nakamoto. --></p>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      Há duas vias para pagar com bitcoin. A camada base serve melhor para valores maiores e pagamentos sem pressa, e a Lightning para pagamentos pequenos e frequentes. O que trava o uso do bitcoin como meio de pagamento é haver poucos sítios onde gastar, e nem uma lei como a de El Salvador resolveu isso. E em Portugal, gastar bitcoin conta como vendê-lo, o que pode dar origem a imposto.
+      Há duas vias para pagar com bitcoin. A camada base serve melhor para valores maiores e pagamentos sem pressa, e a Lightning para pagamentos pequenos e frequentes. O que trava o uso do bitcoin como meio de pagamento é haver poucos sítios onde gastar, e nem uma lei como a de El Salvador resolveu isso. E em Portugal, gastar bitcoin conta como vendê-lo, o que pode dar origem a imposto, e é um dos motivos pelos quais se gasta tão pouco.
     </div>
     <h2>Verificação</h2>
 
@@ -117,7 +119,7 @@
     <ul class="sources">
       <li><a href="https://btcmap.org" target="_blank" rel="noopener">BTC Map</a>: mapa de comerciantes.</li>
       <li><a href="https://btcpayserver.org" target="_blank" rel="noopener">BTCPay Server</a>.</li>
-      <li>Lições 3.2, 5.3 e 5.5 do Curso 2.</li>
+      <li>Joe Nakamoto, «The Bitcoin Investment Lie», vídeo no YouTube: <a href="https://www.youtube.com/watch?v=uynqs5wve0o" target="_blank" rel="noopener">youtube.com</a>. Vídeo de opinião de um jornalista e divulgador de bitcoin, de onde vem a ideia de que cada pagamento ajuda a normalizar o bitcoin. A transcrição usada é automática.</li>
     </ul>
 
     <div class="done-row">
