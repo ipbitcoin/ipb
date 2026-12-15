@@ -1,6 +1,6 @@
 # Curso 2 · A Tecnologia: plano
 
-Reescrito em novembro de 2026 a partir da estrutura temática. 26 lições, cerca de 4 h 39 min. Sem workshops.
+Reescrito em novembro de 2026 a partir da estrutura temática. 26 lições, cerca de 4 h 44 min. Sem workshops.
 
 Regras: linguagem neutra, «mineradores», «energia desperdiçada», «a Bitcoin» (rede) e «o Bitcoin» (ativo).
 
@@ -28,8 +28,8 @@ Regras: linguagem neutra, «mineradores», «energia desperdiçada», «a Bitcoi
 ## Módulo 4 · Bitcoin e outras criptomoedas
 - 4.1 Propriedade ou valor mobiliário (10 min)
 - 4.2 Prova de trabalho ou prova de participação (17 min)
-- 4.3 Stablecoins (11 min)
-- 4.4 Altcoins, DeFi e contratos inteligentes (16 min)
+- 4.3 Stablecoins (12 min)
+- 4.4 Altcoins, DeFi e contratos inteligentes (20 min)
 
 ## Módulo 5 · Chaves e carteiras
 - 5.1 Quem guarda as chaves (9 min)
