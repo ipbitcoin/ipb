@@ -74,7 +74,7 @@
       </svg>
       <figcaption>Os hashes das transações combinam-se aos pares até restar um único hash, a raiz. Versão simplificada, com os seis primeiros caracteres de cada hash.</figcaption>
     </figure>
-    <p>A raiz serve também para provar que uma transação está num bloco sem descarregar o bloco todo. Uma carteira leve (<em>light wallet</em>), que não guarda a blockchain inteira, como a de um telemóvel, guarda apenas os cabeçalhos dos blocos, com 80 bytes cada. Para confirmar um pagamento, pede a um nó só os hashes do caminho da transação até à raiz, a que se chama prova de Merkle. Num bloco com cerca de quatro mil transações bastam uns doze hashes. A carteira recalcula a raiz com eles e compara-a com a do cabeçalho. Se coincidir, a transação está no bloco. Satoshi descreveu este método no documento original, com o nome de verificação simplificada de pagamentos. <!-- [VERIFICAR] Confirmar com fonte o número de hashes de uma prova de Merkle (cerca de log2 de 4000, ou seja 12) e a secção 8 do documento de Satoshi. --></p>
+    <p>A raiz serve também para provar que uma transação está num bloco sem descarregar o bloco todo. Uma carteira leve (<em>light wallet</em>), que não guarda a blockchain inteira, como a de um telemóvel, guarda apenas os cabeçalhos dos blocos, com 80 bytes cada. Para confirmar um pagamento, pede a um nó só os hashes do caminho da transação até à raiz, a que se chama prova de Merkle. Num bloco com cerca de quatro mil transações bastam uns doze hashes. A carteira recalcula a raiz com eles e compara-a com a do cabeçalho. Se coincidir, a transação está no bloco. Satoshi descreveu este método no documento original, com o nome de verificação simplificada de pagamentos. <!-- [CONFIRMADO 15/12/2026, cálculo: log2(4000) = 11,97] Confirmar com fonte o número de hashes de uma prova de Merkle (cerca de log2 de 4000, ou seja 12) e a secção 8 do documento de Satoshi. --></p>
     <h2>O que o SHA-256 não faz</h2>
     <p>O SHA-256 <strong>não assina transações</strong>. Serve para a mineração e para encadear blocos. A assinatura usa outra matemática, as curvas elípticas. A distinção importa para o risco quântico, porque quebrar o SHA-256 não permitiria, por si só, gastar as moedas de ninguém, ao passo que forjar assinaturas permitiria. <!-- [VERIFICAR] Confirmar com fonte a distinção entre quebrar o SHA-256 e forjar assinaturas de curva elíptica, incluindo o efeito sobre os endereços que só revelam o hash da chave pública. --></p>
     <h2>O cabeçalho de um bloco</h2>
@@ -134,6 +134,8 @@
       <li>NIST, FIPS 180-4, Secure Hash Standard (SHA-256): <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final" target="_blank" rel="noopener">csrc.nist.gov</a>.</li>
       <li>Bitcoin Developer Guide, «Block Chain»: <a href="https://developer.bitcoin.org/devguide/block_chain.html" target="_blank" rel="noopener">developer.bitcoin.org</a>.</li>
       <li>Satoshi Nakamoto, «Bitcoin: A Peer-to-Peer Electronic Cash System», 2008, secção 8 (verificação simplificada de pagamentos).</li>
+    
+      <li>Satoshi Nakamoto, «Bitcoin: A Peer-to-Peer Electronic Cash System» (secção 8, verificação de pagamentos): <a href="https://bitcoin.org/bitcoin.pdf" target="_blank" rel="noopener">bitcoin.org</a>.</li>
     </ul>
 
     <div class="done-row">

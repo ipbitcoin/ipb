@@ -1,6 +1,6 @@
 # Curso 3 · A Revolução: plano
 
-Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 4 h 23 min. Sem workshops.
+Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 4 h 28 min. Sem workshops.
 
 Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recomendações de compra nem previsões de preço.
 
@@ -8,8 +8,8 @@ Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recome
 - 0.1 Antes de começar (6 min)
 
 ## Módulo 1 · Usos e adoção
-- 1.1 Pagar e receber com Bitcoin (14 min)
-- 1.2 Poupar a longo prazo (19 min)
+- 1.1 Pagar e receber com Bitcoin (15 min)
+- 1.2 Poupar a longo prazo (20 min)
 - 1.3 Empréstimos com Bitcoin como garantia (15 min)
 - 1.4 ETFs, empresas e Estados (14 min)
 - 1.5 Adoção e transição (17 min)
@@ -23,8 +23,8 @@ Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recome
 - 2.6 Riscos e críticas (20 min)
 
 ## Módulo 3 · Estado e regras
-- 3.1 Quem regula o quê (10 min)
-- 3.2 Impostos em Portugal (12 min)
+- 3.1 Quem regula o quê (11 min)
+- 3.2 Impostos em Portugal (14 min)
 - 3.3 O euro digital e as CBDC (19 min)
 - 3.4 Pode o Estado travar a Bitcoin? (13 min)
 
