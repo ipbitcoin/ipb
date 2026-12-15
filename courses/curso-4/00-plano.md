@@ -21,7 +21,7 @@ Regras: linguagem neutra, «mineradores», sem conselhos pessoais, afirmações 
 
 ## Módulo 3 · Guerra e dinheiro
 - 3.1 Como o dinheiro financia a guerra (11 min)
-- 3.2 O dinheiro duro reduziria a guerra? (11 min)
+- 3.2 O dinheiro duro reduziria a guerra? (13 min)
 
 ## Módulo 4 · A ordem monetária internacional
 - 4.1 O sistema do dólar (10 min)
