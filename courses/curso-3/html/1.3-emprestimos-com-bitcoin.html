@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Empréstimos com bitcoin como garantia | Curso 3 | Instituto Português de Bitcoin</title>
-  <meta name="description" content="Lição 1.3 do Curso 3: No fim desta lição, será possível explicar como funciona um empréstimo com bitcoin como garantia, calcular, com números, o LTV e o preço a partir do qual a garantia é vendida, e dizer que riscos o empréstimo tem.">
+  <meta name="description" content="Lição 1.3 do Curso 3: No fim desta lição, será possível explicar como funciona um empréstimo com bitcoin como garantia, calcular, com números, o LTV e o preço a partir do qual a garantia é vendida, e dizer que riscos o empréstimo tem, incluindo o de usar o dinheiro para comprar mais bitcoin.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
@@ -25,8 +25,8 @@
 
     <p class="eyebrow">Módulo 1 · Usos e adoção · Lição 1.3</p>
     <h1>Empréstimos com bitcoin como garantia</h1>
-    <p class="lead">No fim desta lição, será possível explicar como funciona um empréstimo com bitcoin como garantia, calcular, com números, o LTV e o preço a partir do qual a garantia é vendida, e dizer que riscos o empréstimo tem.</p>
-    <p class="meta"><span>12 min de leitura</span><span>3 perguntas</span></p>
+    <p class="lead">No fim desta lição, será possível explicar como funciona um empréstimo com bitcoin como garantia, calcular, com números, o LTV e o preço a partir do qual a garantia é vendida, e dizer que riscos o empréstimo tem, incluindo o de usar o dinheiro para comprar mais bitcoin.</p>
+    <p class="meta"><span>15 min de leitura</span><span>3 perguntas</span></p>
     <h2>A ideia</h2>
     <p>Quem precisa de euros e tem bitcoin pode vender o bitcoin ou pode dá-lo como <strong>garantia</strong> (<em>colateral</em>) de um empréstimo. No segundo caso, continua a ser dono do bitcoin, recebe dinheiro e tem de o devolver com juros. Se não o devolver, o credor fica com a garantia. A atração está em não vender, por duas razões. Quem acredita que o bitcoin vai valer mais não quer desfazer-se dele, e quem teria de pagar imposto sobre a mais-valia da venda pode adiar esse pagamento, desde que a garantia não seja vendida pelo credor.</p>
     <div class="table-wrap">
@@ -54,10 +54,16 @@
     </figure>
     <p>O LTV chega a 80% quando a garantia vale 6.250€, porque 5.000 ÷ 0,8 = 6.250. Isso acontece se o bitcoin cair 37,5%, de 10.000€ para 6.250€. Uma queda destas já aconteceu várias vezes, em poucas semanas. Se acontecer, a plataforma vende o bitcoin do Tomás para recuperar o empréstimo, e o Tomás perde o bitcoin. Fica apenas com os 5.000€ que recebeu, e que já gastou.</p>
     <p>Os juros também contam. Se forem somados à dívida, o que o Tomás deve vai aumentando com o tempo. Se, depois de algum tempo, a dívida passar de 5.000€ para 5.400€ e a garantia continuar a valer 10.000€, o LTV sobe de 50% para 54%, sem que o preço do bitcoin tenha mudado. Quanto mais tempo durar o empréstimo, mais perto do ponto de liquidação o LTV fica.</p>
+    <h2>Quando o dinheiro serve para comprar mais bitcoin</h2>
+    <p>Há uma maneira de usar o dinheiro do empréstimo que aumenta muito o risco, que é comprar mais bitcoin com ele. A ideia é acumular mais bitcoin sem vender o que já se tem e, se o preço subir, ganhar mais. O exemplo da Marília mostra o que isso dá nos dois sentidos.</p>
+    <p>A Marília tem 1 bitcoin, que vale 10.000€. Dá-o como garantia e recebe 5.000€, o que dá um LTV de 50%. Com esse dinheiro, compra mais 0,5 bitcoin. Passa a ter 1,5 bitcoin, mas deve 5.000€. Se o preço subir 50%, os 1,5 bitcoin passam a valer 22.500€. Depois de pagar a dívida, ficam-lhe 17.500€, mais do que os 15.000€ que teria se não tivesse pedido o empréstimo.</p>
+    <p>Se o preço cair 40%, o resultado é outro. O bitcoin dado como garantia passa a valer 6.000€, e o LTV sobe para cerca de 83%, acima do limite de 80% a partir do qual a plataforma vende. A plataforma vende então cerca de 0,83 bitcoin da garantia para recuperar os 5.000€, e devolve o resto à Marília. No fim, ela tem os 0,5 bitcoin que comprou e cerca de 0,17 dos que tinha, o que dá, no total, cerca de 0,67 bitcoin. É menos do que o 1 bitcoin com que começou, e já não pode esperar que o preço recupere.</p>
+    <p>Há ainda uma versão mais arriscada, em que a Marília repete o processo, dando como garantia o bitcoin que acabou de comprar. Cada volta aumenta ao mesmo tempo o bitcoin que tem e o que deve, e por isso uma queda do preço custa-lhe cada vez mais. Foi o que aconteceu a muita gente nas quedas de 2021 e 2022. Tinham comprado bitcoin com dinheiro emprestado, viram as garantias vendidas à força e, em alguns casos, perderam ainda o que restava, porque o credor também faliu. <!-- [VERIFICAR] Ligação entre empréstimos para comprar bitcoin, liquidações em 2021-2022 e falências de credores; confirmar com fontes. --></p>
+    <p>Resumindo, o empréstimo faz crescer os ganhos e as perdas, mas não de forma igual. Numa subida, ganha-se mais. Numa queda, pode perder-se quase tudo, porque a dívida é em euros e não diminui quando o preço desce.</p>
     <h2>Quem empresta</h2>
     <p>Um empréstimo com garantia em bitcoin pode vir de dois tipos de credor.</p>
     <p>Nas <strong>plataformas centralizadas</strong>, o credor é uma empresa. Guarda o bitcoin dado como garantia, define o LTV, os juros e o preço de liquidação, e decide o que fazer se algo correr mal. O risco está na própria empresa, que pode falir ou usar mal a garantia.</p>
-    <p>Nas <strong>finanças descentralizadas</strong> (DeFi, lição 4.4 do Curso 2), o credor é um programa, e não uma empresa. Esse programa chama-se contrato inteligente (<em>smart contract</em>) e corre sozinho.</p>
+    <p>Nas <strong>finanças descentralizadas</strong> (DeFi), o credor é um programa, e não uma empresa. Esse programa chama-se contrato inteligente (<em>smart contract</em>) e corre sozinho.</p>
     <p>A garantia fica guardada nele, e só o programa a pode mexer. Devolve-a quando o empréstimo for pago. A liquidação também é automática. Quando o LTV chega ao limite, o programa vende a garantia a qualquer hora, sem avisar e sem que ninguém possa negociar ou dar mais tempo.</p>
     <p>O risco está no código. Um contrato inteligente faz exatamente o que o código diz, mesmo que o código tenha um erro. Se alguém descobrir esse erro, pode usá-lo para tirar do programa a garantia e o resto do dinheiro que lá está. As transações nestas redes não se desfazem, e por isso não há maneira de as reverter. Também não há uma empresa a quem reclamar, nem um apoio ao cliente que possa devolver o que se perdeu.</p>
     <h2>Os riscos</h2>
@@ -81,7 +87,7 @@
     </ul>
     <div class="callout key">
       <span class="tag">Ideia-chave</span>
-      Pedir dinheiro emprestado com bitcoin como garantia evita vender e pode adiar um imposto, mas troca isso por outros riscos. Se o preço cair, a garantia pode ser vendida, e se o credor falir, pode perder-se. O LTV mostra a distância a que se está do ponto de liquidação.
+      Pedir dinheiro emprestado com bitcoin como garantia evita vender e pode adiar um imposto, mas troca isso por outros riscos. Se o preço cair, a garantia pode ser vendida, e se o credor falir, pode perder-se. O LTV mostra a distância a que se está do ponto de liquidação. Se o dinheiro servir para comprar mais bitcoin, os ganhos e as perdas aumentam, e uma queda pode deixar a pessoa com menos bitcoin do que tinha no início.
     </div>
     <h2>Verificação</h2>
 
@@ -105,21 +111,19 @@
       <p class="explanation" hidden>A garantia tem de valer 5.000 ÷ 0,8 = 6.250€, o que corresponde a uma queda de 37,5% em relação aos 10.000€ iniciais.</p>
     </fieldset>
 
-    <fieldset class="quiz" data-answer="0">
-      <legend>Porque é que a falência de plataformas como a Celsius e a BlockFi, em 2022, mostra um risco destes empréstimos?</legend>
-      <label class="opt"><input type="radio" name="q3"><span>Porque a garantia, uma vez entregue, fica sob controlo do credor, e pode perder-se se ele falir</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Porque o bitcoin deixou de funcionar</span></label>
-      <label class="opt"><input type="radio" name="q3"><span>Porque a lei proibiu os empréstimos</span></label>
+    <fieldset class="quiz" data-answer="2">
+      <legend>A Marília dá 1 bitcoin como garantia, recebe 5.000€ e compra mais 0,5 bitcoin. O preço cai 40% e a plataforma vende a garantia. O que lhe pode acontecer?</legend>
+      <label class="opt"><input type="radio" name="q3"><span>Fica com o mesmo bitcoin que tinha no início</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Fica com mais bitcoin do que tinha, porque comprou mais</span></label>
+      <label class="opt"><input type="radio" name="q3"><span>Fica com menos bitcoin do que tinha no início, e já não pode esperar pela recuperação do preço</span></label>
       <div class="actions"><button type="button" class="btn" data-check>Verificar</button></div>
       <div class="feedback" role="status" aria-live="polite"></div>
-      <p class="explanation" hidden>Quem entrega bitcoin como garantia confia no credor. Se este falir, quem lá tinha bitcoin torna-se um credor entre outros.</p>
+      <p class="explanation" hidden>Depois de vendida a garantia para pagar os 5.000€, fica com cerca de 0,67 bitcoin, menos do que o 1 bitcoin do início. Usar o empréstimo para comprar mais bitcoin aumenta os ganhos numa subida e as perdas numa queda.</p>
     </fieldset>
-
 
     <h2>Fontes</h2>
     <ul class="sources">
       <li><a href="https://www.esma.europa.eu" target="_blank" rel="noopener">ESMA</a>: registos de prestadores de serviços de criptoativos.</li>
-      <li>Lição 4.4 do Curso 2, «Altcoins, DeFi e contratos inteligentes».</li>
     </ul>
 
     <div class="done-row">

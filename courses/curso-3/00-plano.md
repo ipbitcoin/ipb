@@ -1,6 +1,6 @@
 # Curso 3 · A Revolução: plano
 
-Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 4 h 12 min. Sem workshops.
+Reescrito em novembro de 2026 e reforçado depois (exemplos, esquemas, casos reais e fontes). 20 lições, cerca de 4 h 16 min. Sem workshops.
 
 Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recomendações de compra nem previsões de preço.
 
@@ -10,9 +10,9 @@ Regras: linguagem neutra, «mineradores», «energia desperdiçada», sem recome
 ## Módulo 1 · Usos e adoção
 - 1.1 Pagar e receber com Bitcoin (13 min)
 - 1.2 Poupar a longo prazo (19 min)
-- 1.3 Empréstimos com Bitcoin como garantia (12 min)
+- 1.3 Empréstimos com Bitcoin como garantia (15 min)
 - 1.4 ETFs, empresas e Estados (14 min)
-- 1.5 Adoção e transição (16 min)
+- 1.5 Adoção e transição (17 min)
 
 ## Módulo 2 · Crédito digital
 - 2.1 Capital, crédito e dinheiro (13 min)
