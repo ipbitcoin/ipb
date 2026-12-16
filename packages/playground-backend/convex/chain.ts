@@ -45,6 +45,7 @@ export const status = query({
       miner: {
         bits: settings.shareBits,
         bonusSec: settings.shareBonusSec,
+        cutPct: settings.faucetCutPct,
         maxSharesPerRound: settings.maxSharesPerRound,
         minIntervalSec: settings.minIntervalSec,
         roundShares: chain.roundShares,
