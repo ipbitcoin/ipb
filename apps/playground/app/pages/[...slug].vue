@@ -28,7 +28,7 @@
           <TransitionGroup
             tag="div"
             move-class="window-move"
-            class="grid h-full w-full grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-5"
+            class="grid h-full w-full grid-rows-[minmax(0,max-content)_minmax(0,max-content)_minmax(0,1fr)] gap-5"
             :style="{ gridTemplateColumns: layout.columns }"
           >
             <div
@@ -38,6 +38,9 @@
               class="relative flex min-h-0 min-w-0 flex-col rounded-2xl transition-[opacity,outline-color] duration-150"
               :class="[
                 app === 'bluewallet' ? 'self-start' : '',
+                app === 'faucet' || app === 'miner'
+                  ? 'max-h-full self-start'
+                  : '',
                 drag.dragged.value === app ? 'opacity-50' : '',
                 drag.over.value === app
                   ? 'outline-2 outline-offset-4 outline-brand outline-dashed'
@@ -236,7 +239,9 @@ const PANELS = new Set<AppId>(["faucet", "miner"]);
 
 /**
  * Columns follow the order of the open apps. The faucet and the miner share
- * a column, one above the other, when they sit next to each other.
+ * a column, one above the other, when they sit next to each other. They
+ * take the first two rows, which are only as tall as their content (and
+ * share the height when it runs out); the phone and mempool span all three.
  */
 const layout = computed(() => {
   const groups: AppId[][] = [];
@@ -252,12 +257,11 @@ const layout = computed(() => {
   const places: Partial<Record<AppId, Record<string, string>>> = {};
   const columns = groups.map((group, index) => {
     const column = String(index + 1);
-    if (group.length === 1 && group[0]) {
-      places[group[0]] = { gridColumn: column, gridRow: "1 / -1" };
-    } else {
-      for (const [row, app] of group.entries()) {
-        places[app] = { gridColumn: column, gridRow: String(row + 1) };
-      }
+    for (const [row, app] of group.entries()) {
+      places[app] = {
+        gridColumn: column,
+        gridRow: PANELS.has(app) ? String(row + 1) : "1 / -1",
+      };
     }
     const first = group[0];
     if (first === "bluewallet") {
