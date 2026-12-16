@@ -12,8 +12,8 @@
         >Playground</span
       >
       <span
-        class="mt-1 font-mono text-[10px] tracking-[0.14em] text-neutral-500 uppercase"
-        >Instituto Bitcoin</span
+        class="mt-1 font-mono text-[10px] tracking-[0.08em] whitespace-nowrap text-neutral-500 uppercase"
+        >Instituto Português de Bitcoin</span
       >
     </span>
   </span>

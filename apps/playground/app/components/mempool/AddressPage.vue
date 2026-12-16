@@ -46,7 +46,7 @@
               {{ t("mp.address.balance") }}
             </dt>
             <dd class="mt-0.5 font-mono text-2xl font-medium">
-              {{ formatBtc(info.balance, { fixed: true }) }}
+              {{ formatBtc(info.balance, { fixed: true, locale }) }}
               <span class="font-sans text-sm text-(--mp-muted)">BTC</span>
             </dd>
             <dd class="text-sm text-(--mp-green)">{{ fiat(info.balance) }}</dd>
@@ -56,7 +56,7 @@
               {{ t("mp.address.received") }}
             </dt>
             <dd class="mt-0.5 font-mono">
-              {{ formatBtc(info.received, { fixed: true }) }}
+              {{ formatBtc(info.received, { fixed: true, locale }) }}
               <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
             </dd>
           </div>
@@ -65,7 +65,7 @@
               {{ t("mp.address.sent") }}
             </dt>
             <dd class="mt-0.5 font-mono">
-              {{ formatBtc(info.sent, { fixed: true }) }}
+              {{ formatBtc(info.sent, { fixed: true, locale }) }}
               <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
             </dd>
           </div>
@@ -171,7 +171,7 @@
                   ]"
                 >
                   {{ row.net > 0 ? "+" : ""
-                  }}{{ formatBtc(row.net, { fixed: true }) }}
+                  }}{{ formatBtc(row.net, { fixed: true, locale }) }}
                 </td>
               </tr>
             </tbody>
@@ -246,7 +246,7 @@
               <td
                 class="py-2 text-right font-mono text-[13px] whitespace-nowrap"
               >
-                {{ formatBtc(coin.value, { fixed: true }) }}
+                {{ formatBtc(coin.value, { fixed: true, locale }) }}
               </td>
             </tr>
           </tbody>

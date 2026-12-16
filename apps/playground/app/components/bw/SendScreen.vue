@@ -15,8 +15,14 @@
       @submit.prevent="next"
     >
       <BwAmountInput v-model="amount" :max="max" />
-      <p class="-mt-3 mb-3 text-center text-[13px] text-bw-gray tabular-nums">
+      <p class="-mt-3 text-center text-[13px] text-bw-gray tabular-nums">
         {{ t("bw.send.available", { amount: formatAvailable }) }}
+      </p>
+      <p
+        class="mt-1 mb-2 min-h-5 px-5 text-center text-[13px] text-bw-out"
+        role="status"
+      >
+        {{ planError }}
       </p>
 
       <div class="px-5">
@@ -111,12 +117,6 @@
       </div>
 
       <div class="mt-auto px-5 pt-6">
-        <p
-          class="mb-3 min-h-5 text-center text-[13px] text-bw-out"
-          role="status"
-        >
-          {{ planError }}
-        </p>
         <BwButton type="submit" :disabled="!ready">{{
           t("bw.send.next")
         }}</BwButton>

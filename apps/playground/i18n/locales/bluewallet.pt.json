@@ -27,7 +27,7 @@
       "defaultName": "A minha carteira",
       "type": "Tipo",
       "bitcoin": "Carteira bitcoin simples e poderosa",
-      "soon": "Ainda não no playground",
+      "soon": "Ainda não disponível no playground",
       "create": "Criar",
       "import": "Importar carteira"
     },
@@ -67,7 +67,8 @@
       "setAmount": "Definir montante",
       "label": "Descrição",
       "create": "Criar",
-      "faucet": "Obter moedas da faucet"
+      "faucet": "Obter moedas da faucet",
+      "playOnly": "Este endereço só existe no playground. Não lhe envie bitcoin real."
     },
     "send": {
       "title": "Enviar",
@@ -87,7 +88,7 @@
       "next": "Seguinte",
       "options": "Opções",
       "paste": "Colar",
-      "testnet": "É um endereço de testnet. O playground usa endereços bc1q….",
+      "testnet": "É um endereço de testnet. O playground usa endereços bc1q…",
       "useMax": "Usar o saldo todo"
     },
     "fee": {
@@ -179,13 +180,13 @@
     "settings": {
       "title": "Definições",
       "about": "Sobre",
-      "aboutBody": "Uma cópia de treino da BlueWallet, a carteira bitcoin de código aberto, a correr na rede playground do Instituto Bitcoin. Não é feita nem apoiada pela equipa da BlueWallet.",
+      "aboutBody": "Uma cópia de treino da BlueWallet, a carteira bitcoin de código aberto, a correr na rede playground do Instituto Português de Bitcoin. Não é feita nem apoiada pela equipa da BlueWallet.",
       "license": "A BlueWallet é software livre com licença MIT.",
       "currency": "Moeda",
       "height": "Bloco {height}",
       "language": "Idioma",
       "network": "Rede",
-      "node": "Playground do Instituto Bitcoin",
+      "node": "Playground do Instituto Português de Bitcoin",
       "unit": "Unidade"
     },
     "reset": "O playground foi reiniciado. Os saldos recomeçam numa nova cadeia."

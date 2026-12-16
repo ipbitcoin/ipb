@@ -82,7 +82,7 @@
               >
                 {{ formatNumber(block.height, locale) }}
               </span>
-              <MempoolCube :colors="block.colors">
+              <MempoolCube :colors="MINED" :fill="block.fill">
                 <template v-if="block.txCount > 1">
                   <span class="text-xs font-semibold">
                     ~{{ rate(block.feeMedian) }} sat/vB
@@ -254,10 +254,21 @@ const projected = computed(() => {
     .toReversed();
 });
 
+// Mined blocks are purple to blue, filled as far as the block is full; fee
+// colours are for the projected blocks only, as on the real site.
+const MINED = {
+  face: "linear-gradient(to bottom, #9339f4, #105fb0)",
+  side: "#0d4c8c",
+  top: "#9339f4",
+};
+
 const confirmed = computed(() =>
   (overview.value?.blocks ?? []).map((block) => ({
     ...block,
-    colors: cubeColors(block.txCount > 1 ? block.feeMedian : null),
+    fill: Math.min(
+      1,
+      Math.max(block.vsize / (overview.value?.maxBlockVsize ?? 1), 0.05)
+    ),
   }))
 );
 

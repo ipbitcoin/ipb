@@ -7,11 +7,12 @@ const convexOrigin = process.env.CONVEX_URL
   : "";
 
 /**
- * The apps hold keys in localStorage, so their pages load no third-party
- * code: scripts from this origin only (inline for Nuxt's config payload),
- * data from the Convex deployment only.
+ * The apps hold keys in localStorage, so no page loads third-party code:
+ * scripts from this origin only (inline for Nuxt's config payload), data from
+ * the Convex deployment only. Every route gets it, since the landing page
+ * navigates into the apps without a full page load.
  */
-const appHeaders = {
+const securityHeaders = {
   "Content-Security-Policy": [
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
@@ -26,8 +27,9 @@ const appHeaders = {
     "form-action 'self'",
   ].join("; "),
   "Referrer-Policy": "no-referrer",
-  "X-Robots-Tag": "noindex",
 };
+
+const appHeaders = { "X-Robots-Tag": "noindex" };
 
 export default defineNuxtConfig({
   app: {
@@ -77,6 +79,7 @@ export default defineNuxtConfig({
   routeRules: {
     // The landing page is the only indexed, server-rendered page. The apps
     // need the browser (keys, camera, workers), so they render there.
+    "/**": { headers: securityHeaders },
     "/en/play/**": { headers: appHeaders, ssr: false },
     "/play/**": { headers: appHeaders, ssr: false },
   },

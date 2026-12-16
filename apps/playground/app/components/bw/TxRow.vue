@@ -2,7 +2,7 @@
   <li>
     <button
       type="button"
-      class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-100 hover:bg-bw-field focus-visible:bg-bw-field focus-visible:outline-none active:bg-bw-light"
+      class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-100 hover:bg-bw-field focus-visible:bg-bw-field focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bw-link active:bg-bw-light"
       @click="emit('open')"
     >
       <span

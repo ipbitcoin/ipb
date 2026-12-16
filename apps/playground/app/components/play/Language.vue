@@ -2,7 +2,7 @@
   <div
     role="group"
     :aria-label="t('shell.language')"
-    class="inline-flex items-center rounded-full bg-black/5 p-0.5 font-mono text-[11px] leading-none font-medium tracking-[0.08em]"
+    class="inline-flex items-center rounded-full bg-black/5 p-0.5 font-mono text-[12px] leading-none font-medium tracking-[0.08em]"
   >
     <NuxtLink
       v-for="option in OPTIONS"
@@ -12,7 +12,7 @@
       :lang="option.code"
       :aria-label="option.label"
       :aria-current="locale === option.code ? 'true' : undefined"
-      class="rounded-full px-2.5 py-1.5 transition-[background-color,color,box-shadow] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      class="rounded-full px-3 py-2 transition-[background-color,color,box-shadow] duration-150 ease-out [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       :class="
         locale === option.code
           ? 'bg-white text-neutral-950 shadow-button-light'

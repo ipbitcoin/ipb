@@ -18,13 +18,13 @@
     }
   },
   "shell": {
-    "title": "Instituto Bitcoin",
+    "title": "Instituto Português de Bitcoin",
     "eyebrow": "Playground",
     "emptyTitle": "Escolha uma app para começar",
-    "emptyLead": "As apps abrem lado a lado. Um bom primeiro passeio: crie uma carteira na BlueWallet, peça moedas à faucet e siga a transação na mempool.",
+    "emptyLead": "As apps abrem lado a lado. Para começar: crie uma carteira na BlueWallet, peça moedas à faucet e siga a transação na mempool.",
     "apps": "Apps",
     "appsShort": "Apps",
-    "home": "Início do Playground do Instituto Bitcoin",
+    "home": "Início do Playground",
     "close": "Fechar {app}",
     "clear": "Limpar",
     "language": "Idioma",
@@ -32,7 +32,8 @@
     "next": "Próximo",
     "paused": "Em pausa",
     "txs": "vazia | 1 tx | {count} txs",
-    "playMoney": "Dinheiro de brincar"
+    "playMoney": "Dinheiro de brincar",
+    "playShort": "A brincar"
   },
   "faucet": {
     "eyebrow": "Faucet",
@@ -42,23 +43,25 @@
     "needAddress": "Introduza um endereço.",
     "testnet": "É um endereço de testnet. O playground usa endereços bc1q…, como a rede principal.",
     "claim": "Enviar-me {amount}",
-    "working": "A provar trabalho… {rate}",
+    "working": "A provar trabalho…",
     "sending": "A enviar…",
     "sent": "{amount} BTC a caminho",
     "sentHint": "Já está na mempool e confirma com o próximo bloco.",
     "viewTx": "Ver na mempool",
-    "cooldown": "Este endereço ou dispositivo pediu há pouco. Tente de novo {time}.",
+    "cooldown": "Este endereço ou dispositivo pediu há pouco. Tente de novo às {time}.",
+    "busy": "A faucet já distribuiu muito nesta hora. Tente de novo às {time}.",
+    "readyAt": "Disponível às {time}",
     "off": "A faucet está em pausa por agora.",
     "perClaim": "Por pedido",
     "cooldownLabel": "Intervalo",
     "minutes": "{count} min",
-    "proof": "Prova de trabalho",
+    "proof": "Dificuldade",
     "bits": "{count} bits"
   },
   "miner": {
     "eyebrow": "Mineração em pool",
     "title": "Mine a partir do navegador",
-    "lead": "O seu navegador calcula hashes para a pool do playground. Cada partilha (share) aproxima o próximo bloco {bonus} segundos e ganha parte da sua recompensa.",
+    "lead": "O seu navegador calcula hashes para a pool do playground. Cada partilha (share) antecipa o próximo bloco em {bonus} segundos e ganha parte da sua recompensa.",
     "payout": "Endereço de pagamento",
     "needAddress": "Introduza um endereço de pagamento.",
     "start": "Começar a minerar",
@@ -81,10 +84,12 @@
     "dust": "Uma saída está abaixo do limite de poeira (dust).",
     "faucet-empty": "A faucet ficou sem moedas. Tente de novo após o próximo bloco.",
     "faucet-off": "A faucet está em pausa por agora.",
+    "faucet-busy": "A faucet já distribuiu muito nesta hora. Tente mais tarde.",
     "fee-too-low": "A taxa está abaixo do mínimo de 1 sat/vB.",
     "immature": "As moedas mineradas só podem ser gastas após 100 confirmações.",
     "invalid": "Esta não é uma transação válida.",
     "invalid-address": "Este não é um endereço bitcoin válido.",
+    "mempool-full": "A mempool está cheia. Pague uma taxa por vbyte maior ou aguarde um bloco.",
     "missing-inputs": "Gasta uma moeda que a rede não conhece.",
     "negative-fee": "As saídas somam mais do que as entradas.",
     "nonstandard": "A rede não retransmite este tipo de transação.",
@@ -94,15 +99,16 @@
     "spent": "Gasta uma moeda que já foi gasta.",
     "too-large": "A transação é demasiado grande.",
     "too-long-chain": "Demasiadas transações por confirmar em cadeia. Aguarde um bloco.",
+    "too-many-addresses": "Esta carteira tem demasiados endereços para consultar.",
     "too-many-replacements": "Substituiria demasiadas transações.",
     "unknown": "Algo correu mal. Tente de novo."
   },
   "landing": {
-    "seoTitle": "Playground de Bitcoin — Instituto Bitcoin",
+    "seoTitle": "Playground de Bitcoin — Instituto Português de Bitcoin",
     "seoDescription": "Pratique bitcoin com apps reais de carteira e explorador numa rede de brincar gerida pelo Instituto Português de Bitcoin. Moedas grátis, sem risco.",
     "open": "Abrir o playground",
-    "eyebrow": "Playground do Instituto Bitcoin",
-    "title": "Aprenda bitcoin a usá-lo. Sem arriscar nada.",
+    "eyebrow": "Instituto Português de Bitcoin",
+    "title": "Aprenda bitcoin na prática. Sem arriscar nada.",
     "lead": "Uma rede bitcoin de treino gerida pelo Instituto Português de Bitcoin. Crie uma carteira, peça moedas à faucet, envie-as a um amigo e veja-as confirmar. As moedas não valem nada, por isso os erros não custam nada.",
     "how": "Como funciona",
     "live": "Rede ao vivo",
@@ -143,6 +149,7 @@
       "network": "O Instituto gere a rede nos seus servidores e pode reiniciá-la.",
       "names": "A BlueWallet e a mempool são cópias para treino, sem ligação às suas equipas."
     },
+    "warningLabel": "Atenção",
     "warning": "Nunca escreva as palavras de recuperação de uma carteira real neste ou em qualquer outro site.",
     "faqEyebrow": "Perguntas",
     "faqTitle": "Perguntas frequentes",
@@ -158,6 +165,10 @@
       "reset": {
         "q": "A rede pode ser reiniciada?",
         "a": "Sim. O Instituto pode começar uma nova cadeia, por exemplo depois de um workshop. As carteiras ficam, mas os saldos voltam a zero."
+      },
+      "mistake": {
+        "q": "E se eu enviar bitcoin real para um endereço do playground?",
+        "a": "Os endereços do playground são endereços bitcoin válidos, por isso a rede real aceita o envio. As moedas não aparecem no playground, mas não se perdem: importe as palavras de recuperação dessa carteira numa carteira bitcoin real para as recuperar. Para evitar o susto, não use o playground com bitcoin real."
       },
       "share": {
         "q": "Posso enviar moedas a amigos?",

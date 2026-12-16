@@ -1,7 +1,7 @@
 <template>
   <div class="flex h-full flex-col">
     <header class="flex items-end justify-between px-4 pt-3 pb-2">
-      <h1 class="text-[34px] leading-none font-bold">
+      <h1 tabindex="-1" class="text-[34px] leading-none font-bold outline-none">
         {{ t("bw.wallets.title") }}
       </h1>
       <div class="flex gap-2">

@@ -5,6 +5,13 @@
       class="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-2 pb-6"
       @submit.prevent="importWallet"
     >
+      <div
+        class="mb-4 flex gap-2.5 rounded-lg border border-bw-out/25 bg-[#fff5f5] p-3 text-[13px] leading-snug text-[#8c1020]"
+      >
+        <BwIcon name="info" class="mt-px size-4 shrink-0" />
+        <p>{{ t("bw.import.warning") }}</p>
+      </div>
+
       <label for="bw-import" class="text-[15px] leading-relaxed text-bw-muted">
         {{ t("bw.import.body") }}
       </label>
@@ -30,13 +37,6 @@
             : t("bw.import.words", { count: wordCount })
         }}
       </p>
-
-      <div
-        class="mt-3 flex gap-2.5 rounded-lg border border-bw-out/25 bg-[#fff5f5] p-3 text-[13px] leading-snug text-[#8c1020]"
-      >
-        <BwIcon name="info" class="mt-px size-4 shrink-0" />
-        <p>{{ t("bw.import.warning") }}</p>
-      </div>
 
       <div class="mt-auto flex flex-col gap-3 pt-6">
         <BwButton type="submit" :disabled="!valid">{{

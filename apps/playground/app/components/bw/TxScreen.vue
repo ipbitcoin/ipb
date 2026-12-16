@@ -188,6 +188,7 @@
       v-model:rate="replaceRate"
       :vsize="tx.vsize"
       :minimum="Math.floor(tx.feeRate) + 1"
+      :min-fee="tx.fee + tx.vsize + 1"
       :title="replaceMode === 'bump' ? t('bw.tx.bump') : t('bw.tx.cancel')"
       @picked="confirmOpen = true"
     />
@@ -348,7 +349,19 @@ async function broadcastReplacement() {
       stored.memos = { ...stored.memos, [result.txid]: memo };
     }
     confirmOpen.value = false;
-    replace({ name: "tx", txid: result.txid, walletId: props.walletId });
+    // A cancel pays this wallet back; a bump still pays the recipients.
+    const paid = plan.outputs
+      .filter(
+        (output) => replaceMode.value === "cancel" || !own(output.address)
+      )
+      .reduce((sum, output) => sum + output.value, 0);
+    replace({
+      amount: paid,
+      fee: plan.fee,
+      name: "success",
+      txid: result.txid,
+      walletId: props.walletId,
+    });
   } catch (error) {
     replaceError.value = t(`errors.${errorCode(error)}`);
   } finally {

@@ -6,12 +6,12 @@
           type="button"
           class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left transition-colors duration-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bw-link"
           :class="
-            selected === option.rate && !customOpen
+            activeKey === option.key && !customOpen
               ? 'border-[#68bbe1] bg-[#ecf9ff]'
               : 'border-transparent bg-bw-field hover:bg-bw-light'
           "
-          :aria-pressed="selected === option.rate && !customOpen"
-          @click="choose(option.rate)"
+          :aria-pressed="activeKey === option.key && !customOpen"
+          @click="choose(option.key, option.rate)"
         >
           <span class="flex flex-col">
             <span class="text-[16px] font-bold">{{ option.label }}</span>
@@ -71,9 +71,11 @@ const props = withDefaults(
     vsize: number;
     /** Replacements must beat the old rate. */
     minimum?: number;
+    /** Replacements must also pay the old fee plus their own relay. */
+    minFee?: number;
     title?: string;
   }>(),
-  { minimum: 1, title: "" }
+  { minFee: 0, minimum: 1, title: "" }
 );
 const open = defineModel<boolean>("open", { required: true });
 const selected = defineModel<number>("rate", { required: true });
@@ -85,6 +87,8 @@ const { fiatOf } = useBwFormat();
 const customId = useId();
 const custom = ref("");
 const customOpen = ref(false);
+/** The tier picked; tiers often share a rate, so the rate alone is ambiguous. */
+const pickedKey = ref<string | null>(null);
 
 function eta(blocks: number): string {
   const minutes = Math.max(
@@ -126,8 +130,22 @@ const options = computed(() => {
   ];
 });
 
+/** The picked tier, or the first tier at the current rate (medium first). */
+const activeKey = computed(() => {
+  const picked = options.value.find((option) => option.key === pickedKey.value);
+  if (picked?.rate === selected.value) {
+    return picked.key;
+  }
+  const order = ["medium", "fast", "slow"];
+  return order.find((key) =>
+    options.value.some(
+      (option) => option.key === key && option.rate === selected.value
+    )
+  );
+});
+
 function feeLabel(rate: number): string {
-  const total = Math.ceil(rate * props.vsize);
+  const total = Math.max(Math.ceil(rate * props.vsize), props.minFee);
   return `${total} sats · ${fiatOf(total)}`;
 }
 
@@ -136,7 +154,8 @@ const customValid = computed(() => {
   return Number.isInteger(value) && value >= props.minimum && value <= 10_000;
 });
 
-function choose(rate: number) {
+function choose(key: string, rate: number) {
+  pickedKey.value = key;
   customOpen.value = false;
   selected.value = rate;
   open.value = false;
@@ -145,6 +164,7 @@ function choose(rate: number) {
 
 function applyCustom() {
   if (customValid.value) {
+    pickedKey.value = null;
     selected.value = Number(custom.value);
     open.value = false;
     emit("picked", selected.value);

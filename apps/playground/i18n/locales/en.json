@@ -18,13 +18,13 @@
     }
   },
   "shell": {
-    "title": "Instituto Bitcoin",
+    "title": "Instituto Português de Bitcoin",
     "eyebrow": "Playground",
     "emptyTitle": "Pick an app to start",
-    "emptyLead": "Apps open side by side. A good first run: create a wallet in BlueWallet, ask the faucet for coins, then follow the transaction in mempool.",
+    "emptyLead": "Apps open side by side. To start: create a wallet in BlueWallet, ask the faucet for coins, then follow the transaction in mempool.",
     "apps": "Apps",
     "appsShort": "Apps",
-    "home": "Instituto Bitcoin Playground home",
+    "home": "Playground home",
     "close": "Close {app}",
     "clear": "Clear",
     "language": "Language",
@@ -32,7 +32,8 @@
     "next": "Next",
     "paused": "Paused",
     "txs": "empty | 1 tx | {count} txs",
-    "playMoney": "Play money"
+    "playMoney": "Play money",
+    "playShort": "Play money"
   },
   "faucet": {
     "eyebrow": "Faucet",
@@ -42,17 +43,19 @@
     "needAddress": "Enter an address.",
     "testnet": "That's a testnet address. The playground uses bc1q… addresses, like mainnet.",
     "claim": "Send me {amount}",
-    "working": "Proving work… {rate}",
+    "working": "Proving work…",
     "sending": "Sending…",
     "sent": "{amount} BTC on the way",
     "sentHint": "It's in the mempool now and confirms with the next block.",
     "viewTx": "View in mempool",
-    "cooldown": "This address or device claimed recently. Try again {time}.",
+    "cooldown": "This address or device claimed recently. Try again at {time}.",
+    "busy": "The faucet has handed out a lot this hour. Try again at {time}.",
+    "readyAt": "Available at {time}",
     "off": "The faucet is paused for now.",
     "perClaim": "Per claim",
     "cooldownLabel": "Cooldown",
     "minutes": "{count} min",
-    "proof": "Proof of work",
+    "proof": "Difficulty",
     "bits": "{count} bits"
   },
   "miner": {
@@ -81,10 +84,12 @@
     "dust": "An output is below the dust limit.",
     "faucet-empty": "The faucet is out of coins. Try again after the next block.",
     "faucet-off": "The faucet is paused for now.",
+    "faucet-busy": "The faucet has handed out a lot this hour. Try again later.",
     "fee-too-low": "The fee is below the minimum of 1 sat/vB.",
     "immature": "Mined coins can only be spent after 100 confirmations.",
     "invalid": "That isn't a valid transaction.",
     "invalid-address": "That isn't a valid bitcoin address.",
+    "mempool-full": "The mempool is full. Pay a higher fee rate or wait for a block.",
     "missing-inputs": "It spends a coin the network doesn't know.",
     "negative-fee": "The outputs add up to more than the inputs.",
     "nonstandard": "The network doesn't relay this kind of transaction.",
@@ -94,14 +99,15 @@
     "spent": "It spends a coin that's already spent.",
     "too-large": "The transaction is too large.",
     "too-long-chain": "Too many unconfirmed transactions in a row. Wait for a block.",
+    "too-many-addresses": "This wallet has too many addresses to look up.",
     "too-many-replacements": "It would replace too many transactions.",
     "unknown": "Something went wrong. Try again."
   },
   "landing": {
-    "seoTitle": "Bitcoin Playground — Instituto Bitcoin",
+    "seoTitle": "Bitcoin Playground — Instituto Português de Bitcoin",
     "seoDescription": "Practise bitcoin with real wallet and explorer apps on a play network run by Instituto Português de Bitcoin. Free coins, no risk.",
     "open": "Open the playground",
-    "eyebrow": "Instituto Bitcoin Playground",
+    "eyebrow": "Instituto Português de Bitcoin",
     "title": "Learn bitcoin by using it. Risk nothing.",
     "lead": "A practice bitcoin network run by the Instituto Português de Bitcoin. Create a wallet, get coins from the faucet, send them to a friend and watch them confirm. The coins are worthless, so mistakes cost nothing.",
     "how": "How it works",
@@ -143,6 +149,7 @@
       "network": "The Instituto runs the network on its own servers and may reset it.",
       "names": "BlueWallet and mempool are copies for practice, not affiliated with their teams."
     },
+    "warningLabel": "Heads up",
     "warning": "Never type the recovery words of a real wallet into this or any website.",
     "faqEyebrow": "Questions",
     "faqTitle": "Frequently asked",
@@ -158,6 +165,10 @@
       "reset": {
         "q": "Can the network reset?",
         "a": "Yes. The Instituto may start a new chain, for example after a workshop. Your wallets stay, but their balances start over at zero."
+      },
+      "mistake": {
+        "q": "What if I send real bitcoin to a playground address?",
+        "a": "Playground addresses are valid bitcoin addresses, so the real network accepts the payment. The coins won't show up on the playground, but they aren't lost: import that wallet's recovery words into a real bitcoin wallet to get them back. To skip the scare, keep real bitcoin out of the playground."
       },
       "share": {
         "q": "Can I send coins to friends?",

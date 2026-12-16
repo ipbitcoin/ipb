@@ -12,25 +12,6 @@
       </p>
     </div>
 
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="toggle">
-      <PlayAddressField
-        v-model="payout"
-        :label="t('miner.payout')"
-        :error="addressError"
-        :disabled="active"
-      />
-      <UiButton
-        type="submit"
-        :variant="active ? 'outline' : 'primary'"
-        size="lg"
-        :arrow="!active"
-        class="self-start"
-        :disabled="!status"
-      >
-        {{ active ? t("miner.stop") : t("miner.start") }}
-      </UiButton>
-    </form>
-
     <div
       class="relative overflow-hidden rounded-2xl bg-neutral-950 p-5 text-white"
       :class="active ? '' : 'opacity-90'"
@@ -41,6 +22,7 @@
       />
       <div class="relative flex items-center justify-between gap-3">
         <p
+          role="status"
           class="font-mono text-[11px] tracking-[0.14em] text-white/60 uppercase"
         >
           {{ stateLabel }}
@@ -101,6 +83,25 @@
         </div>
       </dl>
     </div>
+
+    <form class="flex flex-col gap-4" novalidate @submit.prevent="toggle">
+      <PlayAddressField
+        v-model="payout"
+        :label="t('miner.payout')"
+        :error="addressError"
+        :disabled="active"
+      />
+      <UiButton
+        type="submit"
+        :variant="active ? 'outline' : 'primary'"
+        size="lg"
+        :arrow="!active"
+        class="self-start"
+        :disabled="!status"
+      >
+        {{ active ? t("miner.stop") : t("miner.start") }}
+      </UiButton>
+    </form>
 
     <p class="mt-auto text-[13px] leading-relaxed text-pretty text-neutral-500">
       {{ t("miner.maturity") }}
@@ -186,7 +187,7 @@ const estimateLabel = computed(() => {
   const share = Math.floor(
     (pool * yourShares.value) / Math.max(chain.miner.roundShares, 1)
   );
-  return `${formatBtc(share)} BTC`;
+  return `${formatBtc(share, { locale: locale.value })} BTC`;
 });
 
 watch(payout, () => {

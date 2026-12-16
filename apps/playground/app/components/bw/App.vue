@@ -18,7 +18,10 @@
       </button>
     </div>
     <div class="relative min-h-0 flex-1">
-      <Transition :name="direction === 'forward' ? 'bw-push' : 'bw-pop'">
+      <Transition
+        :name="direction === 'forward' ? 'bw-push' : 'bw-pop'"
+        @after-enter="focusTitle"
+      >
         <div :key="screenKey" class="absolute inset-0 bg-white">
           <BwWalletsScreen v-if="current.name === 'wallets'" />
           <BwAddWalletScreen v-else-if="current.name === 'add'" />
@@ -86,6 +89,11 @@ const resetNotice = ref(false);
 
 /** A new screen each time the stack grows or shrinks, even to the same name. */
 const screenKey = computed(() => `${stack.value.length}:${current.value.name}`);
+
+/** Moves focus to the new screen's title, so keyboard users are not left behind. */
+function focusTitle(element: Element) {
+  element.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+}
 
 // An admin reset starts a new chain: wallets keep their seeds, not their coins.
 watch(

@@ -10,7 +10,7 @@
       <span class="sr-only">{{ t("shell.home") }}</span>
     </NuxtLink>
     <span
-      class="hidden rounded-full bg-brand-soft px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.12em] text-[#8a5300] uppercase xl:inline"
+      class="hidden rounded-full bg-brand-soft px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.12em] text-[#8a5300] uppercase lg:inline"
     >
       {{ t("shell.playMoney") }}
     </span>

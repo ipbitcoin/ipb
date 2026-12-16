@@ -5,8 +5,14 @@ export type Currency = "EUR" | "USD";
 /** 100000 → "0.001"; with `fixed`, "0.00100000" as explorers print it. */
 export function formatBtc(
   sats: number,
-  options: { fixed?: boolean } = {}
+  options: { fixed?: boolean; locale?: string } = {}
 ): string {
+  if (options.locale) {
+    return new Intl.NumberFormat(options.locale, {
+      maximumFractionDigits: 8,
+      minimumFractionDigits: options.fixed ? 8 : 0,
+    }).format(sats / 100_000_000);
+  }
   if (options.fixed) {
     const sign = sats < 0 ? "-" : "";
     return `${sign}${(Math.abs(sats) / 100_000_000).toFixed(8)}`;
@@ -69,6 +75,14 @@ export function relativeTime(
 }
 
 /** "1:05" until a moment, never negative. */
+/** A time of day, such as 14:05. */
+export function formatClock(time: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(time);
+}
+
 export function countdown(until: number, now: number): string {
   const total = Math.max(0, Math.round((until - now) / 1000));
   const minutes = Math.floor(total / 60);

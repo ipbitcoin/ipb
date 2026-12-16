@@ -14,7 +14,10 @@
         <BwIcon name="back" class="size-7" />
       </button>
     </div>
-    <h1 class="min-w-0 flex-1 truncate text-center text-[17px] font-semibold">
+    <h1
+      tabindex="-1"
+      class="min-w-0 flex-1 truncate text-center text-[17px] font-semibold outline-none"
+    >
       {{ title }}
     </h1>
     <div class="flex w-12 shrink-0 justify-end">

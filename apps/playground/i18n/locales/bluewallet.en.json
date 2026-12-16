@@ -67,7 +67,8 @@
       "setAmount": "Set amount",
       "label": "Description",
       "create": "Create",
-      "faucet": "Get coins from the faucet"
+      "faucet": "Get coins from the faucet",
+      "playOnly": "This address only exists on the playground. Don't send real bitcoin to it."
     },
     "send": {
       "title": "Send",
@@ -179,13 +180,13 @@
     "settings": {
       "title": "Settings",
       "about": "About",
-      "aboutBody": "A practice copy of BlueWallet, the open-source bitcoin wallet, running on the Instituto Bitcoin playground network. It isn't made or endorsed by the BlueWallet team.",
+      "aboutBody": "A practice copy of BlueWallet, the open-source bitcoin wallet, running on the playground network of the Instituto Português de Bitcoin. It isn't made or endorsed by the BlueWallet team.",
       "license": "BlueWallet is free software under the MIT licence.",
       "currency": "Currency",
       "height": "Block {height}",
       "language": "Language",
       "network": "Network",
-      "node": "Instituto Bitcoin playground",
+      "node": "Instituto Português de Bitcoin playground",
       "unit": "Unit"
     },
     "reset": "The playground was reset. Balances start over on a new chain."

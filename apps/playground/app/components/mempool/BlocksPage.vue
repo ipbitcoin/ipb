@@ -85,7 +85,9 @@
             <td
               class="hidden py-2.5 pr-3 text-right font-mono text-[13px] whitespace-nowrap @3xl:table-cell"
             >
-              {{ formatBtc(block.subsidy + block.fees, { fixed: true }) }}
+              {{
+                formatBtc(block.subsidy + block.fees, { fixed: true, locale })
+              }}
             </td>
             <td class="py-2.5 pr-3 text-right tabular-nums">
               {{ formatNumber(block.txCount, locale) }}

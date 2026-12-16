@@ -30,16 +30,20 @@
         type="submit"
         variant="brand"
         size="lg"
-        arrow
+        :arrow="!cooling"
         class="self-start"
         :loading="busy"
-        :disabled="!status"
+        :disabled="!status || cooling"
       >
-        {{ t("faucet.claim", { amount: amountLabel }) }}
+        {{
+          cooling
+            ? t("faucet.readyAt", { time: formatClock(readyAt, locale) })
+            : t("faucet.claim", { amount: amountLabel })
+        }}
       </UiButton>
     </form>
 
-    <div aria-live="polite" class="empty:hidden">
+    <div class="flex flex-col gap-3 empty:hidden">
       <p
         v-if="phase === 'working'"
         class="flex items-center gap-2 text-[13px] text-neutral-600 tabular-nums"
@@ -48,14 +52,28 @@
           class="size-1.5 animate-pulse rounded-full bg-brand"
           aria-hidden="true"
         />
-        {{ t("faucet.working", { rate: formatHashrate(hashrate, locale) }) }}
+        <span role="status">{{ t("faucet.working") }}</span>
+        <span aria-hidden="true">{{ formatHashrate(hashrate, locale) }}</span>
       </p>
-      <p v-else-if="phase === 'sending'" class="text-[13px] text-neutral-600">
+      <p
+        v-else-if="phase === 'sending'"
+        role="status"
+        class="text-[13px] text-neutral-600"
+      >
         {{ t("faucet.sending") }}
       </p>
-      <div v-else-if="result" class="rounded-xl bg-brand-soft p-4">
+      <p
+        v-if="failure"
+        role="alert"
+        class="rounded-xl bg-red-50 p-4 text-[14px] text-pretty text-red-800"
+      >
+        {{ failure }}
+      </p>
+      <div v-if="result" role="status" class="rounded-xl bg-brand-soft p-4">
         <p class="text-[14px] font-semibold text-neutral-950">
-          {{ t("faucet.sent", { amount: formatBtc(result.amount) }) }}
+          {{
+            t("faucet.sent", { amount: formatBtc(result.amount, { locale }) })
+          }}
         </p>
         <p class="mt-1 text-[13px] text-pretty text-neutral-700">
           {{ t("faucet.sentHint") }}
@@ -73,12 +91,6 @@
           }}</span>
         </div>
       </div>
-      <p
-        v-else-if="failure"
-        class="rounded-xl bg-red-50 p-4 text-[14px] text-pretty text-red-800"
-      >
-        {{ failure }}
-      </p>
     </div>
 
     <dl
@@ -149,7 +161,6 @@ const busy = computed(() => phase.value !== "idle");
 watch(faucetAddress, (value) => {
   if (value && !busy.value) {
     address.value = value;
-    result.value = null;
     failure.value = "";
   }
 });
@@ -157,8 +168,22 @@ watch(address, () => {
   touched.value = false;
 });
 
+// Ask before any work is done whether this address and device may claim yet.
+const { data: readyData } = useLiveQuery(api.faucet.readyAt, () =>
+  isValidAddress(address.value)
+    ? {
+        address: normalizeAddress(address.value),
+        deviceId: store.value.deviceId,
+      }
+    : null
+);
+const readyAt = computed(() => readyData.value ?? 0);
+const cooling = computed(() => readyAt.value > now.value);
+
 const amountLabel = computed(() =>
-  status.value ? `${formatBtc(status.value.faucet.amount)} BTC` : "—"
+  status.value
+    ? `${formatBtc(status.value.faucet.amount, { locale: locale.value })} BTC`
+    : "—"
 );
 
 function addressProblem(value: string): string {
@@ -190,12 +215,14 @@ async function send(target: string, tipHash: string, nonce: number) {
   } catch (error) {
     const code = errorCode(error);
     const retryAt = errorRetryAt(error);
-    failure.value =
-      code === "cooldown" && retryAt
-        ? t("faucet.cooldown", {
-            time: relativeTime(retryAt, now.value, locale.value),
-          })
-        : t(`errors.${code}`);
+    const time = retryAt ? formatClock(retryAt, locale.value) : "";
+    if (code === "cooldown" && retryAt) {
+      failure.value = t("faucet.cooldown", { time });
+    } else if (code === "faucet-busy" && retryAt) {
+      failure.value = t("faucet.busy", { time });
+    } else {
+      failure.value = t(`errors.${code}`);
+    }
   } finally {
     phase.value = "idle";
   }
@@ -203,10 +230,9 @@ async function send(target: string, tipHash: string, nonce: number) {
 
 function claim() {
   touched.value = true;
-  result.value = null;
   failure.value = "";
   const chain = status.value;
-  if (!chain || addressProblem(address.value)) {
+  if (!chain || cooling.value || addressProblem(address.value)) {
     return;
   }
   const target = normalizeAddress(address.value);

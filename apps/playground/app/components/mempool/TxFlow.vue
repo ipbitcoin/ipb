@@ -30,7 +30,7 @@
             >
           </span>
           <span class="shrink-0 font-mono text-[13px] whitespace-nowrap">
-            {{ formatBtc(outputTotal, { fixed: true }) }}
+            {{ formatBtc(outputTotal, { fixed: true, locale }) }}
             <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
           </span>
         </li>
@@ -77,7 +77,7 @@
             </MempoolLink>
           </span>
           <span class="shrink-0 font-mono text-[13px] whitespace-nowrap">
-            {{ formatBtc(input.value, { fixed: true }) }}
+            {{ formatBtc(input.value, { fixed: true, locale }) }}
             <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
           </span>
         </li>
@@ -123,7 +123,7 @@
             </MempoolLink>
           </span>
           <span class="shrink-0 font-mono text-[13px] whitespace-nowrap">
-            {{ formatBtc(output.value, { fixed: true }) }}
+            {{ formatBtc(output.value, { fixed: true, locale }) }}
             <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
           </span>
           <template v-if="outspends">
@@ -189,7 +189,7 @@ const props = defineProps<{
   focus?: string;
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const outputTotal = computed(() =>
   props.outputs.reduce((sum, output) => sum + output.value, 0)

@@ -182,7 +182,7 @@
             >
               <span
                 class="mb-2 block font-mono text-[11px] tracking-[0.12em] text-brand uppercase"
-                >!</span
+                >{{ t("landing.warningLabel") }}</span
               >
               {{ t("landing.warning") }}
             </p>
@@ -190,14 +190,16 @@
         </div>
       </section>
 
-      <section class="mx-auto max-w-3xl px-5 py-20 sm:py-24">
+      <section class="mx-auto max-w-6xl px-5 py-20 sm:py-24">
         <p class="eyebrow">{{ t("landing.faqEyebrow") }}</p>
         <h2
           class="mt-4 text-[30px] leading-tight font-semibold tracking-[-0.03em] sm:text-[36px]"
         >
           {{ t("landing.faqTitle") }}
         </h2>
-        <div class="mt-8 divide-y divide-black/8 border-y border-black/8">
+        <div
+          class="mt-8 max-w-3xl divide-y divide-black/8 border-y border-black/8"
+        >
           <details v-for="key in FAQ" :key="key" class="group py-1">
             <summary
               class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4 text-[16px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden"
@@ -250,7 +252,7 @@ const STEPS: { key: string; app: AppId }[] = [
 ];
 const REAL = ["keys", "txs", "fees", "blocks"] as const;
 const NOT_REAL = ["coins", "network", "names"] as const;
-const FAQ = ["real", "data", "reset", "share", "names"] as const;
+const FAQ = ["real", "mistake", "data", "reset", "share", "names"] as const;
 
 const { t, locale } = useI18n();
 const localePath = useLocalePath();

@@ -40,6 +40,12 @@
       <p class="mt-1 h-5 text-[13px] font-medium text-bw-in" role="status">
         {{ copied ? t("bw.common.copied") : "" }}
       </p>
+      <p
+        class="mt-2 flex items-start gap-2 rounded-xl bg-bw-change-bg px-3 py-2 text-[13px] leading-snug text-pretty text-[#8a4b16]"
+      >
+        <BwIcon name="info" class="mt-px size-4 shrink-0" />
+        {{ t("bw.receive.playOnly") }}
+      </p>
 
       <div class="mt-4 flex w-full gap-3">
         <BwButton @click="share">
@@ -109,13 +115,17 @@ const qr = computed(() =>
 );
 
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
-async function copy() {
-  await navigator.clipboard.writeText(wallet.value?.receiveAddress.value ?? "");
+async function copyText(text: string) {
+  await navigator.clipboard.writeText(text);
   copied.value = true;
   clearTimeout(copiedTimer);
   copiedTimer = setTimeout(() => {
     copied.value = false;
   }, 1800);
+}
+
+function copy() {
+  return copyText(wallet.value?.receiveAddress.value ?? "");
 }
 
 async function share() {
@@ -127,8 +137,8 @@ async function share() {
       // Dismissed, or not allowed here: copy instead.
     }
   }
-  await navigator.clipboard.writeText(uri.value);
-  copied.value = true;
+  // With an amount set, the payment request is what to hand over.
+  await copyText(uri.value);
 }
 
 function applyAmount() {

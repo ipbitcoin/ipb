@@ -40,7 +40,12 @@
           </PlayPhoneWindow>
           <div
             v-if="isOpen('faucet') || isOpen('miner')"
-            class="relative flex w-[380px] shrink-0 flex-col gap-5"
+            class="relative flex shrink-0 flex-col gap-5"
+            :class="
+              isOpen('mempool')
+                ? 'w-[320px] xl:w-[340px] 2xl:w-[380px]'
+                : 'max-w-[520px] min-w-[340px] flex-1'
+            "
           >
             <PlayPanel
               v-if="isOpen('faucet')"
@@ -68,7 +73,7 @@
             id="window-mempool"
             :title="t('apps.mempool.name')"
             :url="`mempool.space/playground${mempoolPath === '/' ? '' : mempoolPath}`"
-            class="relative min-w-[680px] flex-1"
+            class="relative min-w-[420px] flex-1"
             @close="closeApp('mempool')"
           >
             <MempoolApp :path="mempoolPath" @navigate="openExplorer" />
@@ -88,11 +93,26 @@
           :to="localePath('/play')"
           class="inline-flex h-9 items-center gap-1 rounded-full pr-3 pl-2 text-[14px] font-medium text-neutral-950 transition-colors duration-100 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand"
         >
-          <BwIcon name="back" class="size-5" />
+          <svg
+            viewBox="0 0 20 20"
+            class="size-4.5 text-neutral-500"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect x="2" y="2" width="6.5" height="6.5" rx="1.8" />
+            <rect x="11.5" y="2" width="6.5" height="6.5" rx="1.8" />
+            <rect x="2" y="11.5" width="6.5" height="6.5" rx="1.8" />
+            <rect x="11.5" y="11.5" width="6.5" height="6.5" rx="1.8" />
+          </svg>
           {{ t("shell.appsShort") }}
         </NuxtLink>
         <h1 class="sr-only">{{ t(`apps.${routeApp}.name`) }}</h1>
-        <PlayNetworkStatus compact class="ml-auto" />
+        <span
+          class="ml-auto truncate rounded-full bg-brand-soft px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.1em] text-[#8a5300] uppercase"
+        >
+          {{ t("shell.playShort") }}
+        </span>
+        <PlayNetworkStatus compact class="shrink-0" />
       </header>
       <div
         class="relative min-h-0 flex-1"
@@ -100,14 +120,19 @@
           routeApp === 'faucet' || routeApp === 'miner' ? 'overflow-y-auto' : ''
         "
       >
-        <BwApp v-if="routeApp === 'bluewallet'" />
+        <div
+          v-if="routeApp === 'bluewallet'"
+          class="mx-auto h-full max-w-[430px] sm:border-x sm:border-black/6"
+        >
+          <BwApp />
+        </div>
         <MempoolApp
           v-else-if="routeApp === 'mempool'"
           :path="mempoolPath"
           @navigate="openExplorer"
         />
-        <FaucetApp v-else-if="routeApp === 'faucet'" />
-        <MinerApp v-else />
+        <FaucetApp v-else-if="routeApp === 'faucet'" class="mx-auto max-w-xl" />
+        <MinerApp v-else class="mx-auto max-w-xl" />
       </div>
     </template>
     <main
@@ -205,7 +230,7 @@ onBeforeUnmount(() => observer?.disconnect());
 
 /** The phone fills the workspace's height, minus its caption. */
 const phoneHeight = computed(() =>
-  Math.round(Math.min(860, Math.max(560, workspaceHeight.value - 36)))
+  Math.round(Math.min(866, Math.max(560, workspaceHeight.value - 36)))
 );
 
 async function pick(app: AppId) {

@@ -133,7 +133,7 @@
             <dt class="text-(--mp-muted)">{{ t("mp.tx.total") }}</dt>
             <dd class="text-right">
               <span class="font-mono">{{
-                formatBtc(total, { fixed: true })
+                formatBtc(total, { fixed: true, locale })
               }}</span>
               <span class="text-xs text-(--mp-muted)"> BTC</span>
               <span class="block text-xs text-(--mp-green)">{{
@@ -309,7 +309,7 @@
           <span
             class="rounded-md bg-(--mp-raised) px-3 py-1.5 font-mono text-[13px]"
           >
-            {{ formatBtc(total, { fixed: true }) }}
+            {{ formatBtc(total, { fixed: true, locale }) }}
             <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
           </span>
         </div>

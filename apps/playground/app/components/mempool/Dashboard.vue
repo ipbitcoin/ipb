@@ -154,7 +154,7 @@
               {{ t("mp.mempool.fees") }}
             </dt>
             <dd class="mt-0.5 font-mono text-base font-medium">
-              {{ formatBtc(overview.mempool.fees, { fixed: true }) }}
+              {{ formatBtc(overview.mempool.fees, { fixed: true, locale }) }}
               <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
             </dd>
             <dd class="text-xs text-(--mp-green)">
@@ -385,7 +385,7 @@
               <td
                 class="py-2 pr-2 text-right font-mono text-[13px] whitespace-nowrap"
               >
-                {{ formatBtc(row.value, { fixed: true }) }}
+                {{ formatBtc(row.value, { fixed: true, locale }) }}
               </td>
               <td
                 class="hidden py-2 pr-2 text-right whitespace-nowrap text-(--mp-green) @md:table-cell"

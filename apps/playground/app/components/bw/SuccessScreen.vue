@@ -9,7 +9,7 @@
       {{ formatBtc(amount) }} <span class="text-[18px]">BTC</span>
     </p>
     <p class="mt-1 text-[15px] text-bw-gray">
-      {{ t("bw.success.fee", { fee }) }}
+      {{ t("bw.success.fee", { fee: amountIn(fee, "sats") }) }}
     </p>
     <button
       type="button"
@@ -29,6 +29,7 @@
 <script setup lang="ts">
 defineProps<{ walletId: string; amount: number; fee: number; txid: string }>();
 const { t } = useI18n();
+const { amount: amountIn } = useBwFormat();
 const { reset } = useBlueWallet();
 const { openExplorer } = useShell();
 </script>

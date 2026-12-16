@@ -4,24 +4,16 @@ import {
   GAP_LIMIT,
 } from "@ipb/playground-backend/shared/policy";
 import type { HDKey } from "@scure/bip32";
+import type { FunctionReturnType } from "convex/server";
 
 import { accountFor, addressAt, outpointOf } from "~/utils/wallet";
 import type { Chain, Coin } from "~/utils/wallet";
 
 import type { StoredWallet } from "./usePlaygroundStore";
 
-interface SyncedTx {
-  txid: string;
-  status: "mempool" | "confirmed" | "replaced" | "expired";
-  height?: number;
-  time: number;
-  fee: number;
-  feeRate: number;
-  vsize: number;
-  kind: "user" | "faucet" | "bot" | "coinbase";
-  inputs: { txid: string; vout: number; value: number; address: string }[];
-  outputs: { address: string; value: number }[];
-}
+type SyncedTx = NonNullable<
+  FunctionReturnType<typeof api.wallet.sync>
+>["txs"][number];
 
 export interface WalletTx {
   txid: string;
@@ -36,7 +28,7 @@ export interface WalletTx {
   vsize: number;
   coinbase: boolean;
   memo: string;
-  /** Every input is ours and it isn't confirmed: it can be bumped or cancelled. */
+  /** Unconfirmed, every input ours, nothing spends it yet: it can be bumped or cancelled. */
   replaceable: boolean;
   raw: SyncedTx;
 }
@@ -233,7 +225,7 @@ function createRuntime(walletId: string) {
           memo: memos[tx.txid] ?? "",
           pending,
           raw: tx,
-          replaceable: pending && allInputsOurs,
+          replaceable: pending && allInputsOurs && !tx.hasChildren,
           time: tx.time,
           txid: tx.txid,
           vsize: tx.vsize,
