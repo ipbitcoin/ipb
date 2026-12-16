@@ -57,6 +57,33 @@
         "typescript": "catalog:",
       },
     },
+    "apps/playground": {
+      "name": "@ipb/playground",
+      "dependencies": {
+        "@ipb/playground-backend": "workspace:*",
+        "@ipb/ui": "workspace:*",
+        "@noble/hashes": "2.5.0",
+        "@nuxtjs/google-fonts": "3.2.0",
+        "@nuxtjs/i18n": "10.4.1",
+        "@scure/base": "2.5.1",
+        "@scure/bip32": "2.5.0",
+        "@scure/bip39": "2.5.0",
+        "@scure/btc-signer": "2.5.0",
+        "@tailwindcss/vite": "catalog:",
+        "convex": "catalog:",
+        "jsqr": "1.4.0",
+        "nuxt": "catalog:",
+        "reka-ui": "catalog:",
+        "tailwind-variants": "catalog:",
+        "tailwindcss": "catalog:",
+        "uqr": "0.1.3",
+        "vue": "catalog:",
+        "vue-router": "catalog:",
+      },
+      "devDependencies": {
+        "typescript": "catalog:",
+      },
+    },
     "apps/www": {
       "name": "@ipb/www",
       "dependencies": {
@@ -103,12 +130,12 @@
       "name": "@ipb/playground-backend",
       "version": "0.0.1",
       "dependencies": {
-        "@noble/curves": "^2.5.0",
-        "@noble/hashes": "^2.5.0",
-        "@scure/base": "^2.5.1",
-        "@scure/bip32": "^2.5.0",
-        "@scure/bip39": "^2.5.0",
-        "@scure/btc-signer": "^2.5.0",
+        "@noble/curves": "2.5.0",
+        "@noble/hashes": "2.5.0",
+        "@scure/base": "2.5.1",
+        "@scure/bip32": "2.5.0",
+        "@scure/bip39": "2.5.0",
+        "@scure/btc-signer": "2.5.0",
         "convex": "catalog:",
       },
       "devDependencies": {
@@ -474,6 +501,8 @@
     "@ipb/backend": ["@ipb/backend@workspace:packages/backend"],
 
     "@ipb/links": ["@ipb/links@workspace:apps/links"],
+
+    "@ipb/playground": ["@ipb/playground@workspace:apps/playground"],
 
     "@ipb/playground-backend": ["@ipb/playground-backend@workspace:packages/playground-backend"],
 
@@ -1748,6 +1777,8 @@
     "jsonc-eslint-parser": ["jsonc-eslint-parser@2.4.2", "", { "dependencies": { "acorn": "^8.5.0", "eslint-visitor-keys": "^3.0.0", "espree": "^9.0.0", "semver": "^7.3.5" } }, "sha512-1e4qoRgnn448pRuMvKGsFFymUCquZV0mpGgOyIKNgD3JVDTsVJyRBGH/Fm0tBb8WsWGgmB1mDe6/yJMQM37DUA=="],
 
     "jsonc-parser": ["jsonc-parser@3.3.1", "", {}, "sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ=="],
+
+    "jsqr": ["jsqr@1.4.0", "", {}, "sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A=="],
 
     "keyv": ["keyv@4.5.4", "", { "dependencies": { "json-buffer": "3.0.1" } }, "sha512-oxVHkHR/EJf2CNXnWxRLW6mg7JyCCUcG0DtEGmL2ctUo1PNTin1PUil+r/+4r5MpVgC/fn1kjsx7mjSujKqIpw=="],
 

@@ -1,0 +1,291 @@
+import {
+  addressKind,
+  dustLimit,
+  estimateVsize,
+} from "@ipb/playground-backend/shared/address";
+import type { ScriptKind } from "@ipb/playground-backend/shared/address";
+import { INCREMENTAL_RELAY_FEE_RATE } from "@ipb/playground-backend/shared/policy";
+import { HDKey } from "@scure/bip32";
+import {
+  generateMnemonic,
+  mnemonicToSeedSync,
+  validateMnemonic,
+} from "@scure/bip39";
+import { wordlist } from "@scure/bip39/wordlists/english.js";
+import { NETWORK, p2wpkh, Transaction } from "@scure/btc-signer";
+
+/**
+ * Wallet internals, all in the browser: BIP39 seeds, BIP84 native segwit
+ * keys on the standard mainnet path, coin selection and signing. Only
+ * addresses and signed transactions ever reach the backend.
+ */
+
+export const ACCOUNT_PATH = "m/84'/0'/0'";
+
+/** BIP84 version bytes, so the account key exports as a zpub. */
+const BIP84_VERSIONS = { private: 0x04_b2_43_0c, public: 0x04_b2_47_46 };
+
+export type Chain = 0 | 1;
+
+export function newMnemonic(): string {
+  return generateMnemonic(wordlist, 128);
+}
+
+export function normalizeMnemonic(input: string): string {
+  return input.trim().toLowerCase().split(/\s+/).join(" ");
+}
+
+export function isValidMnemonic(input: string): boolean {
+  const words = normalizeMnemonic(input).split(" ");
+  return (
+    (words.length === 12 || words.length === 24) &&
+    validateMnemonic(words.join(" "), wordlist)
+  );
+}
+
+/** The m/84'/0'/0' account. Stretching the seed takes a moment: cache it. */
+export function accountFor(mnemonic: string): HDKey {
+  const seed = mnemonicToSeedSync(normalizeMnemonic(mnemonic));
+  return HDKey.fromMasterSeed(seed, BIP84_VERSIONS).derive(ACCOUNT_PATH);
+}
+
+export function zpubOf(account: HDKey): string {
+  return account.publicExtendedKey;
+}
+
+function nodeAt(account: HDKey, chain: Chain, index: number): HDKey {
+  return account.deriveChild(chain).deriveChild(index);
+}
+
+export function addressAt(account: HDKey, chain: Chain, index: number): string {
+  const { publicKey } = nodeAt(account, chain, index);
+  const address = publicKey ? p2wpkh(publicKey, NETWORK).address : undefined;
+  if (!address) {
+    throw new Error(`No address at ${chain}/${index}`);
+  }
+  return address;
+}
+
+/** A coin the wallet can spend, with the key path that unlocks it. */
+export interface Coin {
+  txid: string;
+  vout: number;
+  value: number;
+  address: string;
+  chain: Chain;
+  index: number;
+  confirmations: number;
+  immature: boolean;
+  frozen: boolean;
+}
+
+export const outpointOf = (coin: { txid: string; vout: number }) =>
+  `${coin.txid}:${coin.vout}`;
+
+export interface Output {
+  address: string;
+  value: number;
+}
+
+export interface Plan {
+  inputs: Coin[];
+  outputs: Output[];
+  fee: number;
+  vsize: number;
+}
+
+export type PlanError = "insufficient" | "dust" | "invalid-address";
+
+const CHANGE_KIND: ScriptKind = "wpkh";
+
+/**
+ * Picks coins to pay `amount` (or everything, for "max") to `to` at
+ * `feeRate`: confirmed coins first, largest first. Change below dust
+ * goes to the fee instead.
+ */
+export function planPayment(options: {
+  coins: Coin[];
+  to: string;
+  amount: number | "max";
+  feeRate: number;
+  changeAddress: string;
+}): Plan | PlanError {
+  const kind = addressKind(options.to);
+  if (!kind) {
+    return "invalid-address";
+  }
+  const { coins, feeRate, to } = options;
+
+  if (options.amount === "max") {
+    const total = coins.reduce((sum, coin) => sum + coin.value, 0);
+    const vsize = estimateVsize(coins.length, [kind]);
+    const fee = Math.ceil(vsize * feeRate);
+    const value = total - fee;
+    if (coins.length === 0 || value < dustLimit(kind)) {
+      return "insufficient";
+    }
+    return { fee, inputs: coins, outputs: [{ address: to, value }], vsize };
+  }
+
+  const { amount } = options;
+  if (amount < dustLimit(kind)) {
+    return "dust";
+  }
+  const ordered = coins.toSorted(
+    (a, b) =>
+      Number(b.confirmations > 0) - Number(a.confirmations > 0) ||
+      b.value - a.value
+  );
+  const inputs: Coin[] = [];
+  let total = 0;
+  for (const coin of ordered) {
+    inputs.push(coin);
+    total += coin.value;
+    const withChange = estimateVsize(inputs.length, [kind, CHANGE_KIND]);
+    const change = total - amount - Math.ceil(withChange * feeRate);
+    if (change >= dustLimit(CHANGE_KIND)) {
+      return {
+        fee: total - amount - change,
+        inputs,
+        outputs: [
+          { address: to, value: amount },
+          { address: options.changeAddress, value: change },
+        ],
+        vsize: withChange,
+      };
+    }
+    const alone = estimateVsize(inputs.length, [kind]);
+    if (total - amount >= Math.ceil(alone * feeRate)) {
+      return {
+        fee: total - amount,
+        inputs,
+        outputs: [{ address: to, value: amount }],
+        vsize: alone,
+      };
+    }
+  }
+  return "insufficient";
+}
+
+/**
+ * A replacement for an unconfirmed transaction of ours at `feeRate`.
+ * "bump" keeps its payments and takes the extra fee from change (adding a
+ * coin if needed); "cancel" sends everything back to `changeAddress`.
+ * It pays at least the old fee plus its own relay, as full RBF requires.
+ */
+export function planReplacement(options: {
+  original: {
+    fee: number;
+    inputs: { txid: string; vout: number; value: number; address: string }[];
+    outputs: Output[];
+  };
+  mode: "bump" | "cancel";
+  feeRate: number;
+  ownPath: (address: string) => { chain: Chain; index: number } | undefined;
+  extraCoins: Coin[];
+  changeAddress: string;
+}): Plan | PlanError {
+  const { original, feeRate, ownPath } = options;
+  const inputs: Coin[] = [];
+  for (const input of original.inputs) {
+    const path = ownPath(input.address);
+    if (!path) {
+      return "insufficient";
+    }
+    inputs.push({
+      ...input,
+      ...path,
+      confirmations: 0,
+      frozen: false,
+      immature: false,
+    });
+  }
+  const minimumFee = (vsize: number) =>
+    Math.max(
+      Math.ceil(vsize * feeRate),
+      original.fee + Math.ceil(vsize * INCREMENTAL_RELAY_FEE_RATE) + 1
+    );
+
+  const payments =
+    options.mode === "cancel"
+      ? []
+      : original.outputs.filter(
+          (output) => ownPath(output.address)?.chain !== 1
+        );
+  const paymentKinds: ScriptKind[] = [];
+  for (const payment of payments) {
+    const kind = addressKind(payment.address);
+    if (!kind) {
+      return "invalid-address";
+    }
+    paymentKinds.push(kind);
+  }
+  const paid = payments.reduce((sum, payment) => sum + payment.value, 0);
+  const extras = options.extraCoins.toSorted((a, b) => b.value - a.value);
+
+  for (let added = 0; added <= extras.length; added += 1) {
+    const spend = [...inputs, ...extras.slice(0, added)];
+    const total = spend.reduce((sum, coin) => sum + coin.value, 0);
+    const withChange = estimateVsize(spend.length, [
+      ...paymentKinds,
+      CHANGE_KIND,
+    ]);
+    const change = total - paid - minimumFee(withChange);
+    if (change >= dustLimit(CHANGE_KIND)) {
+      return {
+        fee: total - paid - change,
+        inputs: spend,
+        outputs: [
+          ...payments,
+          { address: options.changeAddress, value: change },
+        ],
+        vsize: withChange,
+      };
+    }
+    const alone = estimateVsize(spend.length, paymentKinds);
+    if (payments.length > 0 && total - paid >= minimumFee(alone)) {
+      return {
+        fee: total - paid,
+        inputs: spend,
+        outputs: payments,
+        vsize: alone,
+      };
+    }
+  }
+  return "insufficient";
+}
+
+/** Signs a plan with the account's keys. Every input opts in to RBF. */
+export function signPlan(
+  account: HDKey,
+  plan: Plan
+): { hex: string; txid: string; vsize: number } {
+  const tx = new Transaction();
+  for (const coin of plan.inputs) {
+    const { publicKey } = nodeAt(account, coin.chain, coin.index);
+    if (!publicKey) {
+      throw new Error("Missing public key");
+    }
+    tx.addInput({
+      index: coin.vout,
+      sequence: 0xff_ff_ff_fd,
+      txid: coin.txid,
+      witnessUtxo: {
+        amount: BigInt(coin.value),
+        script: p2wpkh(publicKey, NETWORK).script,
+      },
+    });
+  }
+  for (const output of plan.outputs) {
+    tx.addOutputAddress(output.address, BigInt(output.value), NETWORK);
+  }
+  for (const [index, coin] of plan.inputs.entries()) {
+    const { privateKey } = nodeAt(account, coin.chain, coin.index);
+    if (!privateKey) {
+      throw new Error("Missing private key");
+    }
+    tx.signIdx(privateKey, index);
+  }
+  tx.finalize();
+  return { hex: tx.hex, txid: tx.id, vsize: tx.vsize };
+}

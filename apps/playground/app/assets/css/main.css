@@ -1,0 +1,71 @@
+@import "tailwindcss";
+@import "@ipb/ui/theme.css";
+
+/* Scan the shared UI layer for Tailwind classes (outside default sources) */
+@source "../../../../../packages/ui/components";
+
+@theme {
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The phone apps: the platform's own type, as on a real device. */
+  --font-system:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* BlueWallet's light theme (MIT). */
+  --color-bw-navy: #0c2550;
+  --color-bw-gray: #9aa0aa;
+  --color-bw-muted: #81868e;
+  --color-bw-button: #ccddf9;
+  --color-bw-button-hover: #bdd2f6;
+  --color-bw-blue: #2f5fb3;
+  --color-bw-link: #0070ff;
+  --color-bw-in: #37c0a1;
+  --color-bw-in-bg: #d2f8d6;
+  --color-bw-out: #d0021b;
+  --color-bw-out-bg: #f8d2d2;
+  --color-bw-field: #f5f5f5;
+  --color-bw-border: #e8e8e8;
+  --color-bw-light: #eef0f4;
+  --color-bw-change: #f38c47;
+  --color-bw-change-bg: #fdf2da;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #fff;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-neutral-950);
+  }
+}
+
+@layer components {
+  /* Mono label above headings, with the orange "block", as on the main site. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 font-mono text-[11px] leading-4 font-medium tracking-[0.12em] text-neutral-500 uppercase;
+  }
+
+  .eyebrow::before {
+    content: "";
+    @apply size-1.5 shrink-0 bg-brand;
+  }
+
+  .focus-ring {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+
+  /* A hairline ledger grid fading out from the top, as on the main site. */
+  .ledger-grid {
+    @apply bg-[linear-gradient(to_right,oklch(0_0_0/0.05)_1px,transparent_1px),linear-gradient(to_bottom,oklch(0_0_0/0.05)_1px,transparent_1px)] bg-size-[44px_44px] bg-position-[center_top];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-fade-up: fadeIn 200ms ease-out both;
+  }
+}
