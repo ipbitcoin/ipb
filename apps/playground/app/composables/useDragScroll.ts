@@ -115,7 +115,7 @@ export function useDragScroll(target: Readonly<Ref<HTMLElement | null>>) {
     // The click that follows this release belongs to the drag.
     setTimeout(() => {
       moved = false;
-    });
+    }, 0);
   }
 
   function onClickCapture(event: MouseEvent) {
