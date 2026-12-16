@@ -1,5 +1,6 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 
+import { isNumericSetting, SETTING_LIMITS } from "../shared/limits";
 import { COINBASE_MATURITY } from "../shared/policy";
 import { internal } from "./_generated/api";
 import { action, internalMutation, mutation, query } from "./_generated/server";
@@ -7,6 +8,7 @@ import type { QueryCtx } from "./_generated/server";
 import { assertServiceKey, cancelJob, drawInterval, getChain } from "./lib";
 import { ensureChain, mineBlock, scheduleMiner } from "./mining";
 import { getSettings, settingsPatch } from "./settings";
+import type { Settings } from "./settings";
 import { syncTraffic } from "./traffic";
 import { botKeys, faucetKey } from "./wallets";
 
@@ -86,10 +88,34 @@ export const overview = query({
   },
 });
 
+/** Refuses values that would stall or flood the chain, in the admin's words. */
+function checkSettings(next: Settings) {
+  for (const [key, value] of Object.entries(next)) {
+    if (!isNumericSetting(key) || typeof value !== "number") {
+      continue;
+    }
+    const { max, min } = SETTING_LIMITS[key];
+    if (!Number.isInteger(value) || value < min || value > max) {
+      throw new ConvexError(`${key}: um inteiro entre ${min} e ${max}.`);
+    }
+  }
+  if (next.minIntervalSec > next.meanIntervalSec) {
+    throw new ConvexError(
+      "minIntervalSec não pode ser maior do que meanIntervalSec."
+    );
+  }
+  if (next.trafficMinFeeRate > next.trafficMaxFeeRate) {
+    throw new ConvexError(
+      "trafficMinFeeRate não pode ser maior do que trafficMaxFeeRate."
+    );
+  }
+}
+
 export const updateSettings = mutation({
   args: { patch: settingsPatch, serviceKey: v.string() },
   handler: async (ctx, { patch, serviceKey }) => {
     assertServiceKey(serviceKey);
+    checkSettings({ ...(await getSettings(ctx)), ...patch });
     await ensureChain(ctx);
     const row = await ctx.db.query("settings").first();
     if (row) {
