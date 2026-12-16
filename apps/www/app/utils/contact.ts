@@ -1,4 +1,10 @@
-import { IconLinkedIn, IconX } from "#components";
+import {
+  IconInstagram,
+  IconLinkedIn,
+  IconWhatsApp,
+  IconX,
+  IconYouTube,
+} from "#components";
 
 export const CONTACT_EMAIL = "info@institutobitcoin.pt";
 
@@ -15,5 +21,23 @@ export const SOCIALS = [
     href: "https://www.linkedin.com/company/instituto-portugues-de-bitcoin/",
     icon: IconLinkedIn,
     label: "LinkedIn",
+  },
+  {
+    handle: "@ipbitcoin",
+    href: "https://www.youtube.com/@ipbitcoin",
+    icon: IconYouTube,
+    label: "YouTube",
+  },
+  {
+    handle: "@ipbitcoin",
+    href: "https://www.instagram.com/ipbitcoin/",
+    icon: IconInstagram,
+    label: "Instagram",
+  },
+  {
+    handle: "Comunidade IPB",
+    href: "https://chat.whatsapp.com/DWpVIfz1zuG0J1fzj4nWE5",
+    icon: IconWhatsApp,
+    label: "WhatsApp",
   },
 ];
