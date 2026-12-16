@@ -32,4 +32,8 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [{ label: "Quadro", to: "/tasks" }],
     label: "Tarefas",
   },
+  {
+    items: [{ label: "Rede", to: "/playground" }],
+    label: "Playground",
+  },
 ];
