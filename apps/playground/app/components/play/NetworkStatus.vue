@@ -1,10 +1,10 @@
 <template>
   <div
-    class="flex items-center gap-4 text-[13px] text-neutral-600 tabular-nums"
+    class="flex items-baseline gap-4 text-[13px] leading-none text-neutral-600 tabular-nums"
   >
-    <span class="inline-flex items-center gap-1.5">
+    <span class="inline-flex items-baseline gap-1.5">
       <span
-        class="size-1.5 rounded-full"
+        class="size-1.5 self-center rounded-full"
         :class="
           status
             ? status.paused
@@ -22,7 +22,7 @@
         status ? formatNumber(status.tipHeight, locale) : "—"
       }}</span>
     </span>
-    <span v-if="status" class="inline-flex items-center gap-1.5">
+    <span v-if="status" class="inline-flex items-baseline gap-1.5">
       <span
         class="font-mono text-[11px] tracking-[0.12em] text-neutral-500 uppercase"
         >{{ t("shell.next") }}</span
@@ -33,7 +33,7 @@
     </span>
     <span
       v-if="status && !compact"
-      class="hidden items-center gap-1.5 xl:inline-flex"
+      class="hidden items-baseline gap-1.5 xl:inline-flex"
     >
       <span
         class="font-mono text-[11px] tracking-[0.12em] text-neutral-500 uppercase"
@@ -45,7 +45,7 @@
     </span>
     <span
       v-if="price && !compact"
-      class="hidden items-center gap-1.5 md:inline-flex"
+      class="hidden items-baseline gap-1.5 md:inline-flex"
     >
       <span
         class="font-mono text-[11px] tracking-[0.12em] text-neutral-500 uppercase"
