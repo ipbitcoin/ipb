@@ -21,8 +21,11 @@
     <div class="min-h-0 flex-1 overflow-y-auto">
       <!-- Cards scroll sideways and snap, like the app's carousel. -->
       <ul
+        ref="carousel"
         class="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-2 pb-5 [scrollbar-width:none]"
+        :class="dragging ? 'cursor-grabbing select-none' : 'cursor-grab'"
         :aria-label="t('bw.wallets.title')"
+        v-on="dragHandlers"
       >
         <li
           v-for="wallet in list"
@@ -102,6 +105,8 @@ const { push } = useBlueWallet();
 const { list } = useWallets();
 const { amount } = useBwFormat();
 const now = useNow();
+const carousel = useTemplateRef<HTMLElement>("carousel");
+const { dragging, handlers: dragHandlers } = useDragScroll(carousel);
 
 function latestOf(wallet: WalletRuntime): string {
   const tx = wallet.txs.value[0];
