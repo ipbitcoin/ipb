@@ -221,6 +221,7 @@ const GROUPS: Group[] = [
         unit: "s",
       },
       { key: "faucetBits", label: "Prova de trabalho", unit: "bits" },
+      { key: "faucetHourlyCap", label: "Limite por hora", unit: "pedidos" },
     ],
     key: "faucet",
     title: "Faucet",
@@ -352,33 +353,46 @@ async function reset() {
   }
 }
 
+/** The server's settings when the form last caught up, and the form. */
+const base = ref<Settings | null>(null);
 const draft = ref<Settings | null>(null);
 const saving = ref(false);
 
+/** Only what this admin edited, so a save never reverts another's change. */
 const changedKeys = computed(() => {
-  const saved = data.value?.settings;
+  const start = base.value;
   const edited = draft.value;
-  if (!saved || !edited) {
+  if (!start || !edited) {
     return [];
   }
-  return Object.keys(saved).filter(
-    (key) => Reflect.get(saved, key) !== Reflect.get(edited, key)
+  return Object.keys(start).filter(
+    (key) => Reflect.get(start, key) !== Reflect.get(edited, key)
   );
 });
 
-// The form starts from the server's settings, and follows them until edited.
+// Fields left alone follow the server; edited ones keep the admin's value.
 watch(
   () => data.value?.settings,
   (settings) => {
-    if (settings && (!draft.value || changedKeys.value.length === 0)) {
-      draft.value = { ...settings };
+    if (!settings) {
+      return;
     }
+    const edited = draft.value;
+    const next = { ...settings };
+    if (edited) {
+      for (const key of changedKeys.value) {
+        Reflect.set(next, key, Reflect.get(edited, key));
+      }
+    }
+    base.value = { ...settings };
+    draft.value = next;
   },
   { immediate: true }
 );
 
 function discard() {
   if (data.value) {
+    base.value = { ...data.value.settings };
     draft.value = { ...data.value.settings };
   }
 }

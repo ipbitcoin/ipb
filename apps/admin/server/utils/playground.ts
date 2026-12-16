@@ -15,15 +15,27 @@ export function playgroundClient() {
   return { convex: new ConvexHttpClient(url), serviceKey };
 }
 
-/** A Convex refusal written for people reaches the admin as is. */
+/** A refusal's text: written for people, or a code such as `not-ready`. */
+function refusalMessage(data: unknown): string {
+  if (typeof data === "string") {
+    return data;
+  }
+  const code =
+    typeof data === "object" && data !== null ? Reflect.get(data, "code") : "";
+  return typeof code === "string" && code ? `Recusado: ${code}` : "";
+}
+
+/**
+ * A Convex refusal reaches the admin; anything else is logged and replaced
+ * by the fallback, so internals stay on the server.
+ */
 export function playgroundError(error: unknown, fallback: string) {
-  return createError({
-    message:
-      error instanceof ConvexError
-        ? String(error.data)
-        : error instanceof Error
-          ? error.message
-          : fallback,
-    statusCode: 400,
-  });
+  if (error instanceof ConvexError) {
+    return createError({
+      message: refusalMessage(error.data) || fallback,
+      statusCode: 400,
+    });
+  }
+  console.error(error);
+  return createError({ message: fallback, statusCode: 502 });
 }
