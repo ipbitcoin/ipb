@@ -1,0 +1,33 @@
+{
+  "name": "@ipb/playground-backend",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./api": {
+      "types": "./convex/_generated/api.d.ts",
+      "default": "./convex/_generated/api.js"
+    },
+    "./dataModel": {
+      "types": "./convex/_generated/dataModel.d.ts"
+    },
+    "./shared/*": "./shared/*.ts"
+  },
+  "scripts": {
+    "dev": "convex dev",
+    "deploy": "convex deploy",
+    "codegen": "convex codegen"
+  },
+  "dependencies": {
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@scure/base": "2.5.1",
+    "@scure/bip32": "2.5.0",
+    "@scure/bip39": "2.5.0",
+    "@scure/btc-signer": "2.5.0",
+    "convex": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

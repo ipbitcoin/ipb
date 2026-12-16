@@ -1,0 +1,433 @@
+import { hex } from "@scure/base";
+import { Transaction } from "@scure/btc-signer";
+
+import { addressKind, dustLimit, scriptAddress } from "../shared/address";
+import {
+  COINBASE_MATURITY,
+  INCREMENTAL_RELAY_FEE_RATE,
+  MAX_ANCESTORS,
+  MAX_REPLACEMENTS,
+  MAX_TX_VSIZE,
+  MEMPOOL_EXPIRY_MS,
+  MIN_RELAY_FEE_RATE,
+} from "../shared/policy";
+import { verifyP2wpkhInput } from "../shared/verify";
+import type { Doc } from "./_generated/dataModel";
+import { internalMutation } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { getChain, reject, requireChain } from "./lib";
+import type { Settings } from "./settings";
+
+type TxKind = Doc<"txs">["kind"];
+
+async function txById(ctx: QueryCtx, txid: string) {
+  return await ctx.db
+    .query("txs")
+    .withIndex("by_txid", (q) => q.eq("txid", txid))
+    .unique();
+}
+
+async function outputAt(ctx: QueryCtx, txid: string, vout: number) {
+  return await ctx.db
+    .query("outputs")
+    .withIndex("by_outpoint", (q) => q.eq("txid", txid).eq("vout", vout))
+    .unique();
+}
+
+/** `roots` plus every mempool transaction spending their outputs, recursively. */
+async function withDescendants(
+  ctx: QueryCtx,
+  roots: Doc<"txs">[]
+): Promise<Map<string, Doc<"txs">>> {
+  const found = new Map(roots.map((tx) => [tx.txid, tx]));
+  const queue = [...roots];
+  while (queue.length > 0 && found.size <= MAX_REPLACEMENTS) {
+    const tx = queue.shift();
+    if (!tx) {
+      break;
+    }
+    for (let vout = 0; vout < tx.outputs.length; vout += 1) {
+      const output = await outputAt(ctx, tx.txid, vout);
+      if (!output?.spentBy || found.has(output.spentBy)) {
+        continue;
+      }
+      const child = await txById(ctx, output.spentBy);
+      if (child?.status === "mempool") {
+        found.set(child.txid, child);
+        queue.push(child);
+      }
+    }
+  }
+  return found;
+}
+
+/** Unconfirmed ancestors of a transaction spending `parents`, itself counted. */
+async function ancestorCount(
+  ctx: QueryCtx,
+  parents: string[],
+  ignore: Set<string>
+): Promise<number> {
+  const seen = new Set<string>();
+  const queue = [...parents];
+  while (queue.length > 0 && seen.size < MAX_ANCESTORS) {
+    const txid = queue.shift();
+    if (!txid || seen.has(txid) || ignore.has(txid)) {
+      continue;
+    }
+    const tx = await txById(ctx, txid);
+    if (tx?.status !== "mempool") {
+      continue;
+    }
+    seen.add(txid);
+    queue.push(...tx.inputs.map((input) => input.txid));
+  }
+  return seen.size + 1;
+}
+
+/**
+ * Takes transactions out of the mempool: their outputs disappear and the
+ * coins they spent are unspent again. Replaced and expired transactions
+ * stay on record so explorers can show what happened.
+ */
+export async function evict(
+  ctx: MutationCtx,
+  txs: Iterable<Doc<"txs">>,
+  status: "replaced" | "expired",
+  replacedBy?: string
+): Promise<void> {
+  let count = 0;
+  let vsize = 0;
+  let fees = 0;
+  for (const tx of txs) {
+    await ctx.db.patch(tx._id, { replacedBy, status });
+    for (const input of tx.inputs) {
+      const spent = await outputAt(ctx, input.txid, input.vout);
+      if (spent?.spentBy === tx.txid) {
+        await ctx.db.patch(spent._id, { spentBy: undefined });
+      }
+    }
+    for (let vout = 0; vout < tx.outputs.length; vout += 1) {
+      const output = await outputAt(ctx, tx.txid, vout);
+      if (output) {
+        await ctx.db.delete(output._id);
+      }
+    }
+    count += 1;
+    vsize += tx.vsize;
+    fees += tx.fee;
+  }
+  const chain = await getChain(ctx);
+  if (chain && count > 0) {
+    await ctx.db.patch(chain._id, {
+      mempoolCount: Math.max(0, chain.mempoolCount - count),
+      mempoolFees: Math.max(0, chain.mempoolFees - fees),
+      mempoolVsize: Math.max(0, chain.mempoolVsize - vsize),
+    });
+  }
+}
+
+export interface Accepted {
+  txid: string;
+  fee: number;
+  vsize: number;
+}
+
+/**
+ * Validates a signed transaction against the UTXO set and relay policy,
+ * applies full-RBF replacement, and adds it to the mempool. Throws a
+ * ConvexError with a `code` when it's refused.
+ */
+export async function acceptTx(
+  ctx: MutationCtx,
+  rawHex: string,
+  kind: TxKind
+): Promise<Accepted> {
+  const chain = await requireChain(ctx);
+
+  if (rawHex.length > MAX_TX_VSIZE * 8 || !/^[\da-f]+$/i.test(rawHex)) {
+    reject("invalid");
+  }
+  let tx: Transaction;
+  try {
+    tx = Transaction.fromRaw(hex.decode(rawHex.toLowerCase()), {
+      allowUnknownOutputs: true,
+    });
+  } catch {
+    return reject("invalid");
+  }
+  if (tx.inputsLength === 0 || tx.outputsLength === 0) {
+    reject("invalid");
+  }
+  const { vsize } = tx;
+  if (vsize > MAX_TX_VSIZE) {
+    reject("too-large");
+  }
+  const txid = tx.id;
+  const existing = await txById(ctx, txid);
+  if (
+    existing &&
+    (existing.status === "mempool" || existing.status === "confirmed")
+  ) {
+    reject("already-known");
+  }
+
+  // Inputs: each must be an existing P2WPKH coin, signed by its key.
+  const inputs: Doc<"txs">["inputs"] = [];
+  const spentOutputs: Doc<"outputs">[] = [];
+  const conflicts = new Map<string, Doc<"txs">>();
+  const outpoints = new Set<string>();
+  for (let index = 0; index < tx.inputsLength; index += 1) {
+    const input = tx.getInput(index);
+    if (!input.txid || input.index === undefined) {
+      reject("invalid");
+    }
+    const prevTxid = hex.encode(input.txid);
+    const outpoint = `${prevTxid}:${input.index}`;
+    if (outpoints.has(outpoint)) {
+      reject("invalid");
+    }
+    outpoints.add(outpoint);
+
+    const coin = await outputAt(ctx, prevTxid, input.index);
+    if (!coin) {
+      reject("missing-inputs");
+    }
+    if (addressKind(coin.address) !== "wpkh") {
+      reject("nonstandard");
+    }
+    if (
+      coin.coinbaseHeight !== undefined &&
+      chain.tipHeight + 1 - coin.coinbaseHeight < COINBASE_MATURITY
+    ) {
+      reject("immature");
+    }
+    if (coin.spentBy) {
+      const spender = await txById(ctx, coin.spentBy);
+      if (spender?.status === "confirmed") {
+        reject("spent");
+      }
+      if (spender?.status === "mempool") {
+        conflicts.set(spender.txid, spender);
+      }
+    }
+    if (!verifyP2wpkhInput(tx, index, coin.address, coin.value)) {
+      reject("bad-signature");
+    }
+    inputs.push({
+      address: coin.address,
+      txid: prevTxid,
+      value: coin.value,
+      vout: input.index,
+    });
+    spentOutputs.push(coin);
+  }
+
+  // Outputs: standard addresses only, nothing below dust.
+  const outputs: Doc<"txs">["outputs"] = [];
+  for (let index = 0; index < tx.outputsLength; index += 1) {
+    const output = tx.getOutput(index);
+    const paid = output.script ? scriptAddress(output.script) : null;
+    if (!paid || output.amount === undefined) {
+      reject("nonstandard");
+    }
+    const value = Number(output.amount);
+    if (value < dustLimit(paid.kind)) {
+      reject("dust");
+    }
+    outputs.push({ address: paid.address, value });
+  }
+
+  const inputSum = inputs.reduce((sum, input) => sum + input.value, 0);
+  const outputSum = outputs.reduce((sum, output) => sum + output.value, 0);
+  const fee = inputSum - outputSum;
+  if (fee < 0) {
+    reject("negative-fee");
+  }
+  const feeRate = fee / vsize;
+  if (feeRate < MIN_RELAY_FEE_RATE) {
+    reject("fee-too-low");
+  }
+
+  // Full RBF: a higher fee rate than each direct conflict, and enough
+  // absolute fee to pay for everything evicted plus its own relay.
+  let evicted = new Map<string, Doc<"txs">>();
+  if (conflicts.size > 0) {
+    evicted = await withDescendants(ctx, [...conflicts.values()]);
+    if (evicted.size > MAX_REPLACEMENTS) {
+      reject("too-many-replacements");
+    }
+    if (inputs.some((input) => evicted.has(input.txid))) {
+      reject("invalid");
+    }
+    const evictedFees = [...evicted.values()].reduce(
+      (sum, replaced) => sum + replaced.fee,
+      0
+    );
+    const outbids = [...conflicts.values()].every(
+      (conflict) => feeRate > conflict.feeRate
+    );
+    if (!outbids || fee < evictedFees + INCREMENTAL_RELAY_FEE_RATE * vsize) {
+      reject("rbf-fee");
+    }
+  }
+
+  const ancestors = await ancestorCount(
+    ctx,
+    inputs.map((input) => input.txid),
+    new Set(evicted.keys())
+  );
+  if (ancestors > MAX_ANCESTORS) {
+    reject("too-long-chain");
+  }
+
+  // Accepted.
+  if (existing) {
+    await ctx.db.delete(existing._id);
+  }
+  if (evicted.size > 0) {
+    await evict(ctx, evicted.values(), "replaced", txid);
+  }
+  const now = Date.now();
+  await ctx.db.insert("txs", {
+    fee,
+    feeRate,
+    hex: rawHex.toLowerCase(),
+    inputs,
+    kind,
+    outputs,
+    status: "mempool",
+    time: now,
+    txid,
+    vsize,
+  });
+  for (const [vout, output] of outputs.entries()) {
+    await ctx.db.insert("outputs", {
+      address: output.address,
+      txid,
+      value: output.value,
+      vout,
+    });
+  }
+  for (const coin of spentOutputs) {
+    await ctx.db.patch(coin._id, { spentBy: txid });
+  }
+  const latest = await requireChain(ctx);
+  await ctx.db.patch(latest._id, {
+    mempoolCount: latest.mempoolCount + 1,
+    mempoolFees: latest.mempoolFees + fee,
+    mempoolVsize: latest.mempoolVsize + vsize,
+  });
+  return { fee, txid, vsize };
+}
+
+export interface ProjectedBlock {
+  txCount: number;
+  vsize: number;
+  fees: number;
+  feeMin: number;
+  feeMedian: number;
+  feeMax: number;
+}
+
+export interface FeeEstimates {
+  /** sat/vB for the next block. */
+  high: number;
+  /** Within about 3 blocks. */
+  medium: number;
+  /** Within about 6 blocks. */
+  low: number;
+  none: number;
+}
+
+/** How far down the mempool projections look. */
+const PROJECTION_DEPTH = 4000;
+const PROJECTED_BLOCKS = 8;
+
+/**
+ * The mempool as the next blocks would take it: highest fee rate first,
+ * packed into blocks of the current maximum size. The last block also
+ * holds whatever doesn't fit in the others.
+ */
+export async function projectBlocks(
+  ctx: QueryCtx,
+  settings: Settings
+): Promise<ProjectedBlock[]> {
+  const txs = await ctx.db
+    .query("txs")
+    .withIndex("by_status_feeRate", (q) => q.eq("status", "mempool"))
+    .order("desc")
+    .take(PROJECTION_DEPTH);
+
+  interface Draft {
+    fees: number;
+    rates: number[];
+    vsize: number;
+  }
+  const blocks: Draft[] = [];
+  let current: Draft = { fees: 0, rates: [], vsize: 0 };
+  for (const tx of txs) {
+    const full =
+      current.vsize + tx.vsize > settings.maxBlockVsize ||
+      current.rates.length >= settings.maxBlockTxs;
+    if (full && blocks.length < PROJECTED_BLOCKS - 1) {
+      blocks.push(current);
+      current = { fees: 0, rates: [], vsize: 0 };
+    }
+    current.rates.push(tx.feeRate);
+    current.vsize += tx.vsize;
+    current.fees += tx.fee;
+  }
+  if (current.rates.length > 0) {
+    blocks.push(current);
+  }
+
+  return blocks.map((block) => {
+    const ascending = block.rates.toSorted((a, b) => a - b);
+    return {
+      feeMax: ascending.at(-1) ?? 0,
+      feeMedian: ascending[Math.floor(ascending.length / 2)] ?? 0,
+      feeMin: ascending[0] ?? 0,
+      fees: block.fees,
+      txCount: block.rates.length,
+      vsize: block.vsize,
+    };
+  });
+}
+
+/**
+ * The rate that gets into projected block `index`: above its cheapest
+ * transaction if it's full, the relay minimum otherwise.
+ */
+export function feeEstimates(
+  blocks: ProjectedBlock[],
+  settings: Settings
+): FeeEstimates {
+  const needed = (index: number) => {
+    const block = blocks[index];
+    const full =
+      block !== undefined &&
+      (block.vsize >= settings.maxBlockVsize * 0.95 ||
+        block.txCount >= settings.maxBlockTxs);
+    return full ? Math.ceil(block.feeMin + 0.01) : MIN_RELAY_FEE_RATE;
+  };
+  const low = needed(5);
+  const medium = Math.max(needed(2), low);
+  const high = Math.max(needed(0), medium);
+  return { high, low, medium, none: MIN_RELAY_FEE_RATE };
+}
+
+/** Mempool transactions older than two weeks leave, as in Bitcoin Core. */
+export const expire = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const old = await ctx.db
+      .query("txs")
+      .withIndex("by_status_time", (q) =>
+        q.eq("status", "mempool").lt("time", Date.now() - MEMPOOL_EXPIRY_MS)
+      )
+      .take(200);
+    if (old.length > 0) {
+      await evict(ctx, (await withDescendants(ctx, old)).values(), "expired");
+    }
+  },
+});
