@@ -4,11 +4,9 @@
       class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2.5 px-3 py-2.5 @lg:px-5 @3xl:flex-nowrap @3xl:gap-x-5"
     >
       <div class="flex min-w-0 items-center gap-2.5">
-        <MempoolLink
-          to="/"
-          class="rounded-sm text-[1.65rem] leading-none font-bold tracking-[-0.04em] text-(--mp-text)"
-        >
-          mempool
+        <MempoolLink to="/" class="shrink-0 rounded-sm text-(--mp-text)">
+          <MempoolLogo class="h-8 w-auto @lg:h-9" />
+          <span class="sr-only">mempool</span>
         </MempoolLink>
         <span
           class="inline-flex items-center gap-1.5 rounded-md bg-[#6b3fd1] px-2 py-1 text-xs leading-none font-semibold text-white"

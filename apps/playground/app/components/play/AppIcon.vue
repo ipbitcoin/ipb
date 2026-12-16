@@ -12,12 +12,8 @@
       draggable="false"
       class="size-full select-none"
     />
-    <!-- mempool: three stacked blocks. -->
-    <svg v-else-if="app === 'mempool'" viewBox="0 0 48 48" class="size-[64%]">
-      <rect x="8" y="27" width="13" height="13" rx="2" fill="#9339f4" />
-      <rect x="18" y="17" width="13" height="13" rx="2" fill="#5d8aff" />
-      <rect x="28" y="7" width="13" height="13" rx="2" fill="#2fd7a0" />
-    </svg>
+    <!-- mempool's own mark. -->
+    <MempoolLogo v-else-if="app === 'mempool'" mark-only class="size-full" />
     <!-- Faucet: a drop, in the institute's orange. -->
     <svg v-else-if="app === 'faucet'" viewBox="0 0 48 48" class="size-[56%]">
       <path
@@ -57,7 +53,7 @@ import type { AppId } from "~/composables/usePlaygroundStore";
 const BACKGROUND: Record<AppId, string> = {
   bluewallet: "",
   faucet: "bg-brand",
-  mempool: "bg-[#1b1d36]",
+  mempool: "",
   miner: "bg-neutral-950",
 };
 
