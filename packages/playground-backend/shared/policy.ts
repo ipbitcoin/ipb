@@ -33,6 +33,19 @@ export const MAX_REPLACEMENTS = 100;
 
 export const MEMPOOL_EXPIRY_MS = 14 * 24 * 60 * 60 * 1000;
 
+/**
+ * Far below Core's 300 MB: queries read whole mempool documents, raw hex
+ * included, so a full mempool must stay inside Convex's read limits. When
+ * it's full, a newcomer must outbid the cheapest transactions, which leave.
+ */
+export const MEMPOOL_MAX_VSIZE = 2_000_000;
+
+/** Shares all browsers together may submit per block. */
+export const MAX_ROUND_SHARES = 3000;
+
+/** Miners paid in one coinbase; smaller contributors' slices go to the faucet. */
+export const MAX_PAYOUTS = 250;
+
 /** Unused addresses a wallet looks ahead on each chain (BIP44). */
 export const GAP_LIMIT = 20;
 

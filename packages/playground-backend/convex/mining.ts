@@ -1,9 +1,10 @@
+import { hex } from "@scure/base";
 import { v } from "convex/values";
 
 import { addressKind, dustLimit } from "../shared/address";
 import { blockHash, buildCoinbase, merkleRoot } from "../shared/block";
 import type { CoinbaseOutput } from "../shared/block";
-import { blockSubsidy, SATS_PER_BTC } from "../shared/policy";
+import { blockSubsidy, MAX_PAYOUTS, SATS_PER_BTC } from "../shared/policy";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
@@ -15,8 +16,8 @@ import { botKeys, faucetKey } from "./wallets";
 
 const ZERO_HASH = "0".repeat(64);
 
-/** Room left in every block for the coinbase. */
-const COINBASE_RESERVE_VSIZE = 2000;
+/** Room left in every block for the coinbase, up to MAX_PAYOUTS outputs. */
+const COINBASE_RESERVE_VSIZE = 10_000;
 
 /**
  * The faucet starts with 1,000 BTC in 200 coins, so 200 claims can go out
@@ -60,7 +61,11 @@ export async function createGenesis(ctx: MutationCtx): Promise<void> {
       }))
     ),
   ];
-  const coinbase = buildCoinbase(0, outputs);
+  // Random bytes make each chain's genesis, and so every txid after it, unique.
+  const extraNonce = Uint8Array.from({ length: 16 }, () =>
+    Math.floor(Math.random() * 256)
+  );
+  const coinbase = buildCoinbase(0, outputs, extraNonce);
   const now = Date.now();
   const hash = blockHash({
     merkleRoot: coinbase.txid,
@@ -141,7 +146,8 @@ async function txStatus(ctx: QueryCtx, txid: string) {
 
 /**
  * Highest fee rate first, a transaction only after its unconfirmed
- * parents, until the block is full.
+ * parents, until the block is full. A transaction whose parent left the
+ * mempool (expired or replaced) is never ready: its inputs are gone.
  */
 async function buildTemplate(
   ctx: QueryCtx,
@@ -183,8 +189,12 @@ async function buildTemplate(
         if (!outsideStatus.has(input.txid)) {
           outsideStatus.set(input.txid, await txStatus(ctx, input.txid));
         }
-        if (outsideStatus.get(input.txid) === "mempool") {
+        const status = outsideStatus.get(input.txid);
+        if (status !== "confirmed") {
           ready = false;
+          if (status !== "mempool") {
+            waiting.delete(tx.txid);
+          }
           break;
         }
       }
@@ -201,8 +211,9 @@ async function buildTemplate(
 
 /**
  * Splits subsidy plus fees: the faucet keeps its cut, browser miners share
- * the rest by shares submitted. Payouts below dust go to the faucet. With
- * no shares, it all goes to the faucet.
+ * the rest by shares submitted. The biggest MAX_PAYOUTS contributors are
+ * paid; smaller slices and payouts below dust go to the faucet. With no
+ * shares, it all goes to the faucet.
  */
 function splitReward(
   reward: number,
@@ -219,17 +230,26 @@ function splitReward(
   }
   const pool = reward - Math.floor((reward * cutPct) / 100);
   const payouts: CoinbaseOutput[] = [];
-  for (const [address, count] of perAddress) {
+  const biggest = [...perAddress].toSorted((a, b) => b[1] - a[1]);
+  for (const [address, count] of biggest.slice(0, MAX_PAYOUTS)) {
     const kind = addressKind(address);
     const value = Math.floor((pool * count) / shares.length);
     if (kind && value >= dustLimit(kind)) {
       payouts.push({ address, value });
     }
   }
-  const paid = payouts.reduce((sum, payout) => sum + payout.value, 0);
+  const rest = reward - payouts.reduce((sum, payout) => sum + payout.value, 0);
+  const [first, ...others] = payouts;
+  // A faucet output below dust (no cut, only rounding left) goes to a miner.
+  if (first && rest < dustLimit("wpkh")) {
+    return {
+      miners: payouts.length,
+      outputs: [{ ...first, value: first.value + rest }, ...others],
+    };
+  }
   return {
     miners: payouts.length,
-    outputs: [{ address: faucet, value: reward - paid }, ...payouts],
+    outputs: [{ address: faucet, value: rest }, ...payouts],
   };
 }
 
@@ -252,7 +272,7 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
     settings.faucetCutPct,
     faucetKey().address
   );
-  const coinbase = buildCoinbase(height, outputs);
+  const coinbase = buildCoinbase(height, outputs, hex.decode(chain.tipHash));
   const hash = blockHash({
     merkleRoot: merkleRoot([coinbase.txid, ...included.map((tx) => tx.txid)]),
     nonce: Math.floor(Math.random() * 2 ** 32),
@@ -322,7 +342,11 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
   await scheduleMiner(ctx, chain, now + drawInterval(settings));
 }
 
-/** Scheduled at `nextBlockAt`; does nothing if paused or rescheduled. */
+/**
+ * Scheduled at `nextBlockAt`; does nothing if paused or rescheduled.
+ * `force` (from the CLI: `convex run mining:mine '{"force":true}'`) mines
+ * at once, paused or not.
+ */
 export const mine = internalMutation({
   args: { force: v.optional(v.boolean()) },
   handler: async (ctx, { force }) => {

@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 
 import { addressKind, normalizeAddress } from "../shared/address";
+import { MAX_ROUND_SHARES } from "../shared/policy";
 import { meetsTarget, minerChallenge, powHashHex } from "../shared/pow";
 import { mutation } from "./_generated/server";
 import { getChain } from "./lib";
@@ -17,8 +18,12 @@ export const submitShare = mutation({
   args: { address: v.string(), nonce: v.number(), tipHash: v.string() },
   handler: async (ctx, args) => {
     const chain = await getChain(ctx);
-    if (!chain || args.tipHash !== chain.tipHash) {
+    if (!chain || chain.resetting || args.tipHash !== chain.tipHash) {
       return { status: "stale" as const };
+    }
+    // A global cap keeps the coinbase and the block's writes bounded.
+    if (chain.roundShares >= MAX_ROUND_SHARES) {
+      return { status: "limit" as const };
     }
     const address = normalizeAddress(args.address);
     if (!addressKind(address)) {

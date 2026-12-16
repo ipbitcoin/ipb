@@ -169,6 +169,7 @@ export const stopJobs = internalMutation({
       await ctx.db.patch(chain._id, {
         minerJob: undefined,
         paused: true,
+        resetting: true,
         trafficJob: undefined,
       });
     }

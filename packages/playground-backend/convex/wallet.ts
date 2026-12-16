@@ -2,10 +2,11 @@ import { v } from "convex/values";
 
 import { normalizeAddress } from "../shared/address";
 import { query } from "./_generated/server";
-import { getChain, txSummary } from "./lib";
+import { getChain, reject, txSummary } from "./lib";
 import type { TxSummary } from "./lib";
 
-const MAX_ADDRESSES = 200;
+/** Far beyond what a playground wallet uses, with the gap limit on both chains. */
+const MAX_ADDRESSES = 1000;
 const MAX_OUTPUTS_PER_ADDRESS = 500;
 
 /**
@@ -20,10 +21,12 @@ export const sync = query({
     if (!chain) {
       return null;
     }
-    const addresses = [...new Set(args.addresses.map(normalizeAddress))].slice(
-      0,
-      MAX_ADDRESSES
-    );
+    const addresses = [...new Set(args.addresses.map(normalizeAddress))];
+    // Refuse rather than drop some: a wallet missing coins would reuse
+    // addresses and show the wrong balance.
+    if (addresses.length > MAX_ADDRESSES) {
+      reject("too-many-addresses");
+    }
 
     const utxos: {
       address: string;
@@ -54,14 +57,32 @@ export const sync = query({
       }
     }
 
-    const txs: TxSummary[] = [];
+    const txs: (TxSummary & { hasChildren: boolean })[] = [];
     for (const txid of txids) {
       const tx = await ctx.db
         .query("txs")
         .withIndex("by_txid", (q) => q.eq("txid", txid))
         .unique();
-      if (tx && (tx.status === "mempool" || tx.status === "confirmed")) {
-        txs.push(txSummary(tx));
+      if (tx?.status === "confirmed") {
+        txs.push({ ...txSummary(tx), hasChildren: false });
+      } else if (tx?.status === "mempool") {
+        // A replacement would also evict anything spending its outputs,
+        // other people's payments included, so wallets don't offer one.
+        let hasChildren = false;
+        for (
+          let vout = 0;
+          vout < tx.outputs.length && !hasChildren;
+          vout += 1
+        ) {
+          const output = await ctx.db
+            .query("outputs")
+            .withIndex("by_outpoint", (q) =>
+              q.eq("txid", txid).eq("vout", vout)
+            )
+            .unique();
+          hasChildren = Boolean(output?.spentBy);
+        }
+        txs.push({ ...txSummary(tx), hasChildren });
       }
     }
 

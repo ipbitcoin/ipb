@@ -9,6 +9,7 @@ import {
   MAX_REPLACEMENTS,
   MAX_TX_VSIZE,
   MEMPOOL_EXPIRY_MS,
+  MEMPOOL_MAX_VSIZE,
   MIN_RELAY_FEE_RATE,
 } from "../shared/policy";
 import { verifyP2wpkhInput } from "../shared/verify";
@@ -34,14 +35,19 @@ async function outputAt(ctx: QueryCtx, txid: string, vout: number) {
     .unique();
 }
 
-/** `roots` plus every mempool transaction spending their outputs, recursively. */
+/**
+ * `roots` plus every mempool transaction spending their outputs,
+ * recursively. Stops once it has found more than `limit`, so callers that
+ * refuse above a limit don't walk further than they need.
+ */
 async function withDescendants(
   ctx: QueryCtx,
-  roots: Doc<"txs">[]
+  roots: Doc<"txs">[],
+  limit: number
 ): Promise<Map<string, Doc<"txs">>> {
   const found = new Map(roots.map((tx) => [tx.txid, tx]));
   const queue = [...roots];
-  while (queue.length > 0 && found.size <= MAX_REPLACEMENTS) {
+  while (queue.length > 0 && found.size <= limit) {
     const tx = queue.shift();
     if (!tx) {
       break;
@@ -126,6 +132,62 @@ export async function evict(
   }
 }
 
+/**
+ * A full mempool makes room for a newcomer by dropping its cheapest
+ * transactions, with their descendants, if the newcomer pays a higher fee
+ * rate than each of them. Refuses with "mempool-full" otherwise.
+ */
+async function makeRoom(
+  ctx: QueryCtx,
+  incoming: {
+    vsize: number;
+    feeRate: number;
+    evicted: Map<string, Doc<"txs">>;
+    parents: Set<string>;
+  }
+): Promise<Map<string, Doc<"txs">>> {
+  const chain = await requireChain(ctx);
+  let freed = 0;
+  for (const tx of incoming.evicted.values()) {
+    freed += tx.vsize;
+  }
+  let excess = chain.mempoolVsize - freed + incoming.vsize - MEMPOOL_MAX_VSIZE;
+  const trimmed = new Map<string, Doc<"txs">>();
+  if (excess <= 0) {
+    return trimmed;
+  }
+  const cheapest = await ctx.db
+    .query("txs")
+    .withIndex("by_status_feeRate", (q) => q.eq("status", "mempool"))
+    .order("asc")
+    .take(100);
+  for (const tx of cheapest) {
+    if (excess <= 0) {
+      break;
+    }
+    if (trimmed.has(tx.txid) || incoming.evicted.has(tx.txid)) {
+      continue;
+    }
+    if (tx.feeRate + INCREMENTAL_RELAY_FEE_RATE > incoming.feeRate) {
+      reject("mempool-full");
+    }
+    const family = await withDescendants(ctx, [tx], MAX_REPLACEMENTS);
+    for (const member of family.values()) {
+      if (incoming.parents.has(member.txid)) {
+        reject("mempool-full");
+      }
+      if (!trimmed.has(member.txid) && !incoming.evicted.has(member.txid)) {
+        trimmed.set(member.txid, member);
+        excess -= member.vsize;
+      }
+    }
+  }
+  if (excess > 0) {
+    reject("mempool-full");
+  }
+  return trimmed;
+}
+
 export interface Accepted {
   txid: string;
   fee: number;
@@ -143,6 +205,9 @@ export async function acceptTx(
   kind: TxKind
 ): Promise<Accepted> {
   const chain = await requireChain(ctx);
+  if (chain.resetting) {
+    reject("not-ready");
+  }
 
   if (rawHex.length > MAX_TX_VSIZE * 8 || !/^[\da-f]+$/i.test(rawHex)) {
     reject("invalid");
@@ -180,6 +245,11 @@ export async function acceptTx(
     const input = tx.getInput(index);
     if (!input.txid || input.index === undefined) {
       reject("invalid");
+    }
+    // P2WPKH spends carry everything in the witness. A scriptSig would let
+    // anyone change the txid without touching the signature.
+    if (input.finalScriptSig && input.finalScriptSig.length > 0) {
+      reject("nonstandard");
     }
     const prevTxid = hex.encode(input.txid);
     const outpoint = `${prevTxid}:${input.index}`;
@@ -252,7 +322,11 @@ export async function acceptTx(
   // absolute fee to pay for everything evicted plus its own relay.
   let evicted = new Map<string, Doc<"txs">>();
   if (conflicts.size > 0) {
-    evicted = await withDescendants(ctx, [...conflicts.values()]);
+    evicted = await withDescendants(
+      ctx,
+      [...conflicts.values()],
+      MAX_REPLACEMENTS
+    );
     if (evicted.size > MAX_REPLACEMENTS) {
       reject("too-many-replacements");
     }
@@ -280,12 +354,22 @@ export async function acceptTx(
     reject("too-long-chain");
   }
 
+  const trimmed = await makeRoom(ctx, {
+    evicted,
+    feeRate,
+    parents: new Set(inputs.map((input) => input.txid)),
+    vsize,
+  });
+
   // Accepted.
   if (existing) {
     await ctx.db.delete(existing._id);
   }
   if (evicted.size > 0) {
     await evict(ctx, evicted.values(), "replaced", txid);
+  }
+  if (trimmed.size > 0) {
+    await evict(ctx, trimmed.values(), "expired");
   }
   const now = Date.now();
   await ctx.db.insert("txs", {
@@ -416,7 +500,10 @@ export function feeEstimates(
   return { high, low, medium, none: MIN_RELAY_FEE_RATE };
 }
 
-/** Mempool transactions older than two weeks leave, as in Bitcoin Core. */
+/**
+ * Mempool transactions older than two weeks leave with their descendants,
+ * as in Bitcoin Core: a few families per run, each walked in full.
+ */
 export const expire = internalMutation({
   args: {},
   handler: async (ctx) => {
@@ -425,9 +512,18 @@ export const expire = internalMutation({
       .withIndex("by_status_time", (q) =>
         q.eq("status", "mempool").lt("time", Date.now() - MEMPOOL_EXPIRY_MS)
       )
-      .take(200);
-    if (old.length > 0) {
-      await evict(ctx, (await withDescendants(ctx, old)).values(), "expired");
+      .take(20);
+    const gone = new Set<string>();
+    for (const root of old) {
+      if (gone.has(root.txid)) {
+        continue;
+      }
+      const family = await withDescendants(ctx, [root], 1000);
+      const leaving = [...family.values()].filter((tx) => !gone.has(tx.txid));
+      await evict(ctx, leaving, "expired");
+      for (const tx of leaving) {
+        gone.add(tx.txid);
+      }
     }
   },
 });

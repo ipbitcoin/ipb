@@ -5,9 +5,13 @@ import type { MutationCtx } from "./_generated/server";
 import { cancelJob, getChain } from "./lib";
 import { acceptTx } from "./mempool";
 import { getSettings } from "./settings";
-import { botKeys, signPayment } from "./wallets";
+import { botKeys, signPayment, signSweep } from "./wallets";
 
 const TICK_MS = 10_000;
+/** Coins at or below this are only ever merged, never paid from. */
+const SMALL_COIN = 20_000;
+/** Small coins merged in one transaction. */
+const SWEEP_SIZE = 20;
 
 function pick<T>(items: T[]): T | undefined {
   return items[Math.floor(Math.random() * items.length)];
@@ -67,25 +71,36 @@ export const tick = internalMutation({
           // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
           q.eq("address", from.address).eq("spentBy", undefined)
         )
-        .take(20);
-      const coin = pick(
-        coins.filter(
-          (candidate) =>
-            candidate.value > 20_000 &&
-            (candidate.coinbaseHeight === undefined ||
-              current.tipHeight + 1 - candidate.coinbaseHeight >=
-                COINBASE_MATURITY)
-        )
+        .take(50);
+      const mature = coins.filter(
+        (candidate) =>
+          candidate.coinbaseHeight === undefined ||
+          current.tipHeight + 1 - candidate.coinbaseHeight >= COINBASE_MATURITY
       );
-      if (!coin) {
-        continue;
-      }
-      const amount = Math.floor(coin.value * (0.1 + Math.random() * 0.5));
+      const small = mature.filter((candidate) => candidate.value <= SMALL_COIN);
+      const coin = pick(
+        mature.filter((candidate) => candidate.value > SMALL_COIN)
+      );
       const feeRate = sampleFeeRate(
         settings.trafficMinFeeRate,
         settings.trafficMaxFeeRate
       );
-      const hex = signPayment(from, coin, to.address, amount, feeRate);
+      // Payments split coins: merge the small ones now and then, or they
+      // pile up as the oldest and the bot runs dry.
+      const sweep = small.length >= 5 && (!coin || Math.random() < 0.2);
+      if (!coin && !sweep) {
+        continue;
+      }
+      const hex =
+        sweep || !coin
+          ? signSweep(from, small.slice(0, SWEEP_SIZE), to.address, feeRate)
+          : signPayment(
+              from,
+              coin,
+              to.address,
+              Math.floor(coin.value * (0.1 + Math.random() * 0.5)),
+              feeRate
+            );
       if (!hex) {
         continue;
       }

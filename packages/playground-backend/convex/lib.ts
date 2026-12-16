@@ -27,12 +27,14 @@ export type RejectCode =
   | "bad-signature"
   | "cooldown"
   | "dust"
+  | "faucet-busy"
   | "faucet-empty"
   | "faucet-off"
   | "fee-too-low"
   | "immature"
   | "invalid"
   | "invalid-address"
+  | "mempool-full"
   | "missing-inputs"
   | "negative-fee"
   | "nonstandard"
@@ -42,6 +44,7 @@ export type RejectCode =
   | "spent"
   | "too-large"
   | "too-long-chain"
+  | "too-many-addresses"
   | "too-many-replacements";
 
 export function reject(code: RejectCode, retryAt?: number): never {

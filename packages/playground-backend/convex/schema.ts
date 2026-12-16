@@ -1,7 +1,7 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
-import { settingsFields } from "./settings";
+import { settingsPatch } from "./settings";
 
 export const txKind = v.union(
   v.literal("user"),
@@ -28,6 +28,8 @@ export default defineSchema({
     tipTime: v.number(),
     nextBlockAt: v.number(),
     paused: v.boolean(),
+    /** Set while an admin reset wipes the chain: public writes are refused. */
+    resetting: v.optional(v.boolean()),
     /** Shares submitted against the current tip. */
     roundShares: v.number(),
     mempoolCount: v.number(),
@@ -38,7 +40,8 @@ export default defineSchema({
   }),
 
   /** One row: everything an admin can tune. */
-  settings: defineTable(settingsFields),
+  // Every field optional: settings added later read their default until set.
+  settings: defineTable(settingsPatch),
 
   blocks: defineTable({
     height: v.number(),

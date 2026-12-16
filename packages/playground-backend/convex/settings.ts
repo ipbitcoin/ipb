@@ -23,6 +23,8 @@ export const settingsFields = {
   faucetAddressCooldownSec: v.number(),
   faucetDeviceCooldownSec: v.number(),
   faucetBits: v.number(),
+  /** Claims the faucet pays per hour, whoever asks. */
+  faucetHourlyCap: v.number(),
   /** Percent of each block reward kept by the faucet when miners share it. */
   faucetCutPct: v.number(),
   trafficEnabled: v.boolean(),
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: Settings = {
   faucetBits: 18,
   faucetCutPct: 20,
   faucetDeviceCooldownSec: 10 * 60,
+  faucetHourlyCap: 300,
   faucetEnabled: true,
   maxBlockTxs: 1000,
   maxBlockVsize: 1_000_000,

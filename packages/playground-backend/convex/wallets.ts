@@ -87,3 +87,40 @@ export function signPayment(
   tx.finalize();
   return tx.hex;
 }
+
+/**
+ * Signs a transaction merging several of one key's coins into one output
+ * at `to`. Returns null when the coins can't cover the fee above dust.
+ */
+export function signSweep(
+  key: ServerKey,
+  coins: Pick<Doc<"outputs">, "txid" | "vout" | "value">[],
+  to: string,
+  feeRate: number
+): string | null {
+  const kind: ScriptKind | null = addressKind(to);
+  if (!kind || coins.length === 0) {
+    return null;
+  }
+  const total = coins.reduce((sum, coin) => sum + coin.value, 0);
+  const value =
+    total - Math.ceil(estimateVsize(coins.length, [kind]) * feeRate);
+  if (value < dustLimit(kind)) {
+    return null;
+  }
+  const tx = new Transaction();
+  for (const coin of coins) {
+    tx.addInput({
+      index: coin.vout,
+      sequence: 0xff_ff_ff_fd,
+      txid: coin.txid,
+      witnessUtxo: { amount: BigInt(coin.value), script: key.script },
+    });
+  }
+  tx.addOutputAddress(to, BigInt(value), NETWORK);
+  for (let index = 0; index < coins.length; index += 1) {
+    tx.signIdx(key.privateKey, index);
+  }
+  tx.finalize();
+  return tx.hex;
+}

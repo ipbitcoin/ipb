@@ -12,7 +12,7 @@ crons.interval(
 crons.interval("refresh the BTC price", { minutes: 5 }, internal.price.refresh);
 crons.interval(
   "expire two-week-old mempool transactions",
-  { hours: 1 },
+  { minutes: 10 },
   internal.mempool.expire
 );
 crons.interval("drop old faucet claims", { hours: 6 }, internal.faucet.cleanup);

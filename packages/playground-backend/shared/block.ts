@@ -25,11 +25,15 @@ export interface CoinbaseOutput {
 
 /**
  * A coinbase transaction: one input spending nothing, its script carrying
- * the height (BIP34) and a tag, and the reward split across `outputs`.
+ * the height (BIP34), a tag and `extraNonce`, and the reward split across
+ * `outputs`. The extra nonce (the previous block's hash, or random bytes
+ * for genesis) keeps txids unique across chains, so nothing from an old
+ * chain can be replayed on a new one.
  */
 export function buildCoinbase(
   height: number,
-  outputs: CoinbaseOutput[]
+  outputs: CoinbaseOutput[],
+  extraNonce: Uint8Array
 ): { hex: string; txid: string; vsize: number } {
   const raw = RawTx.encode({
     inputs: [
@@ -37,6 +41,7 @@ export function buildCoinbase(
         finalScriptSig: Script.encode([
           ScriptNum().encode(BigInt(height)),
           new TextEncoder().encode("/IPB Playground/"),
+          extraNonce,
         ]),
         index: 0xff_ff_ff_ff,
         sequence: 0xff_ff_ff_ff,
