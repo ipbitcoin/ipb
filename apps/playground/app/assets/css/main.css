@@ -41,6 +41,42 @@
     background-color: var(--color-brand);
     color: var(--color-neutral-950);
   }
+
+  /* Thin scrollbars: a thumb only, no track or arrow buttons. Dark areas
+     set --scrollbar-thumb. */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--scrollbar-thumb, oklch(0 0 0 / 0.2));
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover, oklch(0 0 0 / 0.35));
+  }
+
+  /* Firefox has no ::-webkit-scrollbar; Chromium ignores it once these are set. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb, oklch(0 0 0 / 0.2)) transparent;
+    }
+  }
 }
 
 @layer components {

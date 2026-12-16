@@ -143,6 +143,8 @@ watch(
 /* The explorer's own palette: dark navy, in the spirit of mempool.space. */
 .mp-root {
   --mp-bg: #0f1326;
+  --scrollbar-thumb: oklch(1 0 0 / 0.18);
+  --scrollbar-thumb-hover: oklch(1 0 0 / 0.3);
   --mp-header: #161b35;
   --mp-card: #1b2140;
   --mp-raised: #242b4f;

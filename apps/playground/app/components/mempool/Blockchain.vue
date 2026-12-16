@@ -7,7 +7,7 @@
          far left (a fuller mempool) never shift what is on screen. -->
     <div
       ref="scroller"
-      class="flex flex-row-reverse overflow-x-auto overscroll-x-contain [scrollbar-color:#2c3459_transparent] [scrollbar-width:thin]"
+      class="flex flex-row-reverse overflow-x-auto overscroll-x-contain"
     >
       <div
         v-if="overview"
