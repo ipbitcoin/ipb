@@ -8,10 +8,10 @@ Regras: linguagem neutra, «mineradores», sem conselhos pessoais, afirmações 
 - 0.1 Antes de começar (6 min)
 
 ## Módulo 1 · Estado, mercado e conhecimento
-- 1.1 Propriedade e origem do governo (11 min)
+- 1.1 Propriedade e origem do governo (15 min)
 - 1.2 Mercado contra planeamento (10 min)
 - 1.3 Coerção, democracia e regimes (11 min)
-- 1.4 O dinheiro como limite ao poder (12 min)
+- 1.4 O dinheiro como limite ao poder (14 min)
 - 1.5 Política industrial: o caso da China (10 min)
 
 ## Módulo 2 · Capitalismo e desigualdade

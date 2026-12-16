@@ -13,7 +13,7 @@ Regras: linguagem neutra (sem «tu»), «a Bitcoin» (rede) e «o Bitcoin» (ati
 ## Módulo 1 · A origem do dinheiro
 - 1.1 Para que serve o dinheiro (12 min)
 - 1.2 Como nasce o dinheiro (9 min)
-- 1.3 A dureza do dinheiro (12 min)
+- 1.3 A dureza do dinheiro (13 min)
 - 1.4 Preços e conhecimento (14 min)
 
 ## Módulo 2 · O dinheiro de hoje
@@ -38,7 +38,7 @@ Regras: linguagem neutra (sem «tu»), «a Bitcoin» (rede) e «o Bitcoin» (ati
 - 5.2 Antes de Satoshi (11 min)
 - 5.3 Escassez digital (15 min)
 - 5.4 O serviço que a Bitcoin presta (9 min)
-- 5.5 O que sustenta o valor da Bitcoin? (11 min)
+- 5.5 O que sustenta o valor da Bitcoin? (12 min)
 - 5.6 O Bitcoin é dinheiro? (11 min)
 - 5.7 A carteira de Bitcoin (9 min)
 - 5.8 Riscos e críticas (15 min)
