@@ -185,11 +185,13 @@ export default defineNuxtConfig({
       foundingDate: "2024",
       logo: "https://institutobitcoin.pt/brand/ipb-logo.svg",
       name: "Instituto Português de Bitcoin",
-      // The profiles in app/utils/contact.ts (SOCIALS); the config cannot
-      // import app code.
+      // The profiles in app/utils/contact.ts (SOCIALS), without the WhatsApp
+      // invite; the config cannot import app code.
       sameAs: [
         "https://x.com/ipbitcoin",
         "https://www.linkedin.com/company/instituto-portugues-de-bitcoin/",
+        "https://www.youtube.com/@ipbitcoin",
+        "https://www.instagram.com/ipbitcoin/",
       ],
       type: "Organization",
       url: "https://institutobitcoin.pt",

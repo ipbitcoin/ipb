@@ -138,7 +138,7 @@
           >
             {{ $t("nav.donations") }}
           </UiButton>
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-3">
             <IPBLanguageSelector />
             <ul class="flex items-center gap-1">
               <li v-for="social in SOCIALS" :key="social.label">
@@ -312,7 +312,7 @@
           <p class="font-mono text-xs text-white/50">
             &copy; {{ year }} Instituto Português de Bitcoin
           </p>
-          <div class="flex items-center gap-4">
+          <div class="flex flex-wrap items-center gap-4">
             <ul class="flex items-center gap-1">
               <li v-for="social in SOCIALS" :key="social.label">
                 <NuxtLink
