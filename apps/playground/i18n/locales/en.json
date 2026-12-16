@@ -31,7 +31,8 @@
     "paused": "Paused",
     "txs": "empty | 1 tx | {count} txs",
     "playMoney": "Play money",
-    "playShort": "Play money"
+    "playShort": "Play money",
+    "dragHint": "Drag to swap places with another window"
   },
   "faucet": {
     "title": "Get play bitcoin",

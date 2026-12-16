@@ -7,6 +7,8 @@
       <main
         ref="workspace"
         class="ledger-grid relative flex min-w-0 flex-1 gap-5 overflow-x-auto p-5"
+        @dragover="drag.onDragover"
+        @drop="drag.onDrop"
       >
         <div
           v-if="store.open.length === 0"
@@ -21,57 +23,70 @@
         </div>
         <template v-else>
           <h1 class="sr-only">Playground</h1>
-          <PlayPhoneWindow
-            v-if="isOpen('bluewallet')"
-            id="window-bluewallet"
-            app="bluewallet"
-            :title="t('apps.bluewallet.name')"
-            :height="phoneHeight"
-            class="relative"
-            @close="closeApp('bluewallet')"
+          <!-- Windows sit on a grid in the order of the open apps; the DOM
+               keeps one order, so moving a window never restarts its app. -->
+          <TransitionGroup
+            tag="div"
+            move-class="window-move"
+            class="grid h-full w-full grid-rows-[minmax(0,1fr)_minmax(0,1fr)] gap-5"
+            :style="{ gridTemplateColumns: layout.columns }"
           >
-            <BwApp />
-          </PlayPhoneWindow>
-          <div
-            v-if="isOpen('faucet') || isOpen('miner')"
-            class="relative flex shrink-0 flex-col gap-5"
-            :class="
-              isOpen('mempool')
-                ? 'w-[320px] xl:w-[340px] 2xl:w-[380px]'
-                : 'max-w-[520px] min-w-[340px] flex-1'
-            "
-          >
-            <PlayPanel
-              v-if="isOpen('faucet')"
-              id="window-faucet"
-              app="faucet"
-              :title="t('apps.faucet.name')"
-              class="flex-1"
-              @close="closeApp('faucet')"
+            <div
+              v-for="app in shown"
+              :key="app"
+              :data-window="app"
+              class="relative flex min-h-0 min-w-0 flex-col rounded-2xl transition-[opacity,outline-color] duration-150"
+              :class="[
+                app === 'bluewallet' ? 'self-start' : '',
+                drag.dragged.value === app ? 'opacity-50' : '',
+                drag.over.value === app
+                  ? 'outline-2 outline-offset-4 outline-brand outline-dashed'
+                  : 'outline-transparent',
+              ]"
+              :style="layout.places[app]"
             >
-              <FaucetApp />
-            </PlayPanel>
-            <PlayPanel
-              v-if="isOpen('miner')"
-              id="window-miner"
-              app="miner"
-              :title="t('apps.miner.name')"
-              class="flex-1"
-              @close="closeApp('miner')"
-            >
-              <MinerApp />
-            </PlayPanel>
-          </div>
-          <PlayBrowserFrame
-            v-if="isOpen('mempool')"
-            id="window-mempool"
-            :title="t('apps.mempool.name')"
-            :url="`mempool.space/playground${mempoolPath === '/' ? '' : mempoolPath}`"
-            class="relative min-w-[420px] flex-1"
-            @close="closeApp('mempool')"
-          >
-            <MempoolApp :path="mempoolPath" @navigate="openExplorer" />
-          </PlayBrowserFrame>
+              <PlayPhoneWindow
+                v-if="app === 'bluewallet'"
+                id="window-bluewallet"
+                app="bluewallet"
+                :title="t('apps.bluewallet.name')"
+                :height="phoneHeight"
+                @close="closeApp('bluewallet')"
+              >
+                <BwApp />
+              </PlayPhoneWindow>
+              <PlayPanel
+                v-else-if="app === 'faucet'"
+                id="window-faucet"
+                app="faucet"
+                :title="t('apps.faucet.name')"
+                class="flex-1"
+                @close="closeApp('faucet')"
+              >
+                <FaucetApp />
+              </PlayPanel>
+              <PlayPanel
+                v-else-if="app === 'miner'"
+                id="window-miner"
+                app="miner"
+                :title="t('apps.miner.name')"
+                class="flex-1"
+                @close="closeApp('miner')"
+              >
+                <MinerApp />
+              </PlayPanel>
+              <PlayBrowserFrame
+                v-else
+                id="window-mempool"
+                :title="t('apps.mempool.name')"
+                :url="`mempool.space/playground${mempoolPath === '/' ? '' : mempoolPath}`"
+                class="flex-1"
+                @close="closeApp('mempool')"
+              >
+                <MempoolApp :path="mempoolPath" @navigate="openExplorer" />
+              </PlayBrowserFrame>
+            </div>
+          </TransitionGroup>
         </template>
       </main>
     </div>
@@ -212,6 +227,52 @@ watch(
   { immediate: true }
 );
 
+const drag = useWindowDrag();
+
+/** Open apps in a fixed order, for the DOM. */
+const shown = computed(() => APP_IDS.filter((app) => isOpen(app)));
+
+const PANELS = new Set<AppId>(["faucet", "miner"]);
+
+/**
+ * Columns follow the order of the open apps. The faucet and the miner share
+ * a column, one above the other, when they sit next to each other.
+ */
+const layout = computed(() => {
+  const groups: AppId[][] = [];
+  for (const app of store.value.open) {
+    const last = groups.at(-1);
+    const first = last?.[0];
+    if (last?.length === 1 && first && PANELS.has(first) && PANELS.has(app)) {
+      last.push(app);
+    } else {
+      groups.push([app]);
+    }
+  }
+  const places: Partial<Record<AppId, Record<string, string>>> = {};
+  const columns = groups.map((group, index) => {
+    const column = String(index + 1);
+    if (group.length === 1 && group[0]) {
+      places[group[0]] = { gridColumn: column, gridRow: "1 / -1" };
+    } else {
+      for (const [row, app] of group.entries()) {
+        places[app] = { gridColumn: column, gridRow: String(row + 1) };
+      }
+    }
+    const first = group[0];
+    if (first === "bluewallet") {
+      return "max-content";
+    }
+    if (first === "mempool") {
+      return "minmax(420px, 1fr)";
+    }
+    return isOpen("mempool")
+      ? "clamp(320px, 26vw, 380px)"
+      : "minmax(340px, 520px)";
+  });
+  return { columns: columns.join(" "), places };
+});
+
 const workspace = useTemplateRef<HTMLElement>("workspace");
 const workspaceHeight = ref(0);
 let observer: ResizeObserver | undefined;
@@ -244,3 +305,15 @@ async function pick(app: AppId) {
   await openApp(app);
 }
 </script>
+
+<style>
+.window-move {
+  transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window-move {
+    transition: none;
+  }
+}
+</style>

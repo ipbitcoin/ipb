@@ -1,6 +1,12 @@
 <template>
   <section class="flex shrink-0 flex-col" :aria-labelledby="headingId">
-    <div class="mb-2 flex items-center justify-between gap-2 pr-1 pl-3">
+    <div
+      class="mb-2 flex cursor-grab items-center justify-between gap-2 pr-1 pl-3 active:cursor-grabbing"
+      draggable="true"
+      :title="t('shell.dragHint')"
+      @dragstart="drag.start(app, $event)"
+      @dragend="drag.end()"
+    >
       <h2
         :id="headingId"
         class="flex items-center gap-2 text-[13px] font-semibold text-neutral-950"
@@ -29,5 +35,6 @@ import type { AppId } from "~/composables/usePlaygroundStore";
 defineProps<{ app: AppId; title: string; height: number }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
+const drag = useWindowDrag();
 const headingId = useId();
 </script>

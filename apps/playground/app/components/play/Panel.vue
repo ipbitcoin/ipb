@@ -4,7 +4,11 @@
     :aria-labelledby="headingId"
   >
     <header
-      class="flex h-12 shrink-0 items-center gap-2.5 border-b border-black/6 pr-2 pl-3"
+      class="flex h-12 shrink-0 cursor-grab items-center gap-2.5 border-b border-black/6 pr-2 pl-3 active:cursor-grabbing"
+      draggable="true"
+      :title="t('shell.dragHint')"
+      @dragstart="drag.start(app, $event)"
+      @dragend="drag.end()"
     >
       <PlayAppIcon :app="app" class="size-6" />
       <h2
@@ -34,5 +38,6 @@ import type { AppId } from "~/composables/usePlaygroundStore";
 defineProps<{ app: AppId; title: string }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
+const drag = useWindowDrag();
 const headingId = useId();
 </script>

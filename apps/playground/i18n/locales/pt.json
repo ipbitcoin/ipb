@@ -31,7 +31,8 @@
     "paused": "Em pausa",
     "txs": "vazia | 1 tx | {count} txs",
     "playMoney": "Dinheiro de brincar",
-    "playShort": "A brincar"
+    "playShort": "A brincar",
+    "dragHint": "Arraste para trocar de lugar com outra janela"
   },
   "faucet": {
     "title": "Obtenha bitcoin de brincar",

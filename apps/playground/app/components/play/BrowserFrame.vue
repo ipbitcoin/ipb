@@ -3,7 +3,13 @@
     class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl bg-[#1d1f31] shadow-[0_0_0_1px_oklch(0_0_0/0.25),0_24px_48px_-20px_oklch(0_0_0/0.4)]"
     :aria-label="title"
   >
-    <div class="flex h-11 shrink-0 items-center gap-3 bg-[#2b2d40] px-3">
+    <div
+      class="flex h-11 shrink-0 cursor-grab items-center gap-3 bg-[#2b2d40] px-3 active:cursor-grabbing"
+      draggable="true"
+      :title="t('shell.dragHint')"
+      @dragstart="drag.start('mempool', $event)"
+      @dragend="drag.end()"
+    >
       <div class="flex gap-1.5" aria-hidden="true">
         <span class="size-3 rounded-full bg-[#ff5f57]" />
         <span class="size-3 rounded-full bg-[#febc2e]" />
@@ -43,4 +49,5 @@
 defineProps<{ title: string; url: string }>();
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
+const drag = useWindowDrag();
 </script>
