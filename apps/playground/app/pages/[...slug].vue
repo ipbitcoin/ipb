@@ -12,18 +12,12 @@
           v-if="store.open.length === 0"
           class="relative m-auto w-full max-w-xl"
         >
-          <p class="eyebrow">{{ t("shell.eyebrow") }}</p>
           <h1
-            class="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950"
+            class="text-[28px] leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950"
           >
             {{ t("shell.emptyTitle") }}
           </h1>
-          <p
-            class="mt-2 mb-6 text-[15px] leading-relaxed text-pretty text-neutral-600"
-          >
-            {{ t("shell.emptyLead") }}
-          </p>
-          <PlayAppTiles @pick="pick" />
+          <PlayAppTiles class="mt-6" @pick="pick" />
         </div>
         <template v-else>
           <h1 class="sr-only">Playground</h1>
@@ -150,9 +144,8 @@
         <PlayLanguage />
       </div>
       <div class="px-5 pt-8 pb-6">
-        <p class="eyebrow">{{ t("shell.eyebrow") }}</p>
         <h1
-          class="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950"
+          class="text-[26px] leading-tight font-semibold tracking-[-0.025em] text-balance text-neutral-950"
         >
           {{ t("shell.emptyTitle") }}
         </h1>

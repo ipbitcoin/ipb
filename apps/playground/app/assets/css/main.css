@@ -80,16 +80,6 @@
 }
 
 @layer components {
-  /* Mono label above headings, with the orange "block", as on the main site. */
-  .eyebrow {
-    @apply inline-flex items-center gap-2.5 font-mono text-[11px] leading-4 font-medium tracking-[0.12em] text-neutral-500 uppercase;
-  }
-
-  .eyebrow::before {
-    content: "";
-    @apply size-1.5 shrink-0 bg-brand;
-  }
-
   .focus-ring {
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }

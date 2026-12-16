@@ -19,9 +19,7 @@
   },
   "shell": {
     "title": "Instituto Português de Bitcoin",
-    "eyebrow": "Playground",
     "emptyTitle": "Pick an app to start",
-    "emptyLead": "Apps open side by side. To start: create a wallet in BlueWallet, ask the faucet for coins, then follow the transaction in mempool.",
     "apps": "Apps",
     "appsShort": "Apps",
     "home": "Playground home",
@@ -36,7 +34,6 @@
     "playShort": "Play money"
   },
   "faucet": {
-    "eyebrow": "Faucet",
     "title": "Get play bitcoin",
     "lead": "Paste a playground address, or pick one of your wallets. Your browser does a few seconds of proof of work first, so bots can't drain the faucet.",
     "address": "Address",
@@ -59,7 +56,6 @@
     "bits": "{count} bits"
   },
   "miner": {
-    "eyebrow": "Pool miner",
     "title": "Mine from your browser",
     "lead": "Your browser hashes for the playground pool. Each share brings the next block {bonus} seconds closer and earns part of its reward.",
     "payout": "Payout address",

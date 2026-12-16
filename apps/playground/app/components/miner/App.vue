@@ -1,9 +1,8 @@
 <template>
   <div class="flex min-h-full flex-col gap-6 p-5 sm:p-6">
     <div>
-      <p class="eyebrow">{{ t("miner.eyebrow") }}</p>
       <h3
-        class="mt-3 text-[22px] leading-tight font-semibold tracking-[-0.02em] text-balance text-neutral-950"
+        class="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-balance text-neutral-950"
       >
         {{ t("miner.title") }}
       </h3>
