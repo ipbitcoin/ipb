@@ -251,7 +251,7 @@ Seeds are stored in plaintext. BlueWallet's optional storage encryption is later
 2. **mempool.space clone:** read-only, live.
 3. **BlueWallet core:** create, back up and import; receive, send, history, tx details, settings, i18n.
 4. **BlueWallet extras:** multiple wallets, bump fee and cancel, coin control, camera QR.
-5. **Shell:** launcher and windows, faucet, miner, landing page (SSR, SEO).
+5. **Shell:** launcher and windows at the site root, faucet, miner.
 6. **Admin section** and synthetic traffic.
 7. **Deploy:** Convex project, deploy key and GitHub Action, Vercel project and domain, README.
 

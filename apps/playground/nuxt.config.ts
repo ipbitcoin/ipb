@@ -29,7 +29,8 @@ const securityHeaders = {
   "Referrer-Policy": "no-referrer",
 };
 
-const appHeaders = { "X-Robots-Tag": "noindex" };
+const DESCRIPTION =
+  "Pratique bitcoin com apps reais de carteira e explorador numa rede de brincar gerida pelo Instituto Português de Bitcoin. Moedas grátis, sem risco.";
 
 export default defineNuxtConfig({
   app: {
@@ -41,7 +42,15 @@ export default defineNuxtConfig({
       meta: [
         { content: "#ffffff", name: "theme-color" },
         { content: "telephone=no", name: "format-detection" },
+        // The page renders in the browser: these reach crawlers and link
+        // previews before it does.
+        { content: DESCRIPTION, name: "description" },
+        { content: "Instituto Português de Bitcoin", property: "og:site_name" },
+        { content: "website", property: "og:type" },
+        { content: SITE_URL, property: "og:url" },
+        { content: DESCRIPTION, property: "og:description" },
       ],
+      title: "Playground de Bitcoin — Instituto Português de Bitcoin",
     },
   },
   compatibilityDate: "2025-07-15",
@@ -77,11 +86,12 @@ export default defineNuxtConfig({
   },
   modules: ["reka-ui/nuxt", "@nuxtjs/google-fonts", "@nuxtjs/i18n"],
   routeRules: {
-    // The landing page is the only indexed, server-rendered page. The apps
-    // need the browser (keys, camera, workers), so they render there.
     "/**": { headers: securityHeaders },
-    "/en/play/**": { headers: appHeaders, ssr: false },
-    "/play/**": { headers: appHeaders, ssr: false },
+    // The apps once lived under /play.
+    "/en/play": { redirect: "/en" },
+    "/en/play/**": { redirect: "/en/**" },
+    "/play": { redirect: "/" },
+    "/play/**": { redirect: "/**" },
   },
   runtimeConfig: {
     public: {
@@ -90,6 +100,9 @@ export default defineNuxtConfig({
       SITE_URL,
     },
   },
+  // The apps need the browser (keys, camera, workers), so every page
+  // renders there.
+  ssr: false,
   vite: {
     plugins: [tailwindcss()],
     worker: { format: "es" },

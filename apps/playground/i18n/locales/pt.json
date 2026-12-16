@@ -103,82 +103,8 @@
     "too-many-replacements": "Substituiria demasiadas transações.",
     "unknown": "Algo correu mal. Tente de novo."
   },
-  "landing": {
-    "seoTitle": "Playground de Bitcoin — Instituto Português de Bitcoin",
-    "seoDescription": "Pratique bitcoin com apps reais de carteira e explorador numa rede de brincar gerida pelo Instituto Português de Bitcoin. Moedas grátis, sem risco.",
-    "open": "Abrir o playground",
-    "eyebrow": "Instituto Português de Bitcoin",
-    "title": "Aprenda bitcoin na prática. Sem arriscar nada.",
-    "lead": "Uma rede bitcoin de treino gerida pelo Instituto Português de Bitcoin. Crie uma carteira, peça moedas à faucet, envie-as a um amigo e veja-as confirmar. As moedas não valem nada, por isso os erros não custam nada.",
-    "how": "Como funciona",
-    "live": "Rede ao vivo",
-    "appsEyebrow": "As apps",
-    "appsTitle": "Apps reais, dinheiro de brincar",
-    "appsLead": "Cópias das apps de código aberto que se usam todos os dias, para que o que aprende aqui sirva lá fora.",
-    "stepsEyebrow": "Primeiros passos",
-    "stepsTitle": "Do zero a um pagamento confirmado em dez minutos",
-    "steps": {
-      "wallet": {
-        "title": "Crie uma carteira",
-        "body": "Abra a BlueWallet, crie uma carteira e escreva as 12 palavras, como faria a sério."
-      },
-      "faucet": {
-        "title": "Obtenha moedas",
-        "body": "Peça moedas à faucet. Chegam à mempool e confirmam no próximo bloco."
-      },
-      "send": {
-        "title": "Envie e acompanhe",
-        "body": "Envie para o endereço de um amigo e siga o pagamento na mempool, da taxa ao bloco."
-      },
-      "mine": {
-        "title": "Mine um pouco",
-        "body": "Empreste o navegador à pool: os blocos chegam mais cedo e ganha parte da recompensa."
-      }
-    },
-    "realEyebrow": "O que é real",
-    "realTitle": "Dinheiro de brincar, hábitos reais",
-    "real": {
-      "keys": "Chaves e palavras de recuperação reais (BIP39, BIP84), endereços bc1q reais.",
-      "txs": "Transações assinadas reais, verificadas como um nó as verifica.",
-      "fees": "Um mercado de taxas real: escolha a taxa, espere, aumente-a com RBF.",
-      "blocks": "Blocos reais, mais ou menos a cada dois minutos, com maturação de 100 blocos para a coinbase."
-    },
-    "notReal": {
-      "title": "O que não é",
-      "coins": "As moedas não valem nada e só existem nesta rede.",
-      "network": "O Instituto gere a rede nos seus servidores e pode reiniciá-la.",
-      "names": "A BlueWallet e a mempool são cópias para treino, sem ligação às suas equipas."
-    },
-    "warningLabel": "Atenção",
-    "warning": "Nunca escreva as palavras de recuperação de uma carteira real neste ou em qualquer outro site.",
-    "faqEyebrow": "Perguntas",
-    "faqTitle": "Perguntas frequentes",
-    "faq": {
-      "real": {
-        "q": "Isto é bitcoin real?",
-        "a": "Não. O playground funciona como o bitcoin, com as mesmas chaves, endereços e transações, mas numa rede separada. As suas moedas não podem ir para a rede bitcoin real e não têm valor."
-      },
-      "data": {
-        "q": "Onde ficam as minhas carteiras?",
-        "a": "Só no seu navegador, no armazenamento local. Não há contas. A rede vê as transações que transmite, como um nó bitcoin veria, e mais nada."
-      },
-      "reset": {
-        "q": "A rede pode ser reiniciada?",
-        "a": "Sim. O Instituto pode começar uma nova cadeia, por exemplo depois de um workshop. As carteiras ficam, mas os saldos voltam a zero."
-      },
-      "mistake": {
-        "q": "E se eu enviar bitcoin real para um endereço do playground?",
-        "a": "Os endereços do playground são endereços bitcoin válidos, por isso a rede real aceita o envio. As moedas não aparecem no playground, mas não se perdem: importe as palavras de recuperação dessa carteira numa carteira bitcoin real para as recuperar. Para evitar o susto, não use o playground com bitcoin real."
-      },
-      "share": {
-        "q": "Posso enviar moedas a amigos?",
-        "a": "Sim. Todos partilham a mesma rede: copie o endereço bc1q da outra pessoa ou leia o código QR com a câmara."
-      },
-      "names": {
-        "q": "Porque é que as apps se parecem com a BlueWallet e a mempool?",
-        "a": "São apps de código aberto, e treinar em ecrãs familiares facilita a prática real. São cópias para ensino, não feitas nem apoiadas pelas suas equipas."
-      }
-    },
-    "footer": "Um projeto do Instituto Português de Bitcoin."
+  "seo": {
+    "title": "Playground de Bitcoin — Instituto Português de Bitcoin",
+    "description": "Pratique bitcoin com apps reais de carteira e explorador numa rede de brincar gerida pelo Instituto Português de Bitcoin. Moedas grátis, sem risco."
   }
 }

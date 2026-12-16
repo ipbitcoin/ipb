@@ -103,82 +103,8 @@
     "too-many-replacements": "It would replace too many transactions.",
     "unknown": "Something went wrong. Try again."
   },
-  "landing": {
-    "seoTitle": "Bitcoin Playground — Instituto Português de Bitcoin",
-    "seoDescription": "Practise bitcoin with real wallet and explorer apps on a play network run by Instituto Português de Bitcoin. Free coins, no risk.",
-    "open": "Open the playground",
-    "eyebrow": "Instituto Português de Bitcoin",
-    "title": "Learn bitcoin by using it. Risk nothing.",
-    "lead": "A practice bitcoin network run by the Instituto Português de Bitcoin. Create a wallet, get coins from the faucet, send them to a friend and watch them confirm. The coins are worthless, so mistakes cost nothing.",
-    "how": "How it works",
-    "live": "Live network",
-    "appsEyebrow": "The apps",
-    "appsTitle": "Real apps, play money",
-    "appsLead": "Copies of the open-source apps people use every day, so what you learn here carries over.",
-    "stepsEyebrow": "First run",
-    "stepsTitle": "From zero to a confirmed payment in ten minutes",
-    "steps": {
-      "wallet": {
-        "title": "Create a wallet",
-        "body": "Open BlueWallet, create a wallet and write down the 12 words, as you would for real."
-      },
-      "faucet": {
-        "title": "Get play coins",
-        "body": "Ask the faucet for coins. They land in the mempool and confirm in the next block."
-      },
-      "send": {
-        "title": "Send and follow",
-        "body": "Send to a friend's address and follow the payment in mempool, from fee to block."
-      },
-      "mine": {
-        "title": "Mine a little",
-        "body": "Lend your browser to the pool: blocks come sooner and you earn part of the reward."
-      }
-    },
-    "realEyebrow": "What's real",
-    "realTitle": "Play money, real habits",
-    "real": {
-      "keys": "Real keys and recovery words (BIP39, BIP84), real bc1q addresses.",
-      "txs": "Real signed transactions, checked like a node checks them.",
-      "fees": "A real fee market: pick a fee, wait, bump it with RBF.",
-      "blocks": "Real blocks, about every two minutes, with a 100-block coinbase maturity."
-    },
-    "notReal": {
-      "title": "What isn't",
-      "coins": "The coins are worthless and only exist on this network.",
-      "network": "The Instituto runs the network on its own servers and may reset it.",
-      "names": "BlueWallet and mempool are copies for practice, not affiliated with their teams."
-    },
-    "warningLabel": "Heads up",
-    "warning": "Never type the recovery words of a real wallet into this or any website.",
-    "faqEyebrow": "Questions",
-    "faqTitle": "Frequently asked",
-    "faq": {
-      "real": {
-        "q": "Is this real bitcoin?",
-        "a": "No. The playground works like bitcoin, with the same keys, addresses and transactions, but on a separate network. Its coins can't be sent to the real bitcoin network and have no value."
-      },
-      "data": {
-        "q": "Where are my wallets kept?",
-        "a": "In your browser only, in local storage. There are no accounts. The network sees the transactions you broadcast, as a bitcoin node would, and nothing else."
-      },
-      "reset": {
-        "q": "Can the network reset?",
-        "a": "Yes. The Instituto may start a new chain, for example after a workshop. Your wallets stay, but their balances start over at zero."
-      },
-      "mistake": {
-        "q": "What if I send real bitcoin to a playground address?",
-        "a": "Playground addresses are valid bitcoin addresses, so the real network accepts the payment. The coins won't show up on the playground, but they aren't lost: import that wallet's recovery words into a real bitcoin wallet to get them back. To skip the scare, keep real bitcoin out of the playground."
-      },
-      "share": {
-        "q": "Can I send coins to friends?",
-        "a": "Yes. Everyone shares the same network: copy their bc1q address, or scan their QR code with the camera."
-      },
-      "names": {
-        "q": "Why do the apps look like BlueWallet and mempool?",
-        "a": "They are open-source apps, and practising on familiar screens makes the real thing easier. These are copies for teaching, not made or endorsed by their teams."
-      }
-    },
-    "footer": "A project of the Instituto Português de Bitcoin."
+  "seo": {
+    "title": "Bitcoin Playground — Instituto Português de Bitcoin",
+    "description": "Practise bitcoin with real wallet and explorer apps on a play network run by Instituto Português de Bitcoin. Free coins, no risk."
   }
 }

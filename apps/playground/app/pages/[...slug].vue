@@ -90,7 +90,7 @@
         class="flex h-12 shrink-0 items-center gap-2 border-b border-black/6 pr-3 pl-1"
       >
         <NuxtLink
-          :to="localePath('/play')"
+          :to="localePath('/')"
           class="inline-flex h-9 items-center gap-1 rounded-full pr-3 pl-2 text-[14px] font-medium text-neutral-950 transition-colors duration-100 hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-brand"
         >
           <svg
@@ -176,7 +176,12 @@ const store = usePlaygroundStore();
 const { closeApp, desktop, isOpen, mempoolPath, openApp, openExplorer } =
   useShell();
 
-useHead({ title: () => `Playground · ${t("shell.title")}` });
+useSeoMeta({
+  description: () => t("seo.description"),
+  ogDescription: () => t("seo.description"),
+  ogTitle: () => t("seo.title"),
+  title: () => t("seo.title"),
+});
 
 const segments = computed(() => {
   const slug = route.params.slug;
@@ -196,7 +201,7 @@ watch(
   segments,
   async (value) => {
     if (value.length > 0 && !routeApp.value) {
-      await navigateTo(localePath("/play"), { replace: true });
+      await navigateTo(localePath("/"), { replace: true });
       return;
     }
     const app = routeApp.value;

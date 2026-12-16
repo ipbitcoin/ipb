@@ -13,7 +13,7 @@ const localePath = useLocalePath();
 const navigate = inject<(path: string) => void>("mempool:navigate", () => {});
 
 const href = computed(() =>
-  localePath(props.to === "/" ? "/play/mempool" : `/play/mempool${props.to}`)
+  localePath(props.to === "/" ? "/mempool" : `/mempool${props.to}`)
 );
 
 function open(event: MouseEvent) {

@@ -35,16 +35,16 @@ function create() {
     }
     if (!desktop.value) {
       const suffix = app === "mempool" ? mempoolSuffix() : "";
-      await router.push(localePath(`/play/${app}${suffix}`));
+      await router.push(localePath(`/${app}${suffix}`));
     }
   }
 
   async function closeApp(app: AppId) {
     store.value.open = store.value.open.filter((open) => open !== app);
     // A URL that still names the app would open it again on reload.
-    const named = router.currentRoute.value.path.includes(`/play/${app}`);
+    const named = router.currentRoute.value.path.split("/").includes(app);
     if (!desktop.value || named) {
-      await router.push(localePath("/play"));
+      await router.push(localePath("/"));
     }
   }
 
@@ -54,7 +54,7 @@ function create() {
     if (!isOpen("mempool")) {
       store.value.open = [...store.value.open, "mempool"];
     }
-    await router.push(localePath(`/play/mempool${mempoolSuffix()}`));
+    await router.push(localePath(`/mempool${mempoolSuffix()}`));
   }
 
   /** Opens the faucet with an address filled in. */

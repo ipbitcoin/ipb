@@ -6,7 +6,10 @@
 </template>
 
 <script setup lang="ts">
-// Every page, the apps included, declares its language for screen readers.
+// Every page declares its language, and links its other-language version.
 const i18nHead = useLocaleHead();
-useHead(() => ({ htmlAttrs: { lang: i18nHead.value.htmlAttrs?.lang } }));
+useHead(() => ({
+  htmlAttrs: { lang: i18nHead.value.htmlAttrs?.lang },
+  link: [...(i18nHead.value.link ?? [])],
+}));
 </script>
