@@ -4,23 +4,14 @@
     class="grid shrink-0 place-items-center overflow-hidden rounded-[22%]"
     :class="BACKGROUND[app]"
   >
-    <!-- BlueWallet: a wallet over a blue gradient. -->
-    <svg
+    <!-- BlueWallet's own app icon (MIT). -->
+    <img
       v-if="app === 'bluewallet'"
-      viewBox="0 0 48 48"
-      class="size-[62%]"
-      fill="none"
-    >
-      <rect x="7" y="12" width="34" height="25" rx="5" fill="white" />
-      <path
-        d="M11 12l20-6a3 3 0 0 1 3.7 2.1L35.6 12"
-        stroke="white"
-        stroke-width="3"
-        stroke-linejoin="round"
-      />
-      <rect x="29" y="21" width="12" height="8" rx="3" fill="#3b73d4" />
-      <circle cx="33.5" cy="25" r="1.6" fill="white" />
-    </svg>
+      src="/apps/bluewallet.png"
+      alt=""
+      draggable="false"
+      class="size-full select-none"
+    />
     <!-- mempool: three stacked blocks. -->
     <svg v-else-if="app === 'mempool'" viewBox="0 0 48 48" class="size-[64%]">
       <rect x="8" y="27" width="13" height="13" rx="2" fill="#9339f4" />
@@ -64,7 +55,7 @@
 import type { AppId } from "~/composables/usePlaygroundStore";
 
 const BACKGROUND: Record<AppId, string> = {
-  bluewallet: "bg-linear-to-br from-[#68bbe1] to-[#3b73d4]",
+  bluewallet: "",
   faucet: "bg-brand",
   mempool: "bg-[#1b1d36]",
   miner: "bg-neutral-950",
