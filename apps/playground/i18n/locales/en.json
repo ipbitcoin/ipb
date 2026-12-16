@@ -1,0 +1,173 @@
+{
+  "apps": {
+    "bluewallet": {
+      "name": "BlueWallet",
+      "description": "The open-source mobile wallet. Create wallets, receive, send, bump fees."
+    },
+    "mempool": {
+      "name": "mempool",
+      "description": "The open-source block explorer. Follow transactions into blocks."
+    },
+    "faucet": {
+      "name": "Faucet",
+      "description": "Free play bitcoin for any playground address."
+    },
+    "miner": {
+      "name": "Miner",
+      "description": "Mine from your browser, speed up blocks and earn rewards."
+    }
+  },
+  "shell": {
+    "title": "Instituto Bitcoin",
+    "eyebrow": "Playground",
+    "emptyTitle": "Pick an app to start",
+    "emptyLead": "Apps open side by side. A good first run: create a wallet in BlueWallet, ask the faucet for coins, then follow the transaction in mempool.",
+    "apps": "Apps",
+    "appsShort": "Apps",
+    "home": "Instituto Bitcoin Playground home",
+    "close": "Close {app}",
+    "clear": "Clear",
+    "language": "Language",
+    "block": "Block",
+    "next": "Next",
+    "paused": "Paused",
+    "txs": "empty | 1 tx | {count} txs",
+    "playMoney": "Play money"
+  },
+  "faucet": {
+    "eyebrow": "Faucet",
+    "title": "Get play bitcoin",
+    "lead": "Paste a playground address, or pick one of your wallets. Your browser does a few seconds of proof of work first, so bots can't drain the faucet.",
+    "address": "Address",
+    "needAddress": "Enter an address.",
+    "testnet": "That's a testnet address. The playground uses bc1q… addresses, like mainnet.",
+    "claim": "Send me {amount}",
+    "working": "Proving work… {rate}",
+    "sending": "Sending…",
+    "sent": "{amount} BTC on the way",
+    "sentHint": "It's in the mempool now and confirms with the next block.",
+    "viewTx": "View in mempool",
+    "cooldown": "This address or device claimed recently. Try again {time}.",
+    "off": "The faucet is paused for now.",
+    "perClaim": "Per claim",
+    "cooldownLabel": "Cooldown",
+    "minutes": "{count} min",
+    "proof": "Proof of work",
+    "bits": "{count} bits"
+  },
+  "miner": {
+    "eyebrow": "Pool miner",
+    "title": "Mine from your browser",
+    "lead": "Your browser hashes for the playground pool. Each share brings the next block {bonus} seconds closer and earns part of its reward.",
+    "payout": "Payout address",
+    "needAddress": "Enter a payout address.",
+    "start": "Start mining",
+    "stop": "Stop",
+    "idle": "Idle",
+    "mining": "Mining",
+    "hidden": "Paused while the tab is hidden",
+    "limit": "Round limit reached, waiting for the next block",
+    "yourShares": "Your shares / round",
+    "nextBlock": "Next block",
+    "estimate": "Estimated payout",
+    "session": "Accepted this session",
+    "stale": "{count} stale",
+    "maturity": "Mined coins can be spent after 100 confirmations, as on bitcoin. With a block every ~2 minutes, that's about 3 hours."
+  },
+  "errors": {
+    "already-known": "This transaction is already in the mempool.",
+    "bad-signature": "A signature doesn't check out.",
+    "cooldown": "Too soon. Try again later.",
+    "dust": "An output is below the dust limit.",
+    "faucet-empty": "The faucet is out of coins. Try again after the next block.",
+    "faucet-off": "The faucet is paused for now.",
+    "fee-too-low": "The fee is below the minimum of 1 sat/vB.",
+    "immature": "Mined coins can only be spent after 100 confirmations.",
+    "invalid": "That isn't a valid transaction.",
+    "invalid-address": "That isn't a valid bitcoin address.",
+    "missing-inputs": "It spends a coin the network doesn't know.",
+    "negative-fee": "The outputs add up to more than the inputs.",
+    "nonstandard": "The network doesn't relay this kind of transaction.",
+    "not-ready": "The network is starting. Try again in a moment.",
+    "pow": "The proof of work went stale with a new block. Try again.",
+    "rbf-fee": "A replacement must pay a higher fee and fee rate than what it replaces.",
+    "spent": "It spends a coin that's already spent.",
+    "too-large": "The transaction is too large.",
+    "too-long-chain": "Too many unconfirmed transactions in a row. Wait for a block.",
+    "too-many-replacements": "It would replace too many transactions.",
+    "unknown": "Something went wrong. Try again."
+  },
+  "landing": {
+    "seoTitle": "Bitcoin Playground — Instituto Bitcoin",
+    "seoDescription": "Practise bitcoin with real wallet and explorer apps on a play network run by Instituto Português de Bitcoin. Free coins, no risk.",
+    "open": "Open the playground",
+    "eyebrow": "Instituto Bitcoin Playground",
+    "title": "Learn bitcoin by using it. Risk nothing.",
+    "lead": "A practice bitcoin network run by the Instituto Português de Bitcoin. Create a wallet, get coins from the faucet, send them to a friend and watch them confirm. The coins are worthless, so mistakes cost nothing.",
+    "how": "How it works",
+    "live": "Live network",
+    "appsEyebrow": "The apps",
+    "appsTitle": "Real apps, play money",
+    "appsLead": "Copies of the open-source apps people use every day, so what you learn here carries over.",
+    "stepsEyebrow": "First run",
+    "stepsTitle": "From zero to a confirmed payment in ten minutes",
+    "steps": {
+      "wallet": {
+        "title": "Create a wallet",
+        "body": "Open BlueWallet, create a wallet and write down the 12 words, as you would for real."
+      },
+      "faucet": {
+        "title": "Get play coins",
+        "body": "Ask the faucet for coins. They land in the mempool and confirm in the next block."
+      },
+      "send": {
+        "title": "Send and follow",
+        "body": "Send to a friend's address and follow the payment in mempool, from fee to block."
+      },
+      "mine": {
+        "title": "Mine a little",
+        "body": "Lend your browser to the pool: blocks come sooner and you earn part of the reward."
+      }
+    },
+    "realEyebrow": "What's real",
+    "realTitle": "Play money, real habits",
+    "real": {
+      "keys": "Real keys and recovery words (BIP39, BIP84), real bc1q addresses.",
+      "txs": "Real signed transactions, checked like a node checks them.",
+      "fees": "A real fee market: pick a fee, wait, bump it with RBF.",
+      "blocks": "Real blocks, about every two minutes, with a 100-block coinbase maturity."
+    },
+    "notReal": {
+      "title": "What isn't",
+      "coins": "The coins are worthless and only exist on this network.",
+      "network": "The Instituto runs the network on its own servers and may reset it.",
+      "names": "BlueWallet and mempool are copies for practice, not affiliated with their teams."
+    },
+    "warning": "Never type the recovery words of a real wallet into this or any website.",
+    "faqEyebrow": "Questions",
+    "faqTitle": "Frequently asked",
+    "faq": {
+      "real": {
+        "q": "Is this real bitcoin?",
+        "a": "No. The playground works like bitcoin, with the same keys, addresses and transactions, but on a separate network. Its coins can't be sent to the real bitcoin network and have no value."
+      },
+      "data": {
+        "q": "Where are my wallets kept?",
+        "a": "In your browser only, in local storage. There are no accounts. The network sees the transactions you broadcast, as a bitcoin node would, and nothing else."
+      },
+      "reset": {
+        "q": "Can the network reset?",
+        "a": "Yes. The Instituto may start a new chain, for example after a workshop. Your wallets stay, but their balances start over at zero."
+      },
+      "share": {
+        "q": "Can I send coins to friends?",
+        "a": "Yes. Everyone shares the same network: copy their bc1q address, or scan their QR code with the camera."
+      },
+      "names": {
+        "q": "Why do the apps look like BlueWallet and mempool?",
+        "a": "They are open-source apps, and practising on familiar screens makes the real thing easier. These are copies for teaching, not made or endorsed by their teams."
+      }
+    },
+    "footer": "A project of the Instituto Português de Bitcoin."
+  }
+}
