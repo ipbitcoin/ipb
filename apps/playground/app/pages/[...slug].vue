@@ -180,6 +180,10 @@
 import { APP_IDS } from "~/composables/usePlaygroundStore";
 import type { AppId } from "~/composables/usePlaygroundStore";
 
+// One workspace for every app URL and both languages: opening an app or
+// switching language updates it instead of remounting every app in it.
+definePageMeta({ key: "workspace" });
+
 const { t } = useI18n();
 const route = useRoute();
 const localePath = useLocalePath();
