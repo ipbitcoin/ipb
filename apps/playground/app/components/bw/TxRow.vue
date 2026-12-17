@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import type { WalletTx } from "~/composables/useWallets";
+import type { WalletTx } from "~/composables/useWalletView";
 
 const props = withDefaults(
   defineProps<{ tx: WalletTx; walletLabel?: string; hidden?: boolean }>(),
