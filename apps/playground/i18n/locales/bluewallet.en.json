@@ -1,0 +1,194 @@
+{
+  "bw": {
+    "common": {
+      "back": "Back",
+      "cancel": "Cancel",
+      "close": "Close",
+      "copied": "Copied",
+      "copy": "Copy",
+      "loading": "Loading…"
+    },
+    "wallets": {
+      "title": "Wallets",
+      "add": "Add wallet",
+      "addTitle": "Add a wallet",
+      "addBody": "It's free and you can create as many as you like.",
+      "addNow": "Add now",
+      "latest": "Latest transaction",
+      "never": "Never",
+      "transactions": "Transactions",
+      "noTxs": "No transactions yet.",
+      "noWallets": "Your transactions will appear here."
+    },
+    "add": {
+      "title": "Add wallet",
+      "name": "Name",
+      "namePlaceholder": "My first wallet",
+      "defaultName": "My wallet",
+      "type": "Type",
+      "bitcoin": "Simple and powerful bitcoin wallet",
+      "soon": "Not in the playground yet",
+      "create": "Create",
+      "import": "Import wallet"
+    },
+    "backup": {
+      "title": "Backup",
+      "createdTitle": "Your wallet is created",
+      "body": "Please take a moment to write down this mnemonic phrase on a piece of paper. It's your backup, and you can use it to restore the wallet on another device.",
+      "playground": "These are playground words for play money. With a real wallet, never type your words into a website, never photograph them and never share them.",
+      "done": "OK, I wrote this down"
+    },
+    "import": {
+      "title": "Import wallet",
+      "body": "Enter the 12 or 24 recovery words of a playground wallet.",
+      "action": "Import",
+      "invalid": "These words aren't a valid recovery phrase.",
+      "words": "{count} words",
+      "warning": "Never enter the words of a real wallet here: this site keeps them in your browser, in plain text.",
+      "defaultName": "Imported wallet"
+    },
+    "wallet": {
+      "receive": "Receive",
+      "send": "Send",
+      "hide": "Hide balance",
+      "show": "Show balance",
+      "changeUnit": "Change unit",
+      "pending": "{amount} pending",
+      "immature": "{amount} maturing",
+      "emptyTitle": "No transactions yet",
+      "emptyBody": "Tap Receive to get an address, or ask the faucet for some play bitcoin.",
+      "faucet": "Get coins from the faucet"
+    },
+    "receive": {
+      "title": "Receive",
+      "copyAddress": "Copy address",
+      "qr": "QR code with the address",
+      "share": "Share",
+      "setAmount": "Set amount",
+      "label": "Description",
+      "create": "Create",
+      "faucet": "Get coins from the faucet",
+      "playOnly": "This address only exists on the playground. Don't send real bitcoin to it."
+    },
+    "send": {
+      "title": "Send",
+      "address": "Address",
+      "addressPlaceholder": "Enter address",
+      "amount": "Amount",
+      "available": "{amount} available",
+      "changeUnit": "Switch to {unit}",
+      "coinsSelected": "{count} selected",
+      "dust": "The amount is below the dust limit.",
+      "fee": "Fee",
+      "insufficient": "Not enough balance.",
+      "invalidAddress": "That isn't a valid bitcoin address.",
+      "max": "MAX",
+      "memo": "Note to self",
+      "memoPlaceholder": "Note to self",
+      "next": "Next",
+      "options": "Options",
+      "paste": "Paste",
+      "testnet": "That's a testnet address. The playground uses bc1q… addresses.",
+      "useMax": "Use full balance"
+    },
+    "fee": {
+      "title": "Fee",
+      "slow": "Slow",
+      "medium": "Medium",
+      "fast": "Fast",
+      "custom": "Custom",
+      "rate": "{rate} sat/vB",
+      "etaMinutes": "~{minutes} min",
+      "etaHours": "~{hours} h",
+      "minimum": "A replacement needs at least {rate} sat/vB."
+    },
+    "scan": {
+      "title": "Scan QR code",
+      "hint": "Point the camera at a bitcoin QR code.",
+      "denied": "Camera access was denied. Allow it in your browser's settings.",
+      "unsupported": "This browser can't use the camera."
+    },
+    "confirm": {
+      "title": "Confirm",
+      "to": "To",
+      "fee": "Fee",
+      "total": "Total",
+      "send": "Send now"
+    },
+    "success": {
+      "done": "Done",
+      "fee": "Fee: {fee}"
+    },
+    "tx": {
+      "title": "Transaction details",
+      "bump": "Bump fee",
+      "bumpBody": "Replace this transaction with one paying {rate} sat/vB, so miners pick it up sooner.",
+      "cancel": "Cancel transaction",
+      "cancelBody": "Send the coins back to this wallet at {rate} sat/vB. If it confirms first, the original payment never happens.",
+      "coinbase": "New coins from mining",
+      "confirmations": "Unconfirmed | 1 confirmation | {count} confirmations",
+      "confirmed": "Confirmed",
+      "date": "Date",
+      "explorer": "View in block explorer",
+      "goneTitle": "Transaction replaced",
+      "goneBody": "Another transaction replaced it, or it left the mempool.",
+      "inputs": "Inputs",
+      "outputs": "Outputs",
+      "mined": "Mined",
+      "newFee": "New fee: {fee}",
+      "note": "Note",
+      "notePlaceholder": "Add a note",
+      "ownHint": "Addresses in bold belong to this wallet.",
+      "pending": "Pending",
+      "pendingLong": "Waiting for a block",
+      "rbfHint": "This transaction can be replaced while it is unconfirmed (RBF).",
+      "txid": "Transaction ID"
+    },
+    "coins": {
+      "title": "Coin control",
+      "body": "Choose which coins to spend. Frozen coins are never picked automatically.",
+      "change": "Change",
+      "clear": "Clear selection",
+      "empty": "No coins yet.",
+      "freeze": "Freeze",
+      "frozen": "Frozen",
+      "immature": "Maturing",
+      "received": "Received",
+      "unconfirmed": "Unconfirmed",
+      "unfreeze": "Unfreeze",
+      "use": "Use selected · {amount}"
+    },
+    "walletSettings": {
+      "title": "Wallet settings",
+      "backup": "Backup",
+      "connected": "Connected to",
+      "delete": "Delete",
+      "deleteTitle": "Delete this wallet?",
+      "deleteBody": "This removes the wallet from this browser. Without its recovery words it can't be restored.",
+      "deleteConfirm": "Yes, delete",
+      "path": "Derivation path",
+      "xpub": "Show XPUB",
+      "xpubBody": "With this key, anyone can watch the wallet's balance and history, but not spend."
+    },
+    "addresses": {
+      "title": "Addresses",
+      "receive": "Receive",
+      "change": "Change",
+      "used": "Used",
+      "unused": "Unused"
+    },
+    "settings": {
+      "title": "Settings",
+      "about": "About",
+      "aboutBody": "A practice copy of BlueWallet, the open-source bitcoin wallet, running on the playground network of the Instituto Português de Bitcoin. It isn't made or endorsed by the BlueWallet team.",
+      "license": "BlueWallet is free software under the MIT licence.",
+      "currency": "Currency",
+      "height": "Block {height}",
+      "language": "Language",
+      "network": "Network",
+      "node": "Instituto Português de Bitcoin playground",
+      "unit": "Unit"
+    },
+    "reset": "The playground was reset. Balances start over on a new chain."
+  }
+}

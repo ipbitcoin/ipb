@@ -1,0 +1,217 @@
+import { ConvexError, v } from "convex/values";
+
+import { isNumericSetting, SETTING_LIMITS } from "../shared/limits";
+import { COINBASE_MATURITY } from "../shared/policy";
+import { internal } from "./_generated/api";
+import { action, internalMutation, mutation, query } from "./_generated/server";
+import type { QueryCtx } from "./_generated/server";
+import { assertServiceKey, cancelJob, drawInterval, getChain } from "./lib";
+import { ensureChain, mineBlock, scheduleMiner } from "./mining";
+import { getSettings, settingsPatch } from "./settings";
+import type { Settings } from "./settings";
+import { syncTraffic } from "./traffic";
+import { botKeys, faucetKey } from "./wallets";
+
+/** Functions for apps/admin, behind the deployment's SERVICE_KEY. */
+
+async function balanceOf(
+  ctx: QueryCtx,
+  addresses: string[],
+  tipHeight: number
+) {
+  let spendable = 0;
+  let immature = 0;
+  for (const address of addresses) {
+    const coins = await ctx.db
+      .query("outputs")
+      .withIndex("by_address_spent", (q) =>
+        // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
+        q.eq("address", address).eq("spentBy", undefined)
+      )
+      .take(2000);
+    for (const coin of coins) {
+      const young =
+        coin.coinbaseHeight !== undefined &&
+        tipHeight + 1 - coin.coinbaseHeight < COINBASE_MATURITY;
+      if (young) {
+        immature += coin.value;
+      } else {
+        spendable += coin.value;
+      }
+    }
+  }
+  return { immature, spendable };
+}
+
+export const overview = query({
+  args: { serviceKey: v.string() },
+  handler: async (ctx, { serviceKey }) => {
+    assertServiceKey(serviceKey);
+    const settings = await getSettings(ctx);
+    const chain = await getChain(ctx);
+    if (!chain) {
+      return { chain: null, settings };
+    }
+    const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+    const recent = await ctx.db
+      .query("blocks")
+      .withIndex("by_height")
+      .order("desc")
+      .take(2000);
+    const lastDay = recent.filter((block) => block.time >= dayAgo);
+    return {
+      chain: {
+        blocksToday: lastDay.length,
+        bot: await balanceOf(
+          ctx,
+          botKeys().map((key) => key.address),
+          chain.tipHeight
+        ),
+        faucet: await balanceOf(ctx, [faucetKey().address], chain.tipHeight),
+        faucetAddress: faucetKey().address,
+        mempool: {
+          count: chain.mempoolCount,
+          fees: chain.mempoolFees,
+          vsize: chain.mempoolVsize,
+        },
+        nextBlockAt: chain.nextBlockAt,
+        paused: chain.paused,
+        roundShares: chain.roundShares,
+        tipHash: chain.tipHash,
+        tipHeight: chain.tipHeight,
+        tipTime: chain.tipTime,
+        trafficRunning: chain.trafficJob !== undefined,
+        txsToday: lastDay.reduce((sum, block) => sum + block.txCount - 1, 0),
+      },
+      settings,
+    };
+  },
+});
+
+/** Refuses values that would stall or flood the chain, in the admin's words. */
+function checkSettings(next: Settings) {
+  for (const [key, value] of Object.entries(next)) {
+    if (!isNumericSetting(key) || typeof value !== "number") {
+      continue;
+    }
+    const { max, min } = SETTING_LIMITS[key];
+    if (!Number.isInteger(value) || value < min || value > max) {
+      throw new ConvexError(`${key}: um inteiro entre ${min} e ${max}.`);
+    }
+  }
+  if (next.minIntervalSec > next.meanIntervalSec) {
+    throw new ConvexError(
+      "minIntervalSec não pode ser maior do que meanIntervalSec."
+    );
+  }
+  if (next.trafficMinFeeRate > next.trafficMaxFeeRate) {
+    throw new ConvexError(
+      "trafficMinFeeRate não pode ser maior do que trafficMaxFeeRate."
+    );
+  }
+}
+
+export const updateSettings = mutation({
+  args: { patch: settingsPatch, serviceKey: v.string() },
+  handler: async (ctx, { patch, serviceKey }) => {
+    assertServiceKey(serviceKey);
+    checkSettings({ ...(await getSettings(ctx)), ...patch });
+    await ensureChain(ctx);
+    const row = await ctx.db.query("settings").first();
+    if (row) {
+      await ctx.db.patch(row._id, patch);
+    }
+    await syncTraffic(ctx);
+  },
+});
+
+export const mineNow = mutation({
+  args: { serviceKey: v.string() },
+  handler: async (ctx, { serviceKey }) => {
+    assertServiceKey(serviceKey);
+    await ensureChain(ctx);
+    await mineBlock(ctx);
+  },
+});
+
+export const setPaused = mutation({
+  args: { paused: v.boolean(), serviceKey: v.string() },
+  handler: async (ctx, { paused, serviceKey }) => {
+    assertServiceKey(serviceKey);
+    const chain = await ensureChain(ctx);
+    await ctx.db.patch(chain._id, { paused });
+    if (paused) {
+      await cancelJob(ctx, chain.minerJob);
+      await ctx.db.patch(chain._id, { minerJob: undefined });
+      return;
+    }
+    const settings = await getSettings(ctx);
+    await scheduleMiner(ctx, chain, Date.now() + drawInterval(settings));
+  },
+});
+
+const WIPED_TABLES = [
+  "blocks",
+  "txs",
+  "outputs",
+  "shares",
+  "faucetClaims",
+  "chain",
+] as const;
+
+export const stopJobs = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const chain = await getChain(ctx);
+    if (chain) {
+      await cancelJob(ctx, chain.minerJob);
+      await cancelJob(ctx, chain.trafficJob);
+      await ctx.db.patch(chain._id, {
+        minerJob: undefined,
+        paused: true,
+        resetting: true,
+        trafficJob: undefined,
+      });
+    }
+  },
+});
+
+export const wipe = internalMutation({
+  args: {
+    table: v.union(...WIPED_TABLES.map((table) => v.literal(table))),
+  },
+  handler: async (ctx, { table }) => {
+    const rows = await ctx.db.query(table).take(1000);
+    for (const row of rows) {
+      await ctx.db.delete(row._id);
+    }
+    return rows.length;
+  },
+});
+
+export const restart = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    await ensureChain(ctx);
+    await syncTraffic(ctx);
+  },
+});
+
+/**
+ * Deletes the chain and starts a new one from a new genesis block.
+ * Settings and prices stay. Wallets notice the new genesis hash.
+ */
+export const resetChain = action({
+  args: { serviceKey: v.string() },
+  handler: async (ctx, { serviceKey }) => {
+    assertServiceKey(serviceKey);
+    await ctx.runMutation(internal.admin.stopJobs, {});
+    for (const table of WIPED_TABLES) {
+      let deleted = 1;
+      while (deleted > 0) {
+        deleted = await ctx.runMutation(internal.admin.wipe, { table });
+      }
+    }
+    await ctx.runMutation(internal.admin.restart, {});
+  },
+});

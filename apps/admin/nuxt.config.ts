@@ -42,6 +42,9 @@ export default defineNuxtConfig({
     },
   },
   runtimeConfig: {
+    // The playground's own Convex deployment and its SERVICE_KEY.
+    PLAYGROUND_CONVEX_URL: process.env.PLAYGROUND_CONVEX_URL ?? "",
+    PLAYGROUND_SERVICE_KEY: process.env.PLAYGROUND_SERVICE_KEY ?? "",
     SERVICE_KEY: process.env.SERVICE_KEY,
     // The admin's public address, e.g. https://admin.institutobitcoin.pt. AI
     // apps connect to <SITE_URL>/mcp; unset, the request's own address is used.
@@ -53,6 +56,10 @@ export default defineNuxtConfig({
       LINKS_URL:
         process.env.NUXT_PUBLIC_LINKS_URL ??
         "https://links.institutobitcoin.pt",
+      // The playground site, opened from the admin's Playground screen.
+      PLAYGROUND_URL:
+        process.env.NUXT_PUBLIC_PLAYGROUND_URL ??
+        "https://playground.institutobitcoin.pt",
     },
   },
   vite: {

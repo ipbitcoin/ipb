@@ -1,0 +1,107 @@
+{
+  "apps": {
+    "bluewallet": {
+      "name": "BlueWallet",
+      "description": "The open-source mobile wallet. Create wallets, receive, send, bump fees."
+    },
+    "mempool": {
+      "name": "mempool",
+      "description": "The open-source block explorer. Follow transactions into blocks."
+    },
+    "faucet": {
+      "name": "Faucet",
+      "description": "Free play bitcoin for any playground address."
+    },
+    "miner": {
+      "name": "Miner",
+      "description": "Mine from your browser, speed up blocks and earn rewards."
+    }
+  },
+  "shell": {
+    "title": "Instituto Português de Bitcoin",
+    "emptyTitle": "Pick an app to start",
+    "apps": "Apps",
+    "appsShort": "Apps",
+    "home": "Playground home",
+    "close": "Close {app}",
+    "clear": "Clear",
+    "language": "Language",
+    "block": "Block",
+    "next": "Next",
+    "paused": "Paused",
+    "txs": "empty | 1 tx | {count} txs",
+    "playMoney": "Play money",
+    "playShort": "Play money",
+    "dragHint": "Drag to swap places with another window"
+  },
+  "faucet": {
+    "title": "Get play bitcoin",
+    "lead": "Paste a playground address, or pick one of your wallets. Your browser does a few seconds of proof of work first, so bots can't drain the faucet.",
+    "address": "Address",
+    "needAddress": "Enter an address.",
+    "testnet": "That's a testnet address. The playground uses bc1q… addresses, like mainnet.",
+    "claim": "Send me {amount}",
+    "working": "Proving work…",
+    "sending": "Sending…",
+    "sent": "{amount} BTC on the way",
+    "sentHint": "It's in the mempool now and confirms with the next block.",
+    "viewTx": "View in mempool",
+    "cooldown": "This address or device claimed recently. Try again at {time}.",
+    "busy": "The faucet has handed out a lot this hour. Try again at {time}.",
+    "readyAt": "Available at {time}",
+    "off": "The faucet is paused for now.",
+    "perClaim": "Per claim",
+    "cooldownLabel": "Cooldown",
+    "minutes": "{count} min",
+    "proof": "Difficulty",
+    "bits": "{count} bits"
+  },
+  "miner": {
+    "title": "Mine from your browser",
+    "lead": "Your browser hashes for the playground pool. Each share brings the next block {bonus} seconds closer and earns part of its reward.",
+    "payout": "Payout address",
+    "needAddress": "Enter a payout address.",
+    "start": "Start mining",
+    "stop": "Stop",
+    "idle": "Idle",
+    "mining": "Mining",
+    "hidden": "Paused while the tab is hidden",
+    "limit": "Round limit reached, waiting for the next block",
+    "yourShares": "Your shares / round",
+    "nextBlock": "Next block",
+    "estimate": "Estimated payout",
+    "session": "Accepted this session",
+    "stale": "{count} stale",
+    "maturity": "Mined coins can be spent after 100 confirmations, as on bitcoin. With a block every ~2 minutes, that's about 3 hours."
+  },
+  "errors": {
+    "already-known": "This transaction is already in the mempool.",
+    "bad-signature": "A signature doesn't check out.",
+    "cooldown": "Too soon. Try again later.",
+    "dust": "An output is below the dust limit.",
+    "faucet-empty": "The faucet is out of coins. Try again after the next block.",
+    "faucet-off": "The faucet is paused for now.",
+    "faucet-busy": "The faucet has handed out a lot this hour. Try again later.",
+    "fee-too-low": "The fee is below the minimum of 1 sat/vB.",
+    "immature": "Mined coins can only be spent after 100 confirmations.",
+    "invalid": "That isn't a valid transaction.",
+    "invalid-address": "That isn't a valid bitcoin address.",
+    "mempool-full": "The mempool is full. Pay a higher fee rate or wait for a block.",
+    "missing-inputs": "It spends a coin the network doesn't know.",
+    "negative-fee": "The outputs add up to more than the inputs.",
+    "nonstandard": "The network doesn't relay this kind of transaction.",
+    "not-ready": "The network is starting. Try again in a moment.",
+    "pow": "The proof of work went stale with a new block. Try again.",
+    "rbf-fee": "A replacement must pay a higher fee and fee rate than what it replaces.",
+    "spent": "It spends a coin that's already spent.",
+    "too-large": "The transaction is too large.",
+    "too-long-chain": "Too many unconfirmed transactions in a row. Wait for a block.",
+    "too-many-addresses": "This wallet has too many addresses to look up.",
+    "too-many-replacements": "It would replace too many transactions.",
+    "unknown": "Something went wrong. Try again."
+  },
+  "seo": {
+    "title": "Bitcoin Playground — Instituto Português de Bitcoin",
+    "description": "Practise bitcoin with real wallet and explorer apps on a play network run by Instituto Português de Bitcoin. Free coins, no risk."
+  }
+}

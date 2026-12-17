@@ -1,0 +1,194 @@
+{
+  "bw": {
+    "common": {
+      "back": "Voltar",
+      "cancel": "Cancelar",
+      "close": "Fechar",
+      "copied": "Copiado",
+      "copy": "Copiar",
+      "loading": "A carregar…"
+    },
+    "wallets": {
+      "title": "Carteiras",
+      "add": "Adicionar carteira",
+      "addTitle": "Adicione uma carteira",
+      "addBody": "É grátis e pode criar quantas quiser.",
+      "addNow": "Adicionar agora",
+      "latest": "Última transação",
+      "never": "Nunca",
+      "transactions": "Transações",
+      "noTxs": "Ainda não há transações.",
+      "noWallets": "As suas transações vão aparecer aqui."
+    },
+    "add": {
+      "title": "Adicionar carteira",
+      "name": "Nome",
+      "namePlaceholder": "A minha primeira carteira",
+      "defaultName": "A minha carteira",
+      "type": "Tipo",
+      "bitcoin": "Carteira bitcoin simples e poderosa",
+      "soon": "Ainda não disponível no playground",
+      "create": "Criar",
+      "import": "Importar carteira"
+    },
+    "backup": {
+      "title": "Cópia de segurança",
+      "createdTitle": "Carteira criada",
+      "body": "Reserve um momento para escrever esta frase mnemónica num papel. É a sua cópia de segurança e serve para restaurar a carteira noutro dispositivo.",
+      "playground": "Estas palavras são do playground, para dinheiro de brincar. Numa carteira real, nunca escreva as palavras num site, nunca as fotografe e nunca as partilhe.",
+      "done": "OK, já as escrevi"
+    },
+    "import": {
+      "title": "Importar carteira",
+      "body": "Introduza as 12 ou 24 palavras de recuperação de uma carteira do playground.",
+      "action": "Importar",
+      "invalid": "Estas palavras não formam uma frase de recuperação válida.",
+      "words": "{count} palavras",
+      "warning": "Nunca introduza aqui as palavras de uma carteira real: este site guarda-as no seu navegador, em texto simples.",
+      "defaultName": "Carteira importada"
+    },
+    "wallet": {
+      "receive": "Receber",
+      "send": "Enviar",
+      "hide": "Esconder saldo",
+      "show": "Mostrar saldo",
+      "changeUnit": "Mudar unidade",
+      "pending": "{amount} pendente",
+      "immature": "{amount} a maturar",
+      "emptyTitle": "Ainda não há transações",
+      "emptyBody": "Toque em Receber para obter um endereço, ou peça bitcoin de brincar à faucet.",
+      "faucet": "Obter moedas da faucet"
+    },
+    "receive": {
+      "title": "Receber",
+      "copyAddress": "Copiar endereço",
+      "qr": "Código QR com o endereço",
+      "share": "Partilhar",
+      "setAmount": "Definir montante",
+      "label": "Descrição",
+      "create": "Criar",
+      "faucet": "Obter moedas da faucet",
+      "playOnly": "Este endereço só existe no playground. Não lhe envie bitcoin real."
+    },
+    "send": {
+      "title": "Enviar",
+      "address": "Endereço",
+      "addressPlaceholder": "Introduza o endereço",
+      "amount": "Montante",
+      "available": "{amount} disponível",
+      "changeUnit": "Mudar para {unit}",
+      "coinsSelected": "{count} selecionadas",
+      "dust": "O montante está abaixo do limite de poeira (dust).",
+      "fee": "Taxa",
+      "insufficient": "Saldo insuficiente.",
+      "invalidAddress": "Este não é um endereço bitcoin válido.",
+      "max": "MÁX",
+      "memo": "Nota pessoal",
+      "memoPlaceholder": "Nota pessoal",
+      "next": "Seguinte",
+      "options": "Opções",
+      "paste": "Colar",
+      "testnet": "É um endereço de testnet. O playground usa endereços bc1q…",
+      "useMax": "Usar o saldo todo"
+    },
+    "fee": {
+      "title": "Taxa",
+      "slow": "Lenta",
+      "medium": "Média",
+      "fast": "Rápida",
+      "custom": "Personalizada",
+      "rate": "{rate} sat/vB",
+      "etaMinutes": "~{minutes} min",
+      "etaHours": "~{hours} h",
+      "minimum": "Uma substituição precisa de pelo menos {rate} sat/vB."
+    },
+    "scan": {
+      "title": "Ler código QR",
+      "hint": "Aponte a câmara para um código QR de bitcoin.",
+      "denied": "O acesso à câmara foi recusado. Permita-o nas definições do navegador.",
+      "unsupported": "Este navegador não consegue usar a câmara."
+    },
+    "confirm": {
+      "title": "Confirmar",
+      "to": "Para",
+      "fee": "Taxa",
+      "total": "Total",
+      "send": "Enviar agora"
+    },
+    "success": {
+      "done": "Concluído",
+      "fee": "Taxa: {fee}"
+    },
+    "tx": {
+      "title": "Transação",
+      "bump": "Aumentar taxa",
+      "bumpBody": "Substituir esta transação por outra que paga {rate} sat/vB, para que os mineradores a incluam mais cedo.",
+      "cancel": "Cancelar transação",
+      "cancelBody": "Devolver as moedas a esta carteira a {rate} sat/vB. Se esta confirmar primeiro, o pagamento original nunca acontece.",
+      "coinbase": "Moedas novas da mineração",
+      "confirmations": "Por confirmar | 1 confirmação | {count} confirmações",
+      "confirmed": "Confirmada",
+      "date": "Data",
+      "explorer": "Ver no explorador de blocos",
+      "goneTitle": "Transação substituída",
+      "goneBody": "Outra transação substituiu-a, ou saiu da mempool.",
+      "inputs": "Entradas",
+      "outputs": "Saídas",
+      "mined": "Minerada",
+      "newFee": "Nova taxa: {fee}",
+      "note": "Nota",
+      "notePlaceholder": "Adicionar uma nota",
+      "ownHint": "Os endereços a negrito pertencem a esta carteira.",
+      "pending": "Pendente",
+      "pendingLong": "À espera de um bloco",
+      "rbfHint": "Esta transação pode ser substituída enquanto não for confirmada (RBF).",
+      "txid": "ID da transação"
+    },
+    "coins": {
+      "title": "Controlo de moedas",
+      "body": "Escolha que moedas gastar. As moedas congeladas nunca são escolhidas automaticamente.",
+      "change": "Troco",
+      "clear": "Limpar seleção",
+      "empty": "Ainda não há moedas.",
+      "freeze": "Congelar",
+      "frozen": "Congelada",
+      "immature": "A maturar",
+      "received": "Recebida",
+      "unconfirmed": "Por confirmar",
+      "unfreeze": "Descongelar",
+      "use": "Usar seleção · {amount}"
+    },
+    "walletSettings": {
+      "title": "Definições da carteira",
+      "backup": "Cópia de segurança",
+      "connected": "Ligada a",
+      "delete": "Apagar",
+      "deleteTitle": "Apagar esta carteira?",
+      "deleteBody": "A carteira é removida deste navegador. Sem as palavras de recuperação, não pode ser restaurada.",
+      "deleteConfirm": "Sim, apagar",
+      "path": "Caminho de derivação",
+      "xpub": "Mostrar XPUB",
+      "xpubBody": "Com esta chave, qualquer pessoa vê o saldo e o histórico da carteira, mas não pode gastar."
+    },
+    "addresses": {
+      "title": "Endereços",
+      "receive": "Receção",
+      "change": "Troco",
+      "used": "Usado",
+      "unused": "Por usar"
+    },
+    "settings": {
+      "title": "Definições",
+      "about": "Sobre",
+      "aboutBody": "Uma cópia de treino da BlueWallet, a carteira bitcoin de código aberto, a correr na rede playground do Instituto Português de Bitcoin. Não é feita nem apoiada pela equipa da BlueWallet.",
+      "license": "A BlueWallet é software livre com licença MIT.",
+      "currency": "Moeda",
+      "height": "Bloco {height}",
+      "language": "Idioma",
+      "network": "Rede",
+      "node": "Playground do Instituto Português de Bitcoin",
+      "unit": "Unidade"
+    },
+    "reset": "O playground foi reiniciado. Os saldos recomeçam numa nova cadeia."
+  }
+}
