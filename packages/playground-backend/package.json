@@ -16,7 +16,8 @@
   "scripts": {
     "dev": "convex dev",
     "deploy": "convex deploy",
-    "codegen": "convex codegen"
+    "codegen": "convex codegen",
+    "test": "vitest run"
   },
   "dependencies": {
     "@noble/curves": "2.5.0",
@@ -28,6 +29,10 @@
     "convex": "catalog:"
   },
   "devDependencies": {
-    "typescript": "catalog:"
+    "@edge-runtime/vm": "5.0.0",
+    "convex-test": "0.0.54",
+    "typescript": "catalog:",
+    "vite": "7.3.6",
+    "vitest": "5.1.2"
   }
 }
