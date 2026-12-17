@@ -13,14 +13,12 @@ import {
   cancelJob,
   drawInterval,
   getChain,
-  getRound,
   requireChain,
   requireMempoolTotals,
   requireRound,
 } from "./lib";
 import { DEFAULT_SETTINGS, getSettings } from "./settings";
 import type { Settings } from "./settings";
-import { syncTraffic } from "./traffic";
 import { botKeys, faucetKey } from "./wallets";
 
 const ZERO_HASH = "0".repeat(64);
@@ -147,44 +145,6 @@ export async function ensureChain(ctx: MutationCtx): Promise<Doc<"chain">> {
 }
 
 /**
- * A chain row made before `round`, `mempoolTotals` and `traffic` existed
- * still holds their fields: moves them into their own rows. Drop this and
- * the legacy chain fields once every deployment has run it.
- */
-async function splitLegacyChain(
-  ctx: MutationCtx,
-  chain: Doc<"chain">
-): Promise<void> {
-  // A reset wipes these rows before the chain: don't bring them back.
-  if (chain.resetting || (await getRound(ctx))) {
-    return;
-  }
-  const settings = await getSettings(ctx);
-  await ctx.db.insert("round", {
-    minerJob: chain.minerJob,
-    nextBlockAt: chain.nextBlockAt ?? Date.now() + drawInterval(settings),
-    shares: chain.roundShares ?? 0,
-  });
-  await ctx.db.insert("mempoolTotals", {
-    count: chain.mempoolCount ?? 0,
-    fees: chain.mempoolFees ?? 0,
-    vsize: chain.mempoolVsize ?? 0,
-  });
-  await ctx.db.insert("traffic", { job: chain.trafficJob });
-  await ctx.db.patch(chain._id, {
-    mempoolCount: undefined,
-    mempoolFees: undefined,
-    mempoolVsize: undefined,
-    minerJob: undefined,
-    nextBlockAt: undefined,
-    roundShares: undefined,
-    trafficJob: undefined,
-  });
-  // Restarts the bot's loop under its new row if it should be running.
-  await syncTraffic(ctx);
-}
-
-/**
  * The chain and its round, created on first use. For the watchdog, the
  * miner and admins: a hot path like a share or a claim reads only the rows
  * it needs, so it doesn't conflict with writes to the others.
@@ -193,7 +153,6 @@ export async function ensureRound(
   ctx: MutationCtx
 ): Promise<{ chain: Doc<"chain">; round: Doc<"round"> }> {
   const chain = await ensureChain(ctx);
-  await splitLegacyChain(ctx, chain);
   return { chain, round: await requireRound(ctx) };
 }
 
@@ -423,7 +382,7 @@ export const mine = internalMutation({
     if (chain.resetting) {
       return;
     }
-    const { round } = await ensureRound(ctx);
+    const round = await requireRound(ctx);
     // A little early is fine: scheduled jobs fire close to their time.
     if (!force && (chain.paused || Date.now() < round.nextBlockAt - 500)) {
       return;
@@ -444,13 +403,10 @@ export const watchdog = internalMutation({
       await createGenesis(ctx);
       return;
     }
-    if (chain.resetting) {
+    if (chain.paused || chain.resetting) {
       return;
     }
-    const { round } = await ensureRound(ctx);
-    if (chain.paused) {
-      return;
-    }
+    const round = await requireRound(ctx);
     if (Date.now() > round.nextBlockAt + 15_000) {
       await mineBlock(ctx);
       return;

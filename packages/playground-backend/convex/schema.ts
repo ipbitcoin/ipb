@@ -33,15 +33,6 @@ export default defineSchema({
     paused: v.boolean(),
     /** Set while an admin reset wipes the chain: public writes are refused. */
     resetting: v.optional(v.boolean()),
-    // Legacy: these moved to `round`, `mempoolTotals` and `traffic`. The
-    // watchdog moves them out of a chain row made before the move.
-    nextBlockAt: v.optional(v.number()),
-    roundShares: v.optional(v.number()),
-    mempoolCount: v.optional(v.number()),
-    mempoolVsize: v.optional(v.number()),
-    mempoolFees: v.optional(v.number()),
-    minerJob: v.optional(v.id("_scheduled_functions")),
-    trafficJob: v.optional(v.id("_scheduled_functions")),
   }),
 
   /** One row: the mining round on the current tip. Every share writes it. */

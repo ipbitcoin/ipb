@@ -2,7 +2,7 @@ import { internalMutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { getChain, getMempoolTotals, getRound } from "./lib";
 import { feeEstimates, projectBlocks } from "./mempool";
-import { ensureRound } from "./mining";
+import { ensureChain } from "./mining";
 import { getSettings } from "./settings";
 
 export async function latestPrices(ctx: QueryCtx) {
@@ -79,13 +79,10 @@ export const fees = query({
   },
 });
 
-/**
- * `npx convex run chain:init` creates block 0, or moves an older chain's
- * round and totals into their own rows, without waiting for the cron.
- */
+/** `npx convex run chain:init` creates block 0 without waiting for the cron. */
 export const init = internalMutation({
   args: {},
   handler: async (ctx) => {
-    await ensureRound(ctx);
+    await ensureChain(ctx);
   },
 });
