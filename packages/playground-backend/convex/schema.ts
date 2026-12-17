@@ -18,7 +18,11 @@ export const txStatus = v.union(
 );
 
 export default defineSchema({
-  /** One row: the chain tip, the mining schedule and mempool totals. */
+  /**
+   * One row: the chain tip. It changes once per block, so the wallets and
+   * explorer pages reading it rerun once per block. What changes on every
+   * share or transaction lives in `round` and `mempoolTotals` instead.
+   */
   chain: defineTable({
     genesisHash: v.string(),
     tipHeight: v.number(),
@@ -26,17 +30,38 @@ export default defineSchema({
     /** The tip's parent: faucet work done against it still counts. */
     prevHash: v.string(),
     tipTime: v.number(),
-    nextBlockAt: v.number(),
     paused: v.boolean(),
     /** Set while an admin reset wipes the chain: public writes are refused. */
     resetting: v.optional(v.boolean()),
-    /** Shares submitted against the current tip. */
-    roundShares: v.number(),
-    mempoolCount: v.number(),
-    mempoolVsize: v.number(),
-    mempoolFees: v.number(),
+    // Legacy: these moved to `round`, `mempoolTotals` and `traffic`. The
+    // watchdog moves them out of a chain row made before the move.
+    nextBlockAt: v.optional(v.number()),
+    roundShares: v.optional(v.number()),
+    mempoolCount: v.optional(v.number()),
+    mempoolVsize: v.optional(v.number()),
+    mempoolFees: v.optional(v.number()),
     minerJob: v.optional(v.id("_scheduled_functions")),
     trafficJob: v.optional(v.id("_scheduled_functions")),
+  }),
+
+  /** One row: the mining round on the current tip. Every share writes it. */
+  round: defineTable({
+    nextBlockAt: v.number(),
+    /** Shares submitted against the current tip. */
+    shares: v.number(),
+    minerJob: v.optional(v.id("_scheduled_functions")),
+  }),
+
+  /** One row: what the mempool holds. Every transaction in or out writes it. */
+  mempoolTotals: defineTable({
+    count: v.number(),
+    vsize: v.number(),
+    fees: v.number(),
+  }),
+
+  /** One row: the traffic bot's next tick, while it runs. */
+  traffic: defineTable({
+    job: v.optional(v.id("_scheduled_functions")),
   }),
 
   /** One row: everything an admin can tune. */
@@ -92,7 +117,7 @@ export default defineSchema({
     .index("by_status_time", ["status", "time"])
     .index("by_height_index", ["height", "blockIndex"])
     .index("by_replacedBy", ["replacedBy"])
-    .index("by_time", ["time"]),
+    .index("by_kind_time", ["kind", "time"]),
 
   /**
    * Every output of every mempool or confirmed transaction. Unspent ones

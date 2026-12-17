@@ -5,8 +5,16 @@ import { COINBASE_MATURITY } from "../shared/policy";
 import { internal } from "./_generated/api";
 import { action, internalMutation, mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
-import { assertServiceKey, cancelJob, drawInterval, getChain } from "./lib";
-import { ensureChain, mineBlock, scheduleMiner } from "./mining";
+import {
+  assertServiceKey,
+  cancelJob,
+  drawInterval,
+  getChain,
+  getMempoolTotals,
+  getRound,
+  getTraffic,
+} from "./lib";
+import { ensureRound, mineBlock, scheduleMiner } from "./mining";
 import { getSettings, settingsPatch } from "./settings";
 import type { Settings } from "./settings";
 import { syncTraffic } from "./traffic";
@@ -49,7 +57,10 @@ export const overview = query({
     assertServiceKey(serviceKey);
     const settings = await getSettings(ctx);
     const chain = await getChain(ctx);
-    if (!chain) {
+    const round = await getRound(ctx);
+    const totals = await getMempoolTotals(ctx);
+    const traffic = await getTraffic(ctx);
+    if (!chain || !round || !totals) {
       return { chain: null, settings };
     }
     const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
@@ -70,17 +81,17 @@ export const overview = query({
         faucet: await balanceOf(ctx, [faucetKey().address], chain.tipHeight),
         faucetAddress: faucetKey().address,
         mempool: {
-          count: chain.mempoolCount,
-          fees: chain.mempoolFees,
-          vsize: chain.mempoolVsize,
+          count: totals.count,
+          fees: totals.fees,
+          vsize: totals.vsize,
         },
-        nextBlockAt: chain.nextBlockAt,
+        nextBlockAt: round.nextBlockAt,
         paused: chain.paused,
-        roundShares: chain.roundShares,
+        roundShares: round.shares,
         tipHash: chain.tipHash,
         tipHeight: chain.tipHeight,
         tipTime: chain.tipTime,
-        trafficRunning: chain.trafficJob !== undefined,
+        trafficRunning: traffic?.job !== undefined,
         txsToday: lastDay.reduce((sum, block) => sum + block.txCount - 1, 0),
       },
       settings,
@@ -116,7 +127,7 @@ export const updateSettings = mutation({
   handler: async (ctx, { patch, serviceKey }) => {
     assertServiceKey(serviceKey);
     checkSettings({ ...(await getSettings(ctx)), ...patch });
-    await ensureChain(ctx);
+    await ensureRound(ctx);
     const row = await ctx.db.query("settings").first();
     if (row) {
       await ctx.db.patch(row._id, patch);
@@ -129,7 +140,7 @@ export const mineNow = mutation({
   args: { serviceKey: v.string() },
   handler: async (ctx, { serviceKey }) => {
     assertServiceKey(serviceKey);
-    await ensureChain(ctx);
+    await ensureRound(ctx);
     await mineBlock(ctx);
   },
 });
@@ -138,15 +149,15 @@ export const setPaused = mutation({
   args: { paused: v.boolean(), serviceKey: v.string() },
   handler: async (ctx, { paused, serviceKey }) => {
     assertServiceKey(serviceKey);
-    const chain = await ensureChain(ctx);
+    const { chain, round } = await ensureRound(ctx);
     await ctx.db.patch(chain._id, { paused });
     if (paused) {
-      await cancelJob(ctx, chain.minerJob);
-      await ctx.db.patch(chain._id, { minerJob: undefined });
+      await cancelJob(ctx, round.minerJob);
+      await ctx.db.patch(round._id, { minerJob: undefined });
       return;
     }
     const settings = await getSettings(ctx);
-    await scheduleMiner(ctx, chain, Date.now() + drawInterval(settings));
+    await scheduleMiner(ctx, round, Date.now() + drawInterval(settings));
   },
 });
 
@@ -156,6 +167,9 @@ const WIPED_TABLES = [
   "outputs",
   "shares",
   "faucetClaims",
+  "round",
+  "mempoolTotals",
+  "traffic",
   "chain",
 ] as const;
 
@@ -164,6 +178,7 @@ export const stopJobs = internalMutation({
   handler: async (ctx) => {
     const chain = await getChain(ctx);
     if (chain) {
+      // A chain row from before the round split may still hold the jobs.
       await cancelJob(ctx, chain.minerJob);
       await cancelJob(ctx, chain.trafficJob);
       await ctx.db.patch(chain._id, {
@@ -172,6 +187,16 @@ export const stopJobs = internalMutation({
         resetting: true,
         trafficJob: undefined,
       });
+    }
+    const round = await getRound(ctx);
+    if (round) {
+      await cancelJob(ctx, round.minerJob);
+      await ctx.db.patch(round._id, { minerJob: undefined });
+    }
+    const traffic = await getTraffic(ctx);
+    if (traffic) {
+      await cancelJob(ctx, traffic.job);
+      await ctx.db.patch(traffic._id, { job: undefined });
     }
   },
 });
@@ -192,7 +217,7 @@ export const wipe = internalMutation({
 export const restart = internalMutation({
   args: {},
   handler: async (ctx) => {
-    await ensureChain(ctx);
+    await ensureRound(ctx);
     await syncTraffic(ctx);
   },
 });

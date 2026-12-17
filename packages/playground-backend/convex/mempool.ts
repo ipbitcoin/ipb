@@ -16,7 +16,12 @@ import { verifyP2wpkhInput } from "../shared/verify";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { getChain, reject, requireChain } from "./lib";
+import {
+  getMempoolTotals,
+  reject,
+  requireChain,
+  requireMempoolTotals,
+} from "./lib";
 import type { Settings } from "./settings";
 
 type TxKind = Doc<"txs">["kind"];
@@ -122,12 +127,12 @@ export async function evict(
     vsize += tx.vsize;
     fees += tx.fee;
   }
-  const chain = await getChain(ctx);
-  if (chain && count > 0) {
-    await ctx.db.patch(chain._id, {
-      mempoolCount: Math.max(0, chain.mempoolCount - count),
-      mempoolFees: Math.max(0, chain.mempoolFees - fees),
-      mempoolVsize: Math.max(0, chain.mempoolVsize - vsize),
+  const totals = await getMempoolTotals(ctx);
+  if (totals && count > 0) {
+    await ctx.db.patch(totals._id, {
+      count: Math.max(0, totals.count - count),
+      fees: Math.max(0, totals.fees - fees),
+      vsize: Math.max(0, totals.vsize - vsize),
     });
   }
 }
@@ -146,12 +151,12 @@ async function makeRoom(
     parents: Set<string>;
   }
 ): Promise<Map<string, Doc<"txs">>> {
-  const chain = await requireChain(ctx);
+  const totals = await requireMempoolTotals(ctx);
   let freed = 0;
   for (const tx of incoming.evicted.values()) {
     freed += tx.vsize;
   }
-  let excess = chain.mempoolVsize - freed + incoming.vsize - MEMPOOL_MAX_VSIZE;
+  let excess = totals.vsize - freed + incoming.vsize - MEMPOOL_MAX_VSIZE;
   const trimmed = new Map<string, Doc<"txs">>();
   if (excess <= 0) {
     return trimmed;
@@ -395,11 +400,11 @@ export async function acceptTx(
   for (const coin of spentOutputs) {
     await ctx.db.patch(coin._id, { spentBy: txid });
   }
-  const latest = await requireChain(ctx);
-  await ctx.db.patch(latest._id, {
-    mempoolCount: latest.mempoolCount + 1,
-    mempoolFees: latest.mempoolFees + fee,
-    mempoolVsize: latest.mempoolVsize + vsize,
+  const totals = await requireMempoolTotals(ctx);
+  await ctx.db.patch(totals._id, {
+    count: totals.count + 1,
+    fees: totals.fees + fee,
+    vsize: totals.vsize + vsize,
   });
   return { fee, txid, vsize };
 }

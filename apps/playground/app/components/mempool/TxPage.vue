@@ -435,7 +435,7 @@ const etaText = computed(() => {
   if (!current || current.status !== "mempool") {
     return "";
   }
-  if (current.blocksAhead === null) {
+  if (current.blocksAhead === null || current.nextBlockAt === null) {
     return "—";
   }
   const at =

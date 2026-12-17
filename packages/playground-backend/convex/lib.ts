@@ -63,6 +63,40 @@ export async function requireChain(ctx: QueryCtx): Promise<Doc<"chain">> {
   return chain;
 }
 
+export async function getRound(ctx: QueryCtx): Promise<Doc<"round"> | null> {
+  return await ctx.db.query("round").first();
+}
+
+export async function requireRound(ctx: QueryCtx): Promise<Doc<"round">> {
+  const round = await getRound(ctx);
+  if (!round) {
+    reject("not-ready");
+  }
+  return round;
+}
+
+export async function getMempoolTotals(
+  ctx: QueryCtx
+): Promise<Doc<"mempoolTotals"> | null> {
+  return await ctx.db.query("mempoolTotals").first();
+}
+
+export async function requireMempoolTotals(
+  ctx: QueryCtx
+): Promise<Doc<"mempoolTotals">> {
+  const totals = await getMempoolTotals(ctx);
+  if (!totals) {
+    reject("not-ready");
+  }
+  return totals;
+}
+
+export async function getTraffic(
+  ctx: QueryCtx
+): Promise<Doc<"traffic"> | null> {
+  return await ctx.db.query("traffic").first();
+}
+
 /**
  * Random gap to the next block: exponential like real mining, so blocks
  * bunch up and drag at times, clamped to [min, 5 × mean].

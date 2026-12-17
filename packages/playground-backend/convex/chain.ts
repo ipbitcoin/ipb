@@ -1,8 +1,8 @@
 import { internalMutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
-import { getChain } from "./lib";
+import { getChain, getMempoolTotals, getRound } from "./lib";
 import { feeEstimates, projectBlocks } from "./mempool";
-import { ensureChain } from "./mining";
+import { ensureRound } from "./mining";
 import { getSettings } from "./settings";
 
 export async function latestPrices(ctx: QueryCtx) {
@@ -25,7 +25,9 @@ export const status = query({
   args: {},
   handler: async (ctx) => {
     const chain = await getChain(ctx);
-    if (!chain) {
+    const round = await getRound(ctx);
+    const totals = await getMempoolTotals(ctx);
+    if (!chain || !round || !totals) {
       return null;
     }
     const settings = await getSettings(ctx);
@@ -38,9 +40,9 @@ export const status = query({
       },
       genesisHash: chain.genesisHash,
       mempool: {
-        count: chain.mempoolCount,
-        fees: chain.mempoolFees,
-        vsize: chain.mempoolVsize,
+        count: totals.count,
+        fees: totals.fees,
+        vsize: totals.vsize,
       },
       miner: {
         bits: settings.shareBits,
@@ -48,10 +50,10 @@ export const status = query({
         cutPct: settings.faucetCutPct,
         maxSharesPerRound: settings.maxSharesPerRound,
         minIntervalSec: settings.minIntervalSec,
-        roundShares: chain.roundShares,
+        roundShares: round.shares,
       },
       meanIntervalSec: settings.meanIntervalSec,
-      nextBlockAt: chain.nextBlockAt,
+      nextBlockAt: round.nextBlockAt,
       paused: chain.paused,
       prevHash: chain.prevHash,
       prices: await latestPrices(ctx),
@@ -77,10 +79,13 @@ export const fees = query({
   },
 });
 
-/** `npx convex run chain:init` creates block 0 without waiting for the cron. */
+/**
+ * `npx convex run chain:init` creates block 0, or moves an older chain's
+ * round and totals into their own rows, without waiting for the cron.
+ */
 export const init = internalMutation({
   args: {},
   handler: async (ctx) => {
-    await ensureChain(ctx);
+    await ensureRound(ctx);
   },
 });

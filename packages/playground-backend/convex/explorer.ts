@@ -5,7 +5,7 @@ import type { Doc } from "./_generated/dataModel";
 import { query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { latestPrices } from "./chain";
-import { getChain, txSummary } from "./lib";
+import { getChain, getMempoolTotals, getRound, txSummary } from "./lib";
 import type { TxSummary } from "./lib";
 import { feeEstimates, projectBlocks } from "./mempool";
 import { getSettings } from "./settings";
@@ -29,7 +29,9 @@ export const overview = query({
   args: {},
   handler: async (ctx) => {
     const chain = await getChain(ctx);
-    if (!chain) {
+    const round = await getRound(ctx);
+    const totals = await getMempoolTotals(ctx);
+    if (!chain || !round || !totals) {
       return null;
     }
     const settings = await getSettings(ctx);
@@ -45,35 +47,48 @@ export const overview = query({
       maxBlockVsize: settings.maxBlockVsize,
       meanIntervalSec: settings.meanIntervalSec,
       mempool: {
-        count: chain.mempoolCount,
-        fees: chain.mempoolFees,
-        vsize: chain.mempoolVsize,
+        count: totals.count,
+        fees: totals.fees,
+        vsize: totals.vsize,
       },
-      nextBlockAt: chain.nextBlockAt,
+      nextBlockAt: round.nextBlockAt,
       paused: chain.paused,
       prices: await latestPrices(ctx),
       projected,
-      roundShares: chain.roundShares,
+      roundShares: round.shares,
       tipHeight: chain.tipHeight,
     };
   },
 });
 
+/** Transaction kinds the dashboard lists: all but coinbases. */
+const LISTED_KINDS = ["user", "faucet", "bot"] as const;
+const LATEST_COUNT = 6;
+
 /** Latest transactions and replacements, for the dashboard tables. */
 export const latest = query({
   args: {},
   handler: async (ctx) => {
-    const txs = await ctx.db
-      .query("txs")
-      .withIndex("by_time")
-      .order("desc")
-      .filter((q) => q.neq(q.field("kind"), "coinbase"))
-      .take(6);
+    // The newest few of each kind, merged: an index read per kind instead
+    // of a scan that walks past every coinbase on a quiet chain.
+    const perKind = await Promise.all(
+      LISTED_KINDS.map((kind) =>
+        ctx.db
+          .query("txs")
+          .withIndex("by_kind_time", (q) => q.eq("kind", kind))
+          .order("desc")
+          .take(LATEST_COUNT)
+      )
+    );
+    const txs = perKind
+      .flat()
+      .toSorted((a, b) => b.time - a.time || b._creationTime - a._creationTime)
+      .slice(0, LATEST_COUNT);
     const replaced = await ctx.db
       .query("txs")
       .withIndex("by_status_time", (q) => q.eq("status", "replaced"))
       .order("desc")
-      .take(6);
+      .take(LATEST_COUNT);
     return {
       replacements: replaced.map((tx) => ({
         fee: tx.fee,
@@ -183,8 +198,11 @@ export const tx = query({
       .withIndex("by_replacedBy", (q) => q.eq("replacedBy", found.txid))
       .take(10);
 
-    // Mempool position: vsize ahead of it, as a number of blocks.
+    // Mempool position: vsize ahead of it, as a number of blocks. Only a
+    // mempool transaction reads the round, so a confirmed one's page doesn't
+    // rerun on every share.
     let blocksAhead: number | null = null;
+    let nextBlockAt: number | null = null;
     if (found.status === "mempool") {
       const settings = await getSettings(ctx);
       const ahead = await ctx.db
@@ -195,6 +213,7 @@ export const tx = query({
         .take(4000);
       const vsizeAhead = ahead.reduce((sum, other) => sum + other.vsize, 0);
       blocksAhead = Math.floor(vsizeAhead / settings.maxBlockVsize);
+      nextBlockAt = (await getRound(ctx))?.nextBlockAt ?? null;
     }
 
     return {
@@ -204,7 +223,7 @@ export const tx = query({
         found.height === undefined ? 0 : chain.tipHeight - found.height + 1,
       hex: found.hex,
       meanIntervalSec: (await getSettings(ctx)).meanIntervalSec,
-      nextBlockAt: chain.nextBlockAt,
+      nextBlockAt,
       outspends,
       replaces: replaces.map((replaced) => ({
         fee: replaced.fee,

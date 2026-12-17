@@ -2,7 +2,7 @@ import { COINBASE_MATURITY } from "../shared/policy";
 import { internal } from "./_generated/api";
 import { internalMutation } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
-import { cancelJob, getChain } from "./lib";
+import { cancelJob, getChain, getMempoolTotals, getTraffic } from "./lib";
 import { acceptTx } from "./mempool";
 import { getSettings } from "./settings";
 import { botKeys, signPayment, signSweep } from "./wallets";
@@ -26,16 +26,16 @@ function sampleFeeRate(min: number, max: number): number {
 
 /** Starts or stops the bot to match the settings. */
 export async function syncTraffic(ctx: MutationCtx): Promise<void> {
-  const chain = await getChain(ctx);
-  if (!chain) {
+  const traffic = await getTraffic(ctx);
+  if (!traffic) {
     return;
   }
   const settings = await getSettings(ctx);
-  await cancelJob(ctx, chain.trafficJob);
-  const trafficJob = settings.trafficEnabled
+  await cancelJob(ctx, traffic.job);
+  const job = settings.trafficEnabled
     ? await ctx.scheduler.runAfter(0, internal.traffic.tick, {})
     : undefined;
-  await ctx.db.patch(chain._id, { trafficJob });
+  await ctx.db.patch(traffic._id, { job });
 }
 
 /**
@@ -47,8 +47,9 @@ export const tick = internalMutation({
   args: {},
   handler: async (ctx) => {
     const chain = await getChain(ctx);
+    const traffic = await getTraffic(ctx);
     const settings = await getSettings(ctx);
-    if (!chain || !settings.trafficEnabled) {
+    if (!chain || !traffic || !settings.trafficEnabled) {
       return;
     }
     const perTick = (settings.trafficTxPerMin * TICK_MS) / 60_000;
@@ -56,8 +57,8 @@ export const tick = internalMutation({
     const keys = botKeys();
 
     for (let i = 0; i < count; i += 1) {
-      const current = await getChain(ctx);
-      if (!current || current.mempoolCount >= settings.trafficMempoolCap) {
+      const totals = await getMempoolTotals(ctx);
+      if (!totals || totals.count >= settings.trafficMempoolCap) {
         break;
       }
       const from = pick(keys);
@@ -75,7 +76,7 @@ export const tick = internalMutation({
       const mature = coins.filter(
         (candidate) =>
           candidate.coinbaseHeight === undefined ||
-          current.tipHeight + 1 - candidate.coinbaseHeight >= COINBASE_MATURITY
+          chain.tipHeight + 1 - candidate.coinbaseHeight >= COINBASE_MATURITY
       );
       const small = mature.filter((candidate) => candidate.value <= SMALL_COIN);
       const coin = pick(
@@ -111,14 +112,11 @@ export const tick = internalMutation({
       }
     }
 
-    const trafficJob = await ctx.scheduler.runAfter(
+    const job = await ctx.scheduler.runAfter(
       TICK_MS,
       internal.traffic.tick,
       {}
     );
-    const latest = await getChain(ctx);
-    if (latest) {
-      await ctx.db.patch(latest._id, { trafficJob });
-    }
+    await ctx.db.patch(traffic._id, { job });
   },
 });
