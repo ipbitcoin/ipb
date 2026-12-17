@@ -1,14 +1,14 @@
 # Curso 4 · A Civilização: plano
 
-Escrito em novembro de 2026 a partir da estrutura temática. 26 lições, 4 h 25 min (rótulo; estimativa de estudo mais baixa).
+Escrito em novembro de 2026 a partir da estrutura temática. 26 lições, cerca de 4 h 45 min.
 
 Regras: linguagem neutra, «mineradores», sem conselhos pessoais, afirmações contestadas registadas como tal.
 
 ## Módulo 0 · Início
-- 0.1 Antes de começar (6 min)
+- 0.1 Antes de começar (9 min)
 
 ## Módulo 1 · Estado, mercado e conhecimento
-- 1.1 Propriedade e origem do governo (15 min)
+- 1.1 Propriedade e origem do governo (24 min)
 - 1.2 Mercado contra planeamento (10 min)
 - 1.3 Coerção, democracia e regimes (11 min)
 - 1.4 O dinheiro como limite ao poder (14 min)
