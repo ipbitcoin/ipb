@@ -3,8 +3,11 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { api, internal } from "../convex/_generated/api";
+import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
 import { DEFAULT_SETTINGS } from "../convex/settings";
+import { botKeys, signPayment } from "../convex/wallets";
+import { MEMPOOL_EXPIRY_MS } from "../shared/policy";
 import { faucetChallenge, meetsTarget, minerChallenge } from "../shared/pow";
 
 const modules = import.meta.glob("../convex/**/*.*s");
@@ -72,6 +75,36 @@ async function share(t: Test, address: string) {
     nonce: solve(minerChallenge(tipHash, address)),
     tipHash,
   });
+}
+
+/** One of the traffic bot's premined coins, spendable from block 0. */
+async function botCoin(t: Test): Promise<Doc<"outputs">> {
+  const [bot] = botKeys();
+  const coin = await t.run(async (ctx) =>
+    bot
+      ? await ctx.db
+          .query("outputs")
+          .withIndex("by_address_spent", (q) =>
+            // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
+            q.eq("address", bot.address).eq("spentBy", undefined)
+          )
+          .first()
+      : null
+  );
+  if (!coin) {
+    throw new Error("No bot coin");
+  }
+  return coin;
+}
+
+/** The bot paying Alice from `coin` at `feeRate` sat/vB. */
+function botPayment(coin: Doc<"outputs">, feeRate: number): string {
+  const [bot] = botKeys();
+  const hex = bot ? signPayment(bot, coin, ALICE, 100_000, feeRate) : null;
+  if (!hex) {
+    throw new Error("Couldn't sign");
+  }
+  return hex;
 }
 
 async function rowCounts(t: Test) {
@@ -174,63 +207,41 @@ describe("explorer.latest", () => {
   });
 });
 
-describe("legacy chain rows", () => {
-  test("the watchdog moves the round, totals and job out of the chain", async () => {
-    const t = newTest();
-    const nextBlockAt = Date.now() + 60_000;
-    await t.run(async (ctx) => {
-      await ctx.db.insert("settings", DEFAULT_SETTINGS);
-      await ctx.db.insert("chain", {
-        genesisHash: "11".repeat(32),
-        mempoolCount: 2,
-        mempoolFees: 400,
-        mempoolVsize: 300,
-        nextBlockAt,
-        paused: false,
-        prevHash: "00".repeat(32),
-        roundShares: 5,
-        tipHash: "11".repeat(32),
-        tipHeight: 0,
-        tipTime: Date.now(),
-      });
+describe("mempool totals", () => {
+  test("a replacement swaps the transaction it replaces", async () => {
+    const t = await start();
+    const coin = await botCoin(t);
+    const replaced = await t.mutation(api.txs.broadcast, {
+      hex: botPayment(coin, 2),
     });
 
-    await t.mutation(internal.mining.watchdog, {});
-
-    expect(await rowCounts(t)).toEqual({
-      chain: 1,
-      mempoolTotals: 1,
-      round: 1,
-      traffic: 1,
+    const replacement = await t.mutation(api.txs.broadcast, {
+      hex: botPayment(coin, 10),
     });
-    const current = await status(t);
-    expect(current.nextBlockAt).toBe(nextBlockAt);
-    expect(current.miner.roundShares).toBe(5);
-    expect(current.mempool).toEqual({ count: 2, fees: 400, vsize: 300 });
-    const row = await chainRow(t);
-    expect(row?.mempoolCount).toBeUndefined();
-    expect(row?.nextBlockAt).toBeUndefined();
-    expect(row?.roundShares).toBeUndefined();
-    // The miner job moved to the round.
-    const round = await t.run(
-      async (ctx) => await ctx.db.query("round").first()
-    );
-    expect(round?.minerJob).toBeDefined();
+
+    const { mempool } = await status(t);
+    expect(mempool).toEqual({
+      count: 1,
+      fees: replacement.fee,
+      vsize: replacement.vsize,
+    });
+    const old = await t.query(api.explorer.tx, { txid: replaced.txid });
+    expect(old?.status).toBe("replaced");
   });
 
-  test("the watchdog doesn't bring back rows a reset just wiped", async () => {
+  test("expiry takes two-week-old transactions out", async () => {
     const t = await start();
-    await t.mutation(internal.admin.stopJobs, {});
-    await t.run(async (ctx) => {
-      const round = await ctx.db.query("round").first();
-      if (round) {
-        await ctx.db.delete(round._id);
-      }
+    const { txid } = await t.mutation(api.txs.broadcast, {
+      hex: botPayment(await botCoin(t), 2),
     });
+    vi.setSystemTime(Date.now() + MEMPOOL_EXPIRY_MS + 1000);
 
-    await t.mutation(internal.mining.watchdog, {});
+    await t.mutation(internal.mempool.expire, {});
 
-    expect((await rowCounts(t)).round).toBe(0);
+    const { mempool } = await status(t);
+    expect(mempool).toEqual({ count: 0, fees: 0, vsize: 0 });
+    const tx = await t.query(api.explorer.tx, { txid });
+    expect(tx?.status).toBe("expired");
   });
 });
 
@@ -251,5 +262,28 @@ describe("admin.resetChain", () => {
     const after = await status(t);
     expect(after.genesisHash).not.toBe(genesisHash);
     expect(after.mempool.count).toBe(0);
+  });
+
+  test("a reset stopped halfway leaves the chain whole", async () => {
+    const t = await start();
+    await t.mutation(internal.admin.stopJobs, {});
+    await t.mutation(internal.admin.wipe, { table: "outputs" });
+
+    // The watchdog leaves a resetting chain alone, and the admin still
+    // sees it, so the reset can be run again.
+    await t.mutation(internal.mining.watchdog, {});
+    const { chain } = await t.query(api.admin.overview, {
+      serviceKey: SERVICE_KEY,
+    });
+    expect(chain?.paused).toBe(true);
+    expect(await rowCounts(t)).toEqual({
+      chain: 1,
+      mempoolTotals: 1,
+      round: 1,
+      traffic: 1,
+    });
+
+    await t.action(api.admin.resetChain, { serviceKey: SERVICE_KEY });
+    expect((await status(t)).paused).toBe(false);
   });
 });

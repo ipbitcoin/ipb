@@ -14,7 +14,7 @@ import {
   getRound,
   getTraffic,
 } from "./lib";
-import { ensureRound, mineBlock, scheduleMiner } from "./mining";
+import { ensureChain, ensureRound, mineBlock, scheduleMiner } from "./mining";
 import { getSettings, settingsPatch } from "./settings";
 import type { Settings } from "./settings";
 import { syncTraffic } from "./traffic";
@@ -161,12 +161,21 @@ export const setPaused = mutation({
   },
 });
 
+/** Tables wiped in batches, possibly across many mutations. */
 const WIPED_TABLES = [
   "blocks",
   "txs",
   "outputs",
   "shares",
   "faucetClaims",
+] as const;
+
+/**
+ * One-row tables, replaced together by `restart`: a reset that stops
+ * halfway leaves the chain whole and resettable, never a chain row without
+ * its round.
+ */
+const SINGLETON_TABLES = [
   "round",
   "mempoolTotals",
   "traffic",
@@ -178,15 +187,7 @@ export const stopJobs = internalMutation({
   handler: async (ctx) => {
     const chain = await getChain(ctx);
     if (chain) {
-      // A chain row from before the round split may still hold the jobs.
-      await cancelJob(ctx, chain.minerJob);
-      await cancelJob(ctx, chain.trafficJob);
-      await ctx.db.patch(chain._id, {
-        minerJob: undefined,
-        paused: true,
-        resetting: true,
-        trafficJob: undefined,
-      });
+      await ctx.db.patch(chain._id, { paused: true, resetting: true });
     }
     const round = await getRound(ctx);
     if (round) {
@@ -214,10 +215,16 @@ export const wipe = internalMutation({
   },
 });
 
+/** Swaps the old chain's rows for a new genesis in one transaction. */
 export const restart = internalMutation({
   args: {},
   handler: async (ctx) => {
-    await ensureRound(ctx);
+    for (const table of SINGLETON_TABLES) {
+      for (const row of await ctx.db.query(table).take(10)) {
+        await ctx.db.delete(row._id);
+      }
+    }
+    await ensureChain(ctx);
     await syncTraffic(ctx);
   },
 });
