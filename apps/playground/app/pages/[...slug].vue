@@ -78,6 +78,17 @@
               >
                 <MinerApp />
               </PlayPanel>
+              <PlayDesktopWindow
+                v-else-if="app === 'sparrow'"
+                id="window-sparrow"
+                app="sparrow"
+                :name="t('apps.sparrow.name')"
+                title="Sparrow 2.3.1"
+                class="flex-1"
+                @close="closeApp('sparrow')"
+              >
+                <SparrowApp />
+              </PlayDesktopWindow>
               <PlayBrowserFrame
                 v-else
                 id="window-mempool"
@@ -143,6 +154,20 @@
           :path="mempoolPath"
           @navigate="openExplorer"
         />
+        <!-- Sparrow is a desktop app: on a phone it keeps its width and
+             scrolls sideways. -->
+        <div v-else-if="routeApp === 'sparrow'" class="flex h-full flex-col">
+          <p
+            class="shrink-0 border-b border-black/6 bg-brand-soft px-4 py-2 text-[13px] text-[#8a5300]"
+          >
+            {{ t("sparrow.desktopOnly") }}
+          </p>
+          <div class="min-h-0 flex-1 overflow-x-auto">
+            <div class="h-full min-w-[860px]">
+              <SparrowApp />
+            </div>
+          </div>
+        </div>
         <FaucetApp v-else-if="routeApp === 'faucet'" class="mx-auto max-w-xl" />
         <MinerApp v-else class="mx-auto max-w-xl" />
       </div>
@@ -273,6 +298,9 @@ const layout = computed(() => {
     }
     if (first === "mempool") {
       return "minmax(420px, 1fr)";
+    }
+    if (first === "sparrow") {
+      return "minmax(1000px, 1.4fr)";
     }
     return isOpen("mempool")
       ? "clamp(320px, 26vw, 380px)"

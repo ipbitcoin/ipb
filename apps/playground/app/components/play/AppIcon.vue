@@ -11,6 +11,14 @@
       draggable="false"
       class="size-full select-none"
     />
+    <!-- Sparrow's own app icon (Apache-2.0). -->
+    <img
+      v-else-if="app === 'sparrow'"
+      src="/apps/sparrow.png"
+      alt=""
+      draggable="false"
+      class="size-full bg-white select-none"
+    />
     <!-- mempool's own mark. -->
     <MempoolLogo v-else-if="app === 'mempool'" mark-only class="size-full" />
     <!-- Faucet: a tap with a coin falling from it, in the institute's orange. -->

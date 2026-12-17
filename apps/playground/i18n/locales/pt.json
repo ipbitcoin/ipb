@@ -4,6 +4,10 @@
       "name": "BlueWallet",
       "description": "A carteira móvel de código aberto. Crie carteiras, receba, envie, aumente taxas."
     },
+    "sparrow": {
+      "name": "Sparrow",
+      "description": "A carteira de computador de código aberto. Palavras-semente, UTXOs, controlo de moedas e PSBTs."
+    },
     "mempool": {
       "name": "mempool",
       "description": "O explorador de blocos de código aberto. Siga transações até aos blocos."

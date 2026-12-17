@@ -1,0 +1,503 @@
+/*
+ * The Sparrow clone: Sparrow's own styles (Apache-2.0) on JavaFX's Modena
+ * look, which every Sparrow control inherits. Class names start with sp-.
+ */
+
+@layer components {
+  .sparrow {
+    --sp-bg: #f4f4f4;
+    --sp-inner: #ffffff;
+    --sp-alt: #f9f9f9;
+    --sp-text: #333333;
+    --sp-muted: #a0a1a7;
+    --sp-accent: #0096c9;
+    --sp-focus: #039ed3;
+    --sp-border: #b5b5b5;
+    --sp-box-border: #c8c8c8;
+    --sp-field-border: #bdbdbd;
+    --sp-link: #1e88cf;
+    --sp-menu: #3da0e3;
+    --sp-menu-selected: #1b7aba;
+    --sp-red: rgb(202 18 67);
+    --sp-green: rgb(80 161 79);
+    --sp-gold: rgb(238 210 2);
+    --scrollbar-thumb: oklch(0 0 0 / 0.28);
+    font-family: var(--font-system);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--sp-text);
+    background-color: var(--sp-bg);
+    -webkit-font-smoothing: auto;
+  }
+
+  .sp-mono {
+    font-family: "Fragment Mono", var(--font-mono);
+    font-size: 13px;
+    font-variant-ligatures: none;
+  }
+
+  /* Buttons: Modena's raised gradient, with the default button in blue. */
+  .sp-btn {
+    display: inline-flex;
+    min-height: 25px;
+    flex-shrink: 0;
+    cursor: default;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #b3b3b3;
+    border-bottom-color: #a5a5a5;
+    border-radius: 3px;
+    background-image: linear-gradient(to bottom, #fcfcfc, #e6e6e6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85);
+    padding: 0 9px;
+    color: var(--sp-text);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .sp-btn:hover:not(:disabled) {
+    background-image: linear-gradient(to bottom, #ffffff, #efefef);
+  }
+
+  .sp-btn:active:not(:disabled),
+  .sp-btn[aria-pressed="true"],
+  .sp-btn[aria-checked="true"],
+  .sp-btn[aria-expanded="true"] {
+    background-image: linear-gradient(to bottom, #d4d4d4, #e2e2e2);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+
+  .sp-btn:focus-visible,
+  .sp-input:focus,
+  .sp-select:focus-visible,
+  .sp-check:focus-visible {
+    border-color: var(--sp-focus);
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--sp-focus),
+      0 0 0 3px rgb(3 158 211 / 0.18);
+  }
+
+  .sp-btn:disabled {
+    opacity: 0.4;
+  }
+
+  .sp-btn-default {
+    border-color: #7aa3b7;
+    border-bottom-color: #6b93a6;
+    background-image: linear-gradient(to bottom, #cfe9f5, #a3d2e7);
+  }
+
+  .sp-btn-default:hover:not(:disabled) {
+    background-image: linear-gradient(to bottom, #dbeff8, #b2d9ec);
+  }
+
+  .sp-btn-default:active:not(:disabled) {
+    background-image: linear-gradient(to bottom, #96c6dc, #a9d3e6);
+  }
+
+  /* Big icon-over-label buttons, as for keystore sources and signing. */
+  .sp-btn-tall {
+    flex-direction: column;
+    gap: 6px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Segmented buttons: one group, rounded at its ends. */
+  .sp-segmented {
+    display: inline-flex;
+  }
+
+  .sp-segmented > .sp-btn {
+    border-radius: 0;
+  }
+
+  .sp-segmented > .sp-btn + .sp-btn {
+    margin-left: -1px;
+  }
+
+  .sp-segmented > .sp-btn:first-child {
+    border-radius: 3px 0 0 3px;
+  }
+
+  .sp-segmented > .sp-btn:last-child {
+    border-radius: 0 3px 3px 0;
+  }
+
+  .sp-segmented > .sp-btn:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Text fields, with Modena's faint inner shadow along the top. */
+  .sp-input {
+    min-height: 25px;
+    min-width: 0;
+    border: 1px solid var(--sp-field-border);
+    border-radius: 3px;
+    background-color: var(--sp-inner);
+    background-image: linear-gradient(to bottom, #e6e6e6, #ffffff 4px);
+    padding: 2px 7px;
+    color: #000;
+  }
+
+  .sp-input::placeholder {
+    color: #a3a3a3;
+  }
+
+  .sp-input:read-only {
+    color: #5c5c5c;
+  }
+
+  .sp-input:disabled {
+    opacity: 0.4;
+  }
+
+  .sp-input[aria-invalid="true"] {
+    border-color: var(--sp-red);
+    box-shadow: 0 0 6px rgb(202 18 67 / 0.55);
+  }
+
+  textarea.sp-input {
+    resize: none;
+    padding: 4px 7px;
+  }
+
+  /* Combo boxes, drawn as Modena's button with an arrow. */
+  .sp-select {
+    min-height: 25px;
+    appearance: none;
+    border: 1px solid #b3b3b3;
+    border-bottom-color: #a5a5a5;
+    border-radius: 3px;
+    background-color: transparent;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23333'/%3E%3C/svg%3E"),
+      linear-gradient(to bottom, #fcfcfc, #e6e6e6);
+    background-position:
+      right 8px center,
+      0 0;
+    background-repeat: no-repeat;
+    padding: 0 26px 0 8px;
+    color: var(--sp-text);
+  }
+
+  .sp-select:disabled {
+    opacity: 0.4;
+  }
+
+  .sp-check {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--sp-accent);
+  }
+
+  .sp-link {
+    cursor: pointer;
+    color: var(--sp-link);
+  }
+
+  .sp-link:hover {
+    text-decoration: underline;
+  }
+
+  .sp-link:focus-visible {
+    border-radius: 2px;
+    outline: 1px solid var(--sp-focus);
+    outline-offset: 1px;
+  }
+
+  /* Forms: a legend over rows of a fixed-width label and its input. */
+  .sp-legend {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--sp-text);
+  }
+
+  .sp-field {
+    display: flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 5px;
+  }
+
+  .sp-field > .sp-label {
+    width: var(--sp-label-width, 110px);
+    flex-shrink: 0;
+  }
+
+  .sp-separator {
+    height: 1px;
+    border-top: 1px solid #d0d0d0;
+    border-bottom: 1px solid #fff;
+  }
+
+  /* The wallet's blue function menu, down the left. */
+  .sp-list-menu {
+    display: flex;
+    width: 180px;
+    flex-shrink: 0;
+    flex-direction: column;
+    background-color: var(--sp-menu);
+  }
+
+  .sp-list-item {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 56px;
+    cursor: default;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: var(--sp-menu);
+    color: #fff;
+    text-align: center;
+  }
+
+  .sp-list-item:hover:not(:disabled, [aria-checked="true"]) {
+    background-image: linear-gradient(to right, #3da0e3, #63b3e9);
+  }
+
+  .sp-list-item[aria-checked="true"],
+  .sp-list-item[aria-selected="true"] {
+    background-image: linear-gradient(
+      to right,
+      #3da0e3,
+      var(--sp-menu-selected)
+    );
+  }
+
+  .sp-list-item:disabled {
+    background-color: var(--sp-muted);
+    background-image: none;
+  }
+
+  .sp-list-item:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+  }
+
+  /* Tables and tree tables. */
+  .sp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  .sp-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 24px;
+    border-right: 1px solid #c8c8c8;
+    border-bottom: 1px solid #c8c8c8;
+    background-image: linear-gradient(to bottom, #fafafa, #e3e3e3);
+    padding: 0 6px;
+    font-weight: 400;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .sp-table th:last-child {
+    border-right: 0;
+  }
+
+  .sp-table td {
+    height: 24px;
+    overflow: hidden;
+    border-right: 1px solid transparent;
+    padding: 0 6px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .sp-table tbody tr:nth-child(even) {
+    background-color: var(--sp-alt);
+  }
+
+  .sp-table tbody tr[aria-selected="true"] {
+    background-color: #d3d3d3;
+  }
+
+  .sp-table:focus-within tbody tr[aria-selected="true"] {
+    background-color: var(--sp-accent);
+    color: #fff;
+  }
+
+  .sp-table:focus-within tbody tr[aria-selected="true"] .sp-negative {
+    color: #fff;
+  }
+
+  .sp-table-box {
+    overflow: auto;
+    border: 1px solid var(--sp-box-border);
+    background-color: var(--sp-inner);
+  }
+
+  .sp-table-box:focus-within {
+    border-color: var(--sp-focus);
+  }
+
+  .sp-negative {
+    color: var(--sp-red);
+  }
+
+  /* Menus: the bar, and the popups it and right clicks open. */
+  .sp-menubar {
+    display: flex;
+    height: 26px;
+    flex-shrink: 0;
+    align-items: stretch;
+    border-bottom: 1px solid #c8c8c8;
+    background-image: linear-gradient(to bottom, #f9f9f9, #e7e7e7);
+    padding: 0 2px;
+  }
+
+  .sp-menubar-item {
+    cursor: default;
+    padding: 0 9px;
+  }
+
+  .sp-menubar-item[data-state="open"],
+  .sp-menubar-item[data-highlighted] {
+    background-color: var(--sp-accent);
+    color: #fff;
+    outline: none;
+  }
+
+  .sp-menu {
+    z-index: 60;
+    min-width: 200px;
+    border: 1px solid #a8a8a8;
+    background-color: #fafafa;
+    padding: 4px 0;
+    color: var(--sp-text);
+    font-family: var(--font-system);
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+  }
+
+  .sp-menu-item {
+    display: flex;
+    min-height: 23px;
+    cursor: default;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px 0 24px;
+    outline: none;
+    user-select: none;
+  }
+
+  .sp-menu-item[data-highlighted] {
+    background-color: var(--sp-accent);
+    color: #fff;
+  }
+
+  .sp-menu-item[data-disabled] {
+    color: #a7a7a7;
+  }
+
+  .sp-menu-item[data-highlighted] .sp-menu-shortcut {
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .sp-menu-shortcut {
+    margin-left: auto;
+    color: #8a8a8a;
+    font-size: 12px;
+  }
+
+  .sp-menu-separator {
+    height: 1px;
+    margin: 4px 0;
+    background-color: #d6d6d6;
+  }
+
+  /* Hex and scripts, in Sparrow's colours. */
+  .sp-c0 {
+    color: #ca1243;
+  }
+
+  .sp-c3 {
+    color: #50a14f;
+  }
+
+  .sp-c4 {
+    color: #0184bc;
+  }
+
+  .sp-c5 {
+    color: #4078f2;
+  }
+
+  .sp-c6 {
+    color: #a626a4;
+  }
+
+  .sp-c7 {
+    color: #986801;
+  }
+
+  .sp-c8 {
+    color: #000;
+  }
+
+  /* Sliders: a sunken track and a raised thumb. */
+  .sp-slider {
+    height: 18px;
+    width: 100%;
+    appearance: none;
+    background: transparent;
+  }
+
+  .sp-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border: 1px solid #b0b0b0;
+    border-radius: 3px;
+    background-image: linear-gradient(to bottom, #dcdcdc, #f2f2f2);
+  }
+
+  .sp-slider::-moz-range-track {
+    height: 6px;
+    border: 1px solid #b0b0b0;
+    border-radius: 3px;
+    background-image: linear-gradient(to bottom, #dcdcdc, #f2f2f2);
+  }
+
+  .sp-slider::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    appearance: none;
+    border: 1px solid #9a9a9a;
+    border-radius: 50%;
+    background-image: linear-gradient(to bottom, #fdfdfd, #dcdcdc);
+  }
+
+  .sp-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #9a9a9a;
+    border-radius: 50%;
+    background-image: linear-gradient(to bottom, #fdfdfd, #dcdcdc);
+  }
+
+  .sp-slider:focus-visible {
+    outline: none;
+  }
+
+  .sp-slider:focus-visible::-webkit-slider-thumb {
+    border-color: var(--sp-focus);
+    box-shadow: 0 0 0 2px rgb(3 158 211 / 0.3);
+  }
+
+  .sp-slider:focus-visible::-moz-range-thumb {
+    border-color: var(--sp-focus);
+    box-shadow: 0 0 0 2px rgb(3 158 211 / 0.3);
+  }
+}

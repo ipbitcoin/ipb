@@ -1,0 +1,17 @@
+{
+  "sparrow": {
+    "reset": "The playground was reset. Balances start over on a new chain.",
+    "dismiss": "Dismiss",
+    "server": "playground.institutobitcoin.pt",
+    "serverNote": "In the playground, Sparrow connects to the play network's own server. Wallets here never touch real bitcoin.",
+    "passwordHint": "The password encrypts the seed words in this browser. Without it, the wallet can't be opened again: there is no way to recover it.",
+    "about": "This is a clone of Sparrow Wallet for learning, on the playground's play network. Sparrow itself is free software by Craig Raw, under the Apache 2.0 license.",
+    "welcome": "In the playground, Sparrow is always connected to the play network: no coins here are real. The toggle in the status bar takes it offline and back.",
+    "unavailable": "Not available in the playground",
+    "realSeed": "Never type the seed words of a real wallet here.",
+    "desktopOnly": "Sparrow is a desktop app and works best on a larger screen. Scroll sideways to see all of it.",
+    "singleSig": "The playground supports single signature wallets",
+    "segwitOnly": "The playground supports Native Segwit wallets",
+    "watchHint": "Paste the account's zpub or xpub (m/84'/0'/0') to watch its coins. The master fingerprint can be any value, or 00000000."
+  }
+}

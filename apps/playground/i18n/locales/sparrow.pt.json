@@ -1,0 +1,17 @@
+{
+  "sparrow": {
+    "reset": "O playground foi reiniciado. Os saldos recomeçam numa nova cadeia.",
+    "dismiss": "Fechar",
+    "server": "playground.institutobitcoin.pt",
+    "serverNote": "No playground, a Sparrow liga-se ao servidor da própria rede de jogo. As carteiras daqui nunca tocam em bitcoin real.",
+    "passwordHint": "A palavra-passe cifra as palavras-semente neste navegador. Sem ela, a carteira não volta a abrir: não há forma de a recuperar.",
+    "about": "Isto é um clone da Sparrow Wallet para aprender, na rede de jogo do playground. A Sparrow é software livre de Craig Raw, com licença Apache 2.0.",
+    "welcome": "No playground, a Sparrow está sempre ligada à rede de jogo: nenhuma moeda aqui é real. O interruptor na barra de estado desliga-a e volta a ligá-la.",
+    "unavailable": "Não disponível no playground",
+    "realSeed": "Nunca introduza aqui as palavras-semente de uma carteira real.",
+    "desktopOnly": "A Sparrow é uma app de computador e funciona melhor num ecrã maior. Deslize para o lado para a ver toda.",
+    "singleSig": "O playground suporta carteiras de assinatura única",
+    "segwitOnly": "O playground suporta carteiras Native Segwit",
+    "watchHint": "Cole o zpub ou xpub da conta (m/84'/0'/0') para seguir as moedas. A impressão digital mestre pode ser qualquer valor, ou 00000000."
+  }
+}
