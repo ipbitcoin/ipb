@@ -117,7 +117,9 @@ export function createWalletView(options: {
   watch(
     [sync.data, () => options.live?.() ?? true],
     ([data, live]) => {
-      if (live) {
+      // Offline keeps the last result, but a wallet opened offline still
+      // gets its first one: Sparrow would load it from its wallet file.
+      if (live || shown.value === undefined) {
         shown.value = data;
       }
     },

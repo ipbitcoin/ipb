@@ -291,7 +291,10 @@
 </template>
 
 <script setup lang="ts">
-import { addressKind } from "@ipb/playground-backend/shared/address";
+import {
+  addressKind,
+  normalizeAddress,
+} from "@ipb/playground-backend/shared/address";
 
 import type { SendForm } from "~/composables/useSparrow";
 import type { SparrowRuntime } from "~/composables/useSparrowWallets";
@@ -299,6 +302,7 @@ import {
   createPsbt,
   formatAmount,
   parseAmount,
+  parseUriAmount,
   planSpend,
   TARGET_BLOCKS,
   targetFeeRate,
@@ -333,6 +337,19 @@ watchEffect(() => {
 });
 const form = computed(() => sparrow.sends.value[props.wallet.id]);
 const format = computed(() => store.value.sparrow.unitFormat);
+
+// Typed amounts are kept as typed: when View → Unit Format changes, they
+// are rewritten in the new format so they keep their value.
+watch(format, (next, previous) => {
+  for (const entry of form.value?.payments ?? []) {
+    const value = entry.amount.trim()
+      ? parseAmount(entry.amount, entry.unit, previous)
+      : null;
+    if (value !== null) {
+      entry.amount = formatAmount(value, entry.unit, next);
+    }
+  }
+});
 const unit = computed(() => unitFor(props.wallet.balance.value));
 
 const active = ref(0);
@@ -370,7 +387,7 @@ function readUri() {
   const params = new URLSearchParams(query);
   current.address = path;
   const btc = params.get("amount");
-  const sats = btc ? parseAmount(btc, "btc", "dot") : null;
+  const sats = btc ? parseUriAmount(btc) : null;
   if (sats !== null) {
     current.max = false;
     current.amount = formatAmount(sats, current.unit, format.value);
@@ -530,42 +547,43 @@ const extraCoins = computed(() => {
   );
 });
 
-function plannedWith(maxPlaceholder: boolean) {
+/**
+ * The plan for the form's payments. With `forMax`, payments not filled
+ * in yet are left out, so Max can show what it would send; `included`
+ * maps the plan's outputs back to the form's payments.
+ */
+function plannedWith(forMax: boolean) {
   const current = form.value;
   if (!current) {
     return null;
   }
   const payments: Payment[] = [];
-  for (const entry of current.payments) {
-    const address = entry.address.trim();
-    if (!address) {
-      return null;
-    }
-    if (entry.max) {
-      payments.push({ address, amount: "max" });
-      continue;
-    }
-    const value = amountOf(entry);
-    if (value === null) {
-      if (maxPlaceholder) {
+  const included: number[] = [];
+  for (const [index, entry] of current.payments.entries()) {
+    const address = normalizeAddress(entry.address);
+    const value = entry.max ? "max" : amountOf(entry);
+    if (!address || value === null) {
+      if (forMax) {
         continue;
       }
       return null;
     }
     payments.push({ address, amount: value });
+    included.push(index);
   }
-  return planSpend({
+  const result = planSpend({
     changeAddress: props.wallet.changeAddress.value,
     coins: extraCoins.value,
     fee: current.fee,
     feeRate: chosenRate.value,
     payments,
-    replacedFee: current.replacing?.fee,
+    replaced: current.replacing,
     required: requiredCoins.value,
   });
+  return { included, result };
 }
 
-const outcome = computed(() => plannedWith(false));
+const outcome = computed(() => plannedWith(false)?.result ?? null);
 const plan = computed(() =>
   outcome.value && typeof outcome.value !== "string" ? outcome.value : null
 );
@@ -573,10 +591,12 @@ const plan = computed(() =>
 /** What Max sends, shown in its amount field. */
 const maxValue = computed(() => {
   const index = form.value?.payments.findIndex((entry) => entry.max) ?? -1;
-  const result = index >= 0 ? plannedWith(true) : null;
-  return result && typeof result !== "string"
-    ? (result.outputs[index]?.value ?? null)
-    : null;
+  const planned = index === -1 ? null : plannedWith(true);
+  if (!planned || typeof planned.result === "string") {
+    return null;
+  }
+  const output = planned.included.indexOf(index);
+  return planned.result.outputs[output]?.value ?? null;
 });
 const maxAmountText = computed(() =>
   maxValue.value === null || !payment.value
@@ -639,9 +659,11 @@ function toggleMax() {
   if (!current) {
     return;
   }
+  // Turning Max off keeps the amount it showed, read before it changes.
+  const shown = maxValue.value;
   current.max = !current.max;
-  if (!current.max && maxValue.value !== null) {
-    current.amount = formatAmount(maxValue.value, current.unit, format.value);
+  if (!current.max && shown !== null) {
+    current.amount = formatAmount(shown, current.unit, format.value);
   }
 }
 
@@ -675,6 +697,9 @@ const problem = computed(() => {
   if (replaced.value && !replaced.value.pending) {
     return "The transaction to replace has confirmed";
   }
+  if (replaced.value && !replaced.value.replaceable) {
+    return "The transaction to replace has been spent by another, which it would also replace";
+  }
   if (!props.wallet.loaded.value) {
     return "Loading wallet...";
   }
@@ -706,7 +731,7 @@ const canCreate = computed(
   () =>
     plan.value !== null &&
     !labelsMissing.value &&
-    !(form.value?.replacing && !replaced.value?.pending)
+    !(form.value?.replacing && !replaced.value?.replaceable)
 );
 
 const createHint = computed(() =>
@@ -721,7 +746,7 @@ const diagram = computed(() => {
   const labels = props.wallet.stored.value?.labels ?? {};
   const paymentLabel = new Map(
     (form.value?.payments ?? []).map((entry) => [
-      entry.address.trim(),
+      normalizeAddress(entry.address),
       entry.label,
     ])
   );
@@ -770,7 +795,7 @@ function create() {
   }
   const labels: Record<string, string> = {};
   for (const entry of form.value?.payments ?? []) {
-    labels[entry.address.trim()] = entry.label.trim();
+    labels[normalizeAddress(entry.address)] = entry.label.trim();
   }
   const psbt = createPsbt(
     account,
@@ -780,6 +805,7 @@ function create() {
   );
   openTransaction({
     finalized: false,
+    fromSend: true,
     labels,
     name: form.value?.payments[0]?.label.trim() || stored.name,
     psbt,

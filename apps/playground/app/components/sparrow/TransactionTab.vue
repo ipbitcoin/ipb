@@ -251,7 +251,8 @@
                 <button
                   type="button"
                   class="sp-btn sp-btn-default"
-                  :disabled="broadcasting"
+                  :disabled="broadcasting || !online"
+                  :title="online ? undefined : 'Disconnected from the server'"
                   @click="broadcast"
                 >
                   <SparrowIcon name="broadcast" class="text-[11px]" />
@@ -385,11 +386,14 @@
 import { api } from "@ipb/playground-backend/api";
 import { base64, hex } from "@scure/base";
 import { Transaction } from "@scure/btc-signer";
+import english from "~~/i18n/locales/en.json";
 
 import {
   DERIVATION,
   finalizePsbt,
   hexSegments,
+  mergePsbt,
+  psbtFingerprints,
   readPsbt,
   scriptOf,
   signingAccount,
@@ -399,7 +403,6 @@ import type { HexSegment } from "~/utils/sparrow";
 import type { SparrowGlyph } from "~/utils/sparrowGlyphs";
 
 const props = defineProps<{ tabId: string }>();
-const { t } = useI18n();
 const store = usePlaygroundStore();
 const sparrow = useSparrow();
 const { unlock } = useSparrowActions();
@@ -424,23 +427,17 @@ const tab = computed(() =>
   sparrow.txTabs.value.find((entry) => entry.id === props.tabId)
 );
 
+/** Sparrow speaks English whatever the site's language: the node's
+ * refusals come from the English messages, always loaded with it. */
+const ERRORS: Record<string, string> = english.errors;
+
 // Signing wallets: open ones whose keys the PSBT's inputs name.
 const signers = computed(() => {
   const psbt = tab.value?.psbt;
   if (!psbt) {
     return [];
   }
-  let fingerprints = new Set<string>();
-  try {
-    const tx = Transaction.fromPSBT(base64.decode(psbt));
-    for (let index = 0; index < tx.inputsLength; index += 1) {
-      for (const [, origin] of tx.getInput(index).bip32Derivation ?? []) {
-        fingerprints.add(origin.fingerprint.toString(16).padStart(8, "0"));
-      }
-    }
-  } catch {
-    fingerprints = new Set();
-  }
+  const fingerprints = psbtFingerprints(psbt);
   return store.value.sparrow.wallets.filter(
     (wallet) =>
       store.value.sparrow.open.includes(wallet.id) &&
@@ -750,7 +747,8 @@ function download(
   link.href = URL.createObjectURL(new Blob([data], { type }));
   link.download = name;
   link.click();
-  URL.revokeObjectURL(link.href);
+  // Some browsers cancel a download whose URL goes away at once.
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 const fileName = computed(() =>
@@ -774,23 +772,26 @@ function saveFinal() {
 }
 
 /** Takes in a PSBT for the same transaction, as signed elsewhere. */
-async function usePsbt(text: string | null) {
+async function takePsbt(text: string | null) {
   const value = text?.trim().replaceAll(/\s+/g, "") ?? "";
   const current = tab.value;
   if (!value || !current?.psbt) {
     return;
   }
+  let merged: string | null = null;
   try {
-    const incoming = /^[0-9a-f]+$/i.test(value)
-      ? hex.decode(value.toLowerCase())
-      : base64.decode(value);
-    const next = Transaction.fromPSBT(incoming);
-    const known = Transaction.fromPSBT(base64.decode(current.psbt));
-    if (next.id !== known.id) {
-      throw new Error("Different transaction");
-    }
-    current.psbt = base64.encode(next.toPSBT());
+    merged = mergePsbt(
+      current.psbt,
+      /^[0-9a-f]+$/i.test(value)
+        ? hex.decode(value.toLowerCase())
+        : base64.decode(value)
+    );
   } catch {
+    merged = null;
+  }
+  if (merged) {
+    current.psbt = merged;
+  } else {
     await sparrow.dialogs.alert.open({
       header: "Invalid PSBT",
       kind: "error",
@@ -801,7 +802,7 @@ async function usePsbt(text: string | null) {
 }
 
 async function loadPsbt() {
-  await usePsbt(
+  await takePsbt(
     await sparrow.dialogs.text.open({
       editable: true,
       header: "Paste the PSBT, in base64 or hex:",
@@ -812,7 +813,7 @@ async function loadPsbt() {
 }
 
 async function scanPsbt() {
-  await usePsbt(await sparrow.dialogs.scan.open(null));
+  await takePsbt(await sparrow.dialogs.scan.open(null));
 }
 
 const signing = ref(false);
@@ -842,12 +843,20 @@ async function sign() {
         wallet.keystore.fingerprint
       );
     }
+  } catch {
+    await sparrow.dialogs.alert.open({
+      header: "Could not sign transaction",
+      kind: "error",
+      text: "The wallet's keys don't match the inputs this PSBT asks it to sign.",
+      title: "Sign",
+    });
   } finally {
     signing.value = false;
   }
 }
 
 const broadcasting = ref(false);
+const online = computed(() => store.value.sparrow.online);
 
 async function broadcast() {
   const current = tab.value;
@@ -863,7 +872,7 @@ async function broadcast() {
     await sparrow.dialogs.alert.open({
       header: "Error broadcasting transaction",
       kind: "error",
-      text: t(`errors.${errorCode(error)}`, {}, { locale: "en" }),
+      text: ERRORS[errorCode(error)] ?? ERRORS.unknown ?? "",
       title: "Broadcast Error",
     });
     return;
@@ -878,7 +887,7 @@ async function broadcast() {
   if (wallet && label) {
     wallet.labels = { ...wallet.labels, [done.txid]: label };
   }
-  if (current.walletId) {
+  if (current.walletId && current.fromSend) {
     sparrow.clearSend(current.walletId);
     sparrow.showFunction(current.walletId, "transactions");
   }

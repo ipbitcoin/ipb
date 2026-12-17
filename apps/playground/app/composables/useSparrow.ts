@@ -30,6 +30,8 @@ export interface TxTab {
   txid: string | null;
   /** A PSBT from the Send tab shows "Finalize Transaction for Signing" first. */
   finalized: boolean;
+  /** Made on the Send tab: broadcasting it clears that wallet's form. */
+  fromSend: boolean;
   /** The label its payments get once broadcast, by output address. */
   labels: Record<string, string>;
 }
@@ -91,9 +93,10 @@ function createPrompt<Props, Result>() {
   const current = shallowRef<Prompt<Props, Result> | null>(null);
   function open(props: Props): Promise<Result | null> {
     current.value?.resolve(null);
-    const { promise, resolve } = Promise.withResolvers<Result | null>();
-    current.value = { props, resolve };
-    return promise;
+    // oxlint-disable-next-line promise/avoid-new -- a dialog settles when its answer comes in, not from another promise.
+    return new Promise((resolve) => {
+      current.value = { props, resolve };
+    });
   }
   function close(result: Result | null) {
     const prompt = current.value;
@@ -167,6 +170,24 @@ function create() {
     return sends.value[walletId] ?? form;
   }
 
+  /** Forgets what this session held for a wallet: its forms and views. */
+  function forgetWallet(walletId: string) {
+    const without = <Value>(record: Record<string, Value>) =>
+      Object.fromEntries(
+        Object.entries(record).filter(([id]) => id !== walletId)
+      );
+    sends.value = without(sends.value);
+    functions.value = without(functions.value);
+    receiveIndex.value = without(receiveIndex.value);
+  }
+
+  /** After a chain reset, nothing from the old chain is worth keeping. */
+  function resetSession() {
+    sends.value = {};
+    receiveIndex.value = {};
+    txTabs.value = [];
+  }
+
   function clearSend(walletId: string) {
     sends.value = Object.fromEntries(
       Object.entries(sends.value).filter(([id]) => id !== walletId)
@@ -194,10 +215,12 @@ function create() {
     clearSend,
     dialogs,
     drafts,
+    forgetWallet,
     functionOf,
     notices,
     notify,
     receiveIndex,
+    resetSession,
     selected,
     sendForm,
     sends,

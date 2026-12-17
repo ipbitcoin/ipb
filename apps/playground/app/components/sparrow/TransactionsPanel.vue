@@ -411,7 +411,9 @@ function replace(tx: WalletTx, mode: "bump" | "cancel") {
 }
 
 function exportCsv() {
-  const quote = (value: string) => `"${value.replaceAll('"', '""')}"`;
+  // Quoted, and a leading = + - @ defused so spreadsheets don't run it.
+  const quote = (value: string) =>
+    `"${value.replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`;
   const lines = [
     "Date (UTC),Label,Value,Balance,Fee,Txid",
     ...rows.value.map((row) =>
@@ -430,6 +432,7 @@ function exportCsv() {
   link.href = URL.createObjectURL(blob);
   link.download = `${props.wallet.stored.value?.name ?? "wallet"}-transactions.csv`;
   link.click();
-  URL.revokeObjectURL(link.href);
+  // Some browsers cancel a download whose URL goes away at once.
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 </script>

@@ -133,7 +133,11 @@ function readKeystore(value: unknown): SparrowKeystore | null {
   const { seed, sealed } = value;
   return {
     derivation: text(value.derivation, "m/84'/0'/0'"),
-    fingerprint: text(value.fingerprint, "00000000"),
+    fingerprint:
+      typeof value.fingerprint === "string" &&
+      /^[0-9a-f]{8}$/.test(value.fingerprint)
+        ? value.fingerprint
+        : "00000000",
     label: text(value.label, "Keystore 1"),
     sealed:
       isRecord(sealed) &&
@@ -172,9 +176,19 @@ function readSparrowWallet(value: unknown): SparrowWallet | null {
 
 function readSparrow(value: unknown): PlaygroundState["sparrow"] {
   const sparrow = isRecord(value) ? value : {};
-  const wallets = Array.isArray(sparrow.wallets)
-    ? sparrow.wallets.flatMap((wallet) => readSparrowWallet(wallet) ?? [])
-    : [];
+  const seen = new Set<string>();
+  // One wallet per id: tabs and runtimes are keyed by it.
+  const wallets = (
+    Array.isArray(sparrow.wallets)
+      ? sparrow.wallets.flatMap((wallet) => readSparrowWallet(wallet) ?? [])
+      : []
+  ).filter((wallet) => {
+    if (seen.has(wallet.id)) {
+      return false;
+    }
+    seen.add(wallet.id);
+    return true;
+  });
   const ids = new Set(wallets.map((wallet) => wallet.id));
   const { unit, unitFormat } = sparrow;
   return {
@@ -182,7 +196,7 @@ function readSparrow(value: unknown): PlaygroundState["sparrow"] {
     hideAmounts: sparrow.hideAmounts === true,
     introduced: sparrow.introduced === true,
     online: sparrow.online !== false,
-    open: texts(sparrow.open).filter((id) => ids.has(id)),
+    open: [...new Set(texts(sparrow.open))].filter((id) => ids.has(id)),
     unit: unit === "btc" || unit === "sats" ? unit : "auto",
     unitFormat:
       unitFormat === "comma" || unitFormat === "space" ? unitFormat : "dot",

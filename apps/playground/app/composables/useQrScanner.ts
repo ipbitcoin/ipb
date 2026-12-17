@@ -39,7 +39,13 @@ export function useQrScanner(
       return;
     }
     video.value.srcObject = stream;
-    await video.value.play();
+    try {
+      await video.value.play();
+    } catch {
+      stop();
+      problem.value = "unsupported";
+      return;
+    }
     const { default: jsQR } = await import("jsqr");
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", { willReadFrequently: true });

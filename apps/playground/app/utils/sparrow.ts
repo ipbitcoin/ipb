@@ -6,7 +6,10 @@ import {
   scriptAddress,
 } from "@ipb/playground-backend/shared/address";
 import type { ScriptKind } from "@ipb/playground-backend/shared/address";
-import { INCREMENTAL_RELAY_FEE_RATE } from "@ipb/playground-backend/shared/policy";
+import {
+  INCREMENTAL_RELAY_FEE_RATE,
+  MIN_RELAY_FEE_RATE,
+} from "@ipb/playground-backend/shared/policy";
 import { base64, hex } from "@scure/base";
 import type { HDKey } from "@scure/bip32";
 import { NETWORK, p2wpkh, Transaction } from "@scure/btc-signer";
@@ -282,25 +285,53 @@ export function formatAmount(
   return `${sign}${group(String(whole), separator)}${decimal}${fraction}`;
 }
 
-/** Reads an amount typed in `unit`, or null. */
+/**
+ * Reads an amount typed in `unit`, or null. Group separators are only
+ * taken between groups of three digits before the decimal mark, so "0,5"
+ * in the dot format is refused rather than read as 5.
+ */
 export function parseAmount(
   input: string,
   unit: "btc" | "sats",
   format: SparrowUnitFormat
 ): number | null {
   const { decimal, group: separator } = SEPARATORS[format];
-  const cleaned = input.trim().split(separator).join("").replace(decimal, ".");
-  if (!/^\d*\.?\d*$/.test(cleaned) || cleaned === "" || cleaned === ".") {
+  const [whole = "", fraction, extra] = input.trim().split(decimal);
+  if (extra !== undefined) {
+    return null;
+  }
+  const groups = whole.split(separator);
+  const grouped =
+    groups.length === 1 ||
+    groups.every((part, index) =>
+      index === 0 ? /^\d{1,3}$/.test(part) : /^\d{3}$/.test(part)
+    );
+  const digits = groups.join("");
+  if (
+    !grouped ||
+    !/^\d*$/.test(digits) ||
+    !/^\d*$/.test(fraction ?? "") ||
+    (digits === "" && !fraction)
+  ) {
     return null;
   }
   if (unit === "sats") {
-    return cleaned.includes(".") ? null : Number(cleaned);
+    return fraction === undefined ? Number(digits) : null;
   }
-  const [whole = "0", fraction = ""] = cleaned.split(".");
-  if (fraction.length > 8) {
+  if ((fraction ?? "").length > 8) {
     return null;
   }
-  return Number(whole || "0") * 100_000_000 + Number(fraction.padEnd(8, "0"));
+  return (
+    Number(digits || "0") * 100_000_000 +
+    Number((fraction ?? "").padEnd(8, "0"))
+  );
+}
+
+/** A BIP21 "amount=": BTC with a dot and at most 8 decimals, or null. */
+export function parseUriAmount(input: string): number | null {
+  return /^\d+(\.\d{1,8})?$/.test(input)
+    ? parseAmount(input, "btc", "dot")
+    : null;
 }
 
 // Fees: the rate to confirm within a number of blocks, read from the
@@ -334,8 +365,9 @@ const CHANGE_KIND: ScriptKind = "wpkh";
  * Picks coins for `payments` at `feeRate`. `required` coins are always
  * spent (coins picked in UTXOs, or a replaced transaction's inputs); more
  * come from `coins`, confirmed first, then largest. Change below dust goes
- * to the fee. `fee` fixes the fee instead of the rate; `replacedFee` is
- * what a replaced transaction paid, which a replacement must outbid.
+ * to the fee. `fee` fixes the fee instead of the rate, never below the
+ * relay minimum. `replaced` is what a replaced transaction paid: a
+ * replacement must pay more in total and per vbyte, as the node requires.
  */
 export function planSpend(options: {
   coins: Coin[];
@@ -344,9 +376,9 @@ export function planSpend(options: {
   feeRate: number;
   fee?: number | null;
   changeAddress: string;
-  replacedFee?: number;
+  replaced?: { fee: number; feeRate: number } | null;
 }): Plan | PlanError {
-  const { feeRate, payments, replacedFee } = options;
+  const { feeRate, payments, replaced } = options;
   const kinds: ScriptKind[] = [];
   for (const payment of payments) {
     const kind = addressKind(payment.address);
@@ -361,12 +393,18 @@ export function planSpend(options: {
   if (payments.length === 0) {
     return "invalid-address";
   }
+  // vsize is an upper bound, so a fee that clears these on it clears
+  // them on the signed transaction too.
   const feeFor = (vsize: number) =>
     Math.max(
       options.fee ?? Math.ceil(vsize * feeRate),
-      replacedFee === undefined
-        ? 0
-        : replacedFee + Math.ceil(vsize * INCREMENTAL_RELAY_FEE_RATE) + 1
+      Math.ceil(vsize * MIN_RELAY_FEE_RATE),
+      replaced
+        ? Math.max(
+            replaced.fee + Math.ceil(vsize * INCREMENTAL_RELAY_FEE_RATE) + 1,
+            Math.floor(replaced.feeRate * vsize) + 1
+          )
+        : 0
     );
   const fixed = payments.reduce(
     (sum, payment) => sum + (payment.amount === "max" ? 0 : payment.amount),
@@ -523,6 +561,7 @@ export interface PsbtView {
   bytes: Uint8Array;
 }
 
+/** A key's chain and index under this wallet's m/84'/0'/0', if it is one. */
 function ourPath(
   derivations:
     | [Uint8Array, { fingerprint: number; path: number[] }][]
@@ -531,11 +570,13 @@ function ourPath(
 ): { chain: Chain; index: number } | null {
   const master = Number.parseInt(fingerprint, 16);
   for (const [, origin] of derivations ?? []) {
-    const chain = origin.path[3];
-    const index = origin.path[4];
+    const [purpose, coin, account, chain, index] = origin.path;
     if (
       origin.fingerprint === master &&
       origin.path.length === 5 &&
+      purpose === 84 + HARDENED &&
+      coin === HARDENED &&
+      account === HARDENED &&
       (chain === 0 || chain === 1) &&
       index !== undefined
     ) {
@@ -543,6 +584,42 @@ function ourPath(
     }
   }
   return null;
+}
+
+/** The master fingerprints a PSBT's inputs name; none if it won't parse. */
+export function psbtFingerprints(psbt: string): Set<string> {
+  const found = new Set<string>();
+  try {
+    const tx = Transaction.fromPSBT(base64.decode(psbt));
+    for (let index = 0; index < tx.inputsLength; index += 1) {
+      for (const [, origin] of tx.getInput(index).bip32Derivation ?? []) {
+        found.add(fingerprintHex(origin.fingerprint));
+      }
+    }
+  } catch {
+    found.clear();
+  }
+  return found;
+}
+
+/**
+ * `incoming` merged into `current`, so signatures made elsewhere join the
+ * ones here. Null when it is not a PSBT for the same transaction.
+ */
+export function mergePsbt(
+  current: string,
+  incoming: Uint8Array
+): string | null {
+  try {
+    const known = Transaction.fromPSBT(base64.decode(current));
+    const other = Transaction.fromPSBT(incoming);
+    if (other.id !== known.id) {
+      return null;
+    }
+    return base64.encode(known.combine(other).toPSBT());
+  } catch {
+    return null;
+  }
 }
 
 export function readPsbt(psbt: string, fingerprint: string): PsbtView {

@@ -261,7 +261,7 @@ It is safe to use any valid value (00000000) for Watch Only Wallets."
       <button
         type="button"
         class="sp-btn sp-btn-default min-w-18"
-        :disabled="!canApply"
+        :disabled="!canApply || applying"
         @click="apply"
       >
         Apply
@@ -379,16 +379,9 @@ async function viewSeed() {
   }
 }
 
-async function apply() {
-  const wallet = stored.value;
-  if (wallet) {
-    wallet.keystore.label = label.value.trim();
-    return;
-  }
-  const current = draft.value;
-  if (!current) {
-    return;
-  }
+async function saveDraft(current: NonNullable<typeof draft.value>) {
+  // The draft may be closed while the password dialog is open.
+  const stillOpen = () => drafts.value.some((entry) => entry.id === current.id);
   let seed = current.keystore?.seed ?? null;
   let sealed: Awaited<ReturnType<typeof sealSeed>> | null = null;
   let normalized = current.keystore?.xpub ?? "";
@@ -406,14 +399,19 @@ async function apply() {
       mode: "new",
       wallet: current.name,
     });
-    if (password === null) {
+    if (password === null || !stillOpen()) {
       return;
     }
     if (password) {
       sealed = await sealSeed(seed, password);
       seed = null;
-      sparrow.unlocked.value = [...sparrow.unlocked.value, current.id];
     }
+  }
+  if (!stillOpen()) {
+    return;
+  }
+  if (sealed) {
+    sparrow.unlocked.value = [...sparrow.unlocked.value, current.id];
   }
   const saved: SparrowWallet = {
     changeUsed: 0,
@@ -440,5 +438,26 @@ async function apply() {
   drafts.value = drafts.value.filter((entry) => entry.id !== current.id);
   sparrow.showFunction(current.id, "transactions");
   sparrow.selected.value = current.id;
+}
+
+/** Set while Apply waits on the password and its encryption. */
+const applying = ref(false);
+
+async function apply() {
+  const wallet = stored.value;
+  if (wallet) {
+    wallet.keystore.label = label.value.trim();
+    return;
+  }
+  const current = draft.value;
+  if (!current || applying.value) {
+    return;
+  }
+  applying.value = true;
+  try {
+    await saveDraft(current);
+  } finally {
+    applying.value = false;
+  }
 }
 </script>

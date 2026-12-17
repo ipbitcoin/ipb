@@ -41,8 +41,19 @@ export type SparrowRuntime = ReturnType<typeof createRuntime>;
 
 function create() {
   const store = usePlaygroundStore();
-  // Like Sparrow, only open wallets load and follow the server.
-  return createRuntimes(() => store.value.sparrow.open, createRuntime);
+  const { unlocked } = useSparrow();
+  // Like Sparrow, only open wallets load and follow the server, and a
+  // wallet with a password only once it is unlocked.
+  return createRuntimes(
+    () =>
+      store.value.sparrow.open.filter((id) => {
+        const wallet = store.value.sparrow.wallets.find(
+          (entry) => entry.id === id
+        );
+        return !wallet?.keystore.sealed || unlocked.value.includes(id);
+      }),
+    createRuntime
+  );
 }
 
 let instance: ReturnType<typeof create> | undefined;

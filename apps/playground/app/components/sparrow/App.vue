@@ -131,6 +131,15 @@ const sparrow = useSparrow();
 const { dialogs } = sparrow;
 const actions = useSparrowActions();
 const reset = useChainReset("sparrow");
+// Open forms and transaction tabs belong to the chain that is gone.
+watch(
+  () => reset.notice.value,
+  (shown) => {
+    if (shown) {
+      sparrow.resetSession();
+    }
+  }
+);
 const current = computed(() => actions.current.value);
 
 // Opened wallets follow the server from the start.

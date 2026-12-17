@@ -1,7 +1,12 @@
 import { base64, hex } from "@scure/base";
 import { Transaction } from "@scure/btc-signer";
 
-import { openSeed, seedKeystore, walletDescriptor } from "~/utils/sparrow";
+import {
+  openSeed,
+  psbtFingerprints,
+  seedKeystore,
+  walletDescriptor,
+} from "~/utils/sparrow";
 
 /** The tab in front, resolved to what it holds. */
 export type SparrowTab =
@@ -55,10 +60,10 @@ export function useSparrowActions() {
       null
   );
 
-  /** The stored wallet in front, if a wallet tab is. */
+  /** The stored wallet in front, if an unlocked wallet tab is. */
   const currentWallet = computed(() => {
     const tab = current.value;
-    return tab?.kind === "wallet"
+    return tab?.kind === "wallet" && !tab.locked
       ? store.value.sparrow.wallets.find((wallet) => wallet.id === tab.id)
       : undefined;
   });
@@ -159,6 +164,7 @@ export function useSparrowActions() {
     drafts.value = drafts.value.filter((draft) => draft.id !== id);
     txTabs.value = txTabs.value.filter((tab) => tab.id !== id);
     unlocked.value = unlocked.value.filter((open) => open !== id);
+    sparrow.forgetWallet(id);
     if (selected.value === id) {
       const rest = tabs.value;
       selected.value = (rest[index] ?? rest[index - 1] ?? rest[0])?.id ?? null;
@@ -167,7 +173,7 @@ export function useSparrowActions() {
 
   async function renameWallet() {
     const tab = current.value;
-    if (!tab || tab.kind === "tx") {
+    if (!tab || tab.kind === "tx" || (tab.kind === "wallet" && tab.locked)) {
       return;
     }
     const name = await dialogs.name.open({ rename: tab.name });
@@ -223,6 +229,7 @@ export function useSparrowActions() {
     name: string;
     walletId: string | null;
     finalized?: boolean;
+    fromSend?: boolean;
     labels?: Record<string, string>;
   }) {
     const known = options.txid
@@ -237,6 +244,7 @@ export function useSparrowActions() {
       ...txTabs.value,
       {
         finalized: options.finalized ?? true,
+        fromSend: options.fromSend ?? false,
         id,
         labels: options.labels ?? {},
         name: options.name,
@@ -250,25 +258,14 @@ export function useSparrowActions() {
 
   /** The open wallet a PSBT's inputs belong to, by master fingerprint. */
   function walletForPsbt(psbt: string): string | null {
-    try {
-      const tx = Transaction.fromPSBT(base64.decode(psbt));
-      for (let index = 0; index < tx.inputsLength; index += 1) {
-        for (const [, origin] of tx.getInput(index).bip32Derivation ?? []) {
-          const fingerprint = origin.fingerprint.toString(16).padStart(8, "0");
-          const wallet = store.value.sparrow.wallets.find(
-            (entry) =>
-              entry.keystore.fingerprint === fingerprint &&
-              store.value.sparrow.open.includes(entry.id)
-          );
-          if (wallet) {
-            return wallet.id;
-          }
-        }
-      }
-    } catch {
-      return null;
-    }
-    return null;
+    const fingerprints = psbtFingerprints(psbt);
+    return (
+      store.value.sparrow.wallets.find(
+        (wallet) =>
+          fingerprints.has(wallet.keystore.fingerprint) &&
+          store.value.sparrow.open.includes(wallet.id)
+      )?.id ?? null
+    );
   }
 
   async function openTransactionFromText() {
@@ -279,12 +276,13 @@ export function useSparrowActions() {
       title: "Open Transaction",
     });
     const value = text?.trim().replaceAll(/\s+/g, "") ?? "";
+    const lower = value.toLowerCase();
     if (!value) {
       return;
     }
     let psbt: string | null = null;
-    if (/^[0-9a-f]+$/i.test(value) && value.startsWith("70736274ff")) {
-      psbt = base64.encode(hex.decode(value.toLowerCase()));
+    if (/^[0-9a-f]+$/.test(lower) && lower.startsWith("70736274ff")) {
+      psbt = base64.encode(hex.decode(lower));
     } else if (value.startsWith("cHNidP8")) {
       psbt = value;
     }
