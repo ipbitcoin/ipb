@@ -4,7 +4,7 @@ import { addressKind, normalizeAddress } from "../shared/address";
 import { MAX_ROUND_SHARES } from "../shared/policy";
 import { meetsTarget, minerChallenge, powHashHex } from "../shared/pow";
 import { mutation } from "./_generated/server";
-import { getChain } from "./lib";
+import { getChain, getRound } from "./lib";
 import { scheduleMiner } from "./mining";
 import { getSettings } from "./settings";
 
@@ -21,8 +21,12 @@ export const submitShare = mutation({
     if (!chain || chain.resetting || args.tipHash !== chain.tipHash) {
       return { status: "stale" as const };
     }
+    const round = await getRound(ctx);
+    if (!round) {
+      return { status: "stale" as const };
+    }
     // A global cap keeps the coinbase and the block's writes bounded.
-    if (chain.roundShares >= MAX_ROUND_SHARES) {
+    if (round.shares >= MAX_ROUND_SHARES) {
       return { status: "limit" as const };
     }
     const address = normalizeAddress(args.address);
@@ -55,16 +59,16 @@ export const submitShare = mutation({
     await ctx.db.insert("shares", { address, hash, tipHash: chain.tipHash });
     const earliest = chain.tipTime + settings.minIntervalSec * 1000;
     const nextBlockAt = Math.max(
-      chain.nextBlockAt - settings.shareBonusSec * 1000,
+      round.nextBlockAt - settings.shareBonusSec * 1000,
       earliest
     );
-    await ctx.db.patch(chain._id, { roundShares: chain.roundShares + 1 });
-    if (nextBlockAt < chain.nextBlockAt && !chain.paused) {
-      await scheduleMiner(ctx, chain, nextBlockAt);
+    await ctx.db.patch(round._id, { shares: round.shares + 1 });
+    if (nextBlockAt < round.nextBlockAt && !chain.paused) {
+      await scheduleMiner(ctx, round, nextBlockAt);
     }
     return {
       nextBlockAt,
-      roundShares: chain.roundShares + 1,
+      roundShares: round.shares + 1,
       status: "accepted" as const,
       yourShares: mine.length + 1,
     };
