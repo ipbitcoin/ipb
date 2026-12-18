@@ -9,8 +9,7 @@ Documento interno (não é servido aos alunos).
 | 1.2 | Mercado contra planeamento | T2:11, T2:21–25, T2:31–34; T5:34, T5:36–37; T1:59, T1:120 (tema 10.3) | — |
 | 1.3 | Coerção, democracia e regimes | T4:24–29; T2:52, T2:62–66; T3:14–16; T1:41, T1:52, T1:57, T1:59, T1:107 (tema 10.2, 10.4) | — |
 | 1.4 | O dinheiro como limite ao poder | T10:1–5; T11:1–5; T1:105 (tema 10.6) | — |
-| 1.5 | Política industrial: o caso da China | T1:43, T1:46, T1:126–130 (tema 10.5) | — |
-| 2.1 | Duas leituras do capitalismo | T1:15–17, T1:45, T1:47, T1:60, T1:119–120 (tema 11.1–11.2) | — |
+| 2.1 | Capitalismo e criação de moeda | T1:15–17, T1:45, T1:47, T1:60, T1:119–120 (tema 11.1–11.2) | — |
 | 2.2 | O Bitcoin corrige ou reproduz a desigualdade? | T1:89–105, T1:122; T3:49 (tema 11.3) | — |
 | 2.3 | Quanto do mal social é monetário? | T2:55–61; T1:39, T1:119–120, T1:151–153 (tema 6.3, 6.4, 6.6) | — |
 | 3.1 | Como o dinheiro financia a guerra | T4:31, T4:34–36, T4:78–80; T1:97–99; T2:55, T2:68; T3:15 (tema 12.1) | • Afirmações de T4:36 e T4:78-80, registadas como foram ditas; contestadas historicamente; não usar como factos. |
