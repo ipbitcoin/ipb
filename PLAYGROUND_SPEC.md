@@ -17,7 +17,7 @@ Think signet, but centralized: one Convex backend holds the chain, mempool and U
 
 ### Not in v1
 
-- Sparrow and other desktop wallets, banks, exchanges, Lightning, missions or tutorials (see [§13](#13-later)).
+- Desktop and hardware wallets, banks, exchanges, Lightning, missions or tutorials (see [§13](#13-later)). Sparrow, Jade Plus and the Blockstream App came after v1 ([§15](#15-built-after-v1)).
 - Accounts or sync beyond restoring a seed.
 - A real bitcoin network: no P2P, no real proof-of-work, no scripts beyond P2WPKH spends.
 
@@ -40,12 +40,17 @@ Think signet, but centralized: one Convex backend holds the chain, mempool and U
 | BlueWallet extras | Multiple wallets, bump fee / cancel (RBF), coin control, camera QR scan |
 | Fiat | Real live BTC/EUR and BTC/USD price, display only |
 | Missions | None in v1 |
+| After v1 | Sparrow (desktop), Blockstream Jade Plus simulator, Blockstream App (one app, mobile and desktop layouts); see [§15](#15-built-after-v1) |
 
 ## 3. Branding and licenses
 
 - **BlueWallet** is MIT. We may reuse its strings (`loc/pt_pt.json`, `loc/en.json`), icons and images, keeping its license text in the repo and in the clone's About screen.
 - **mempool.space** is AGPL-3.0. Rebuild it from scratch by looking at the live site. Do not copy its source, styles, assets or translations: copying would put our code under AGPL obligations.
-- **Later:** Sparrow is Apache-2.0. Proprietary apps get parody names and no copied logos or assets.
+- **Sparrow** is Apache-2.0. Its strings and icons may be reused, with its license text kept.
+- **Blockstream Jade firmware** is MIT. Its screen layouts, flows and English strings are copied verbatim, and its bitmap fonts and glyphs are rendered from the firmware's own atlases (DejaVu Sans and Ubuntu, both under their own free licenses). The license notice appears beside the device, linking its full text (`public/jade/LICENSE.txt`).
+- **Blockstream App (Green)** is GPL-3.0. Clean room: the repos may be read to learn screens and behavior, but no code, styles, translation files or images are copied. Its strings are our own, in `blockstream.pt.json` and `blockstream.en.json`.
+- **Logos** for Blockstream and Jade come from Blockstream's official media kits and App Store listing, not from the GPL repos' asset folders. They stay trademarks of Blockstream; the playground says it is not affiliated.
+- Proprietary apps get parody names and no copied logos or assets.
 - Names and logos are trademarks even for open-source projects. Suggestion: tell the BlueWallet and mempool.space teams about the playground before launch and ask for their blessing.
 - Every screen makes clear it is the playground ([§10](#10-safety)).
 
@@ -229,7 +234,7 @@ Seeds are stored in plaintext. BlueWallet's optional storage encryption is later
 
 - **Seeds never leave the browser.** The backend only sees addresses, signatures and raw transactions.
 - **Real-format addresses.** Playground addresses are mainnet `bc1q…` addresses on the standard path. If someone sends real BTC to one, importing that seed into a real wallet recovers it; the FAQ explains how. Playground seeds must never hold real funds: a website generated and stored them.
-- **Real-seed warning** on BlueWallet's import screen: "Nunca introduza aqui uma seed com bitcoin real."
+- **Real-seed warning** on every restore screen: BlueWallet's import, Sparrow's keystore, Jade's Restore Wallet (beside the device, since Jade's own screen stays English) and the Blockstream App's restore.
 - **Always-visible playground marker:** outside the phone and browser frames on desktop, a slim strip on mobile. mempool.space shows the Playground network.
 - **App routes:** strict CSP and no third-party scripts, since an XSS could read seeds from localStorage.
 - **Abuse limits:** PoW on faucet claims and shares, cooldowns per address and per device, a Convex rate limiter on broadcasts, tx size and ancestor limits, bot traffic caps.
@@ -257,10 +262,10 @@ Seeds are stored in plaintext. BlueWallet's optional storage encryption is later
 
 ## 13. Later
 
-- **Sparrow clone** (Apache-2.0): same seed, UTXO-first, PSBT flow. The real transaction format chosen here makes PSBTs straightforward.
 - **Fiat loop:** fictional bank, Bevolut, a parody exchange. Deposit play EUR, buy BTC on a custodial exchange, withdraw to self-custody ("not your keys"). Guardrails before building any of it: no real-looking login or credential fields (accounts are created automatically), a permanent playground banner, noindex, parody names, no copied logos or assets.
 - **Lightning wallets** (e.g. Phoenix, Apache-2.0).
-- **Hardware wallet simulator** (Jade is open source), paired with Sparrow.
+- **More Jade models** (Jade Classic, Jade Core): the device body and buttons are separate from the screens, so another model is a new body and a button map.
+- **Jade features shown but disabled:** Liquid, Genuine Check, Duress PIN, firmware update, multisig registration, BIP85, JadeLink. **Blockstream App:** Liquid, Lightning, swaps, 2FA and multisig, buy, biometrics, Tor, custom node.
 - **Missions:** a checklist first, guided tutorials after.
 - **Classroom mode:** an instructor opens a room and students join with a code. The instructor airdrops coins, sets congestion and sees who did what. Fits IPB trainings.
 - **Scam simulations:** fake "support" asking for the seed, clipboard address swaps.
@@ -278,3 +283,29 @@ Picked without discussion; change before building:
 - **Mempool expiry** 14 days; the chain persists until an admin resets it.
 - **Currencies** EUR and USD.
 - **Port** 3003.
+
+## 15. Built after v1
+
+### Sparrow (desktop)
+
+A desktop window: create or restore a BIP84 wallet, or add a hardware keystore (Jade over USB, or any airgapped signer by QR). UTXOs, coin control, PSBT send, sign and broadcast, bump fee. English UI, as Sparrow ships.
+
+### Blockstream Jade Plus
+
+- **Device:** an SVG and CSS aluminium body in five case colors, with the 1.9" screen drawn at its real 320 × 170 pixels and the device scaled to fit. Two top buttons (previous and next, both together select), the front select button, power on the bottom edge and a USB-C port. Clickable; ←, →, Enter and Space work while it has focus.
+- **Screens** follow the MIT firmware: one activity at a time, its fonts and glyphs, its strings verbatim. Jade's UI stays English; the hints around it are translated.
+- **Flows:** setup (Begin or Advanced: 12 or 24 words, BIP39 passphrase, SeedQR export), create with backup and word check, restore by keyboard or index number with the final word calculated, connection choice (USB, Bluetooth, QR), a 6-digit PIN entered twice. The seed reaches storage only once the PIN is set.
+- **PIN server, simulated:** the seed is sealed with a key the host (Sparrow or the Blockstream App) holds; in QR mode the exchange goes through `jade-pin` QR codes. **Three wrong PINs wipe the wallet**, and the desk explains why the backup matters more than the device.
+- **QR mode:** QR PIN unlock or SeedQR (temporary wallet), xpub export (animated `crypto-account`), scan a PSBT to review outputs, change and fee and show the signed PSBT, scan an address to verify it is the wallet's own.
+- **BC-UR** for `crypto-account`, `crypto-hdkey`, `crypto-output`, `crypto-psbt`, `bytes` and `jade-pin`, implemented in `utils/ur.ts`.
+
+### Blockstream App
+
+- One app id, two layouts over the same state: mobile (phone frame) and desktop (window). The user picks on first open and can switch; phones always get mobile.
+- Single-sig BIP84 only. Onboarding (create with backup and check, restore with the real-seed warning), a 6-digit app PIN that seals the seed, home, receive, send, transaction details, coin control and settings (unit, currency, hide balance, show recovery phrase, change PIN).
+- Jade: Bluetooth on mobile, USB on desktop, or QR. Pairing makes a watch-only wallet that signs on the device.
+
+### Pairing within one page
+
+- Every QR code on screen is visible to the other apps' cameras, with a viewfinder and a choice when several are shown; a real camera still works.
+- USB and Bluetooth are a virtual link to one host at a time. The host acts as Jade's PIN server. The link lives in app singletons, so pairing survives switching apps on a phone.
