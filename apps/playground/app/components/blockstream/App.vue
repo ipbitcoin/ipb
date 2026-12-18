@@ -26,22 +26,27 @@
       <BlockstreamDesktopShell v-if="layout === 'desktop'" />
       <BlockstreamMobileShell v-else />
       <BlockstreamDeviceSheet />
-      <Transition
-        enter-active-class="transition-[opacity,translate] duration-200 ease-out"
-        leave-active-class="transition-opacity duration-150 ease-out"
-        enter-from-class="translate-y-2 opacity-0"
-        leave-to-class="opacity-0"
+      <!-- The live region stays mounted, so the first toast is announced too. -->
+      <div
+        class="pointer-events-none absolute inset-x-4 z-50 mx-auto max-w-[420px]"
+        :class="layout === 'desktop' ? 'bottom-6' : 'bottom-24'"
+        role="status"
       >
-        <p
-          v-if="snack"
-          :key="snack.id"
-          class="absolute inset-x-4 z-50 mx-auto max-w-[420px] rounded-lg border border-[#404040] bg-[#262626] px-4 py-3 text-[14px] font-medium shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)]"
-          :class="layout === 'desktop' ? 'bottom-6' : 'bottom-24'"
-          role="status"
+        <Transition
+          enter-active-class="transition-[opacity,translate] duration-200 ease-out"
+          leave-active-class="transition-opacity duration-150 ease-out"
+          enter-from-class="translate-y-2 opacity-0"
+          leave-to-class="opacity-0"
         >
-          {{ t(snack.key, snack.params ?? {}) }}
-        </p>
-      </Transition>
+          <p
+            v-if="snack"
+            :key="snack.id"
+            class="rounded-lg border border-[#404040] bg-[#262626] px-4 py-3 text-[14px] font-medium shadow-[0_12px_32px_-8px_rgb(0_0_0/0.7)]"
+          >
+            {{ t(snack.key, snack.params ?? {}) }}
+          </p>
+        </Transition>
+      </div>
     </div>
   </div>
 </template>

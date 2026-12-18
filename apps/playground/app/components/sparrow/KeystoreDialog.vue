@@ -2,6 +2,7 @@
   <SparrowDialog
     title="Add Keystore"
     :width="820"
+    :modal="false"
     :inert="Boolean(dialogs.scan.current.value)"
     @close="dialogs.keystore.close(null)"
   >

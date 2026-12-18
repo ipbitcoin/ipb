@@ -447,7 +447,7 @@
       "introLesson": "Open the Jade window in the playground and switch it on. It works like the real one.",
       "buy": "Don't have a Jade? Buy one",
       "searchTitle": "Connect Jade",
-      "step1": "Switch Jade on and unlock it, or set it up first.",
+      "step1": "Power on Jade and follow the instructions on it. It asks for its PIN once the app connects.",
       "step2": "On Jade, make sure Bluetooth is enabled.",
       "step2Desktop": "Plug Jade in with its USB cable, or enable Bluetooth on Jade.",
       "step3": "Pick your Jade below.",
@@ -471,7 +471,8 @@
     },
     "device": {
       "pairTitle": "Pair with Jade",
-      "pairBody": "Check that Jade shows the same code, then confirm on Jade.",
+      "goToJade": "Go to Jade",
+      "pairBody": "Check that Jade shows the same code, then confirm on Jade. On a real phone, this code appears in the phone's own Bluetooth prompt.",
       "waiting": "Waiting for Jade…",
       "unlockBody": "Enter your PIN on Jade. The app passes Jade's check to the PIN server.",
       "pinServer": "The PIN server holds half of what unlocks Jade, so a stolen Jade can't be opened without the PIN. The app only carries messages it can't read.",
@@ -489,6 +490,7 @@
       "invalid": "Jade couldn't read the transaction.",
       "mismatch": "This Jade holds different keys from this wallet.",
       "unreachable": "Jade can't be reached. Switch it on with Bluetooth enabled, or plug in its USB cable.",
+      "wiped": "Three wrong PINs: Jade erased its wallet. Set it up again from the recovery phrase.",
       "unknown": "Something went wrong with Jade. Try again."
     },
     "import": {

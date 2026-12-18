@@ -9,7 +9,7 @@
     @keydown.esc.stop.prevent="emit('close')"
   >
     <FocusScope
-      loop
+      :loop="modal"
       as-child
       @mount-auto-focus="focusFirst"
       @unmount-auto-focus="focusBack"
@@ -17,7 +17,7 @@
       <section
         ref="dialog"
         role="dialog"
-        aria-modal="true"
+        :aria-modal="modal"
         tabindex="-1"
         :aria-labelledby="titleId"
         :aria-describedby="header ? headerId : undefined"
@@ -72,8 +72,13 @@ withDefaults(
     header?: string;
     width?: number;
     closeLabel?: string;
+    /**
+     * False when the answer is given on a hardware wallet elsewhere on
+     * the page: Tab and screen readers must be able to reach it.
+     */
+    modal?: boolean;
   }>(),
-  { closeLabel: "Close", header: "", width: 480 }
+  { closeLabel: "Close", header: "", modal: true, width: 480 }
 );
 const emit = defineEmits<{ close: [] }>();
 const titleId = useId();

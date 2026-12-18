@@ -39,6 +39,8 @@ export function createEngine(options: { flipped: () => boolean }) {
    * scan best; the choice lasts until power-off.
    */
   const qrColour = ref(4);
+  /** Counts the screens shown, so a screen reader hears each new one. */
+  const shown = ref(0);
 
   function nextQrColour() {
     qrColour.value = (qrColour.value + 1) % 5;
@@ -88,6 +90,7 @@ export function createEngine(options: { flipped: () => boolean }) {
   function show(next: Screen): Promise<string> {
     check();
     screen.value = next;
+    shown.value += 1;
     selected.value = next.initial ?? next.buttons[0] ?? null;
     // oxlint-disable-next-line promise/avoid-new -- the answer comes from a button press.
     return new Promise((resolve, reject) => {
@@ -102,6 +105,7 @@ export function createEngine(options: { flipped: () => boolean }) {
     answer = null;
     fail = null;
     screen.value = next;
+    shown.value += 1;
     selected.value = null;
   }
 
@@ -135,6 +139,7 @@ export function createEngine(options: { flipped: () => boolean }) {
   /** Shows the pairing prompt over the current screen. */
   function showOverlay(next: Screen): Promise<string> {
     overlay.value = next;
+    shown.value += 1;
     overlaySelected.value = next.initial ?? next.buttons[0] ?? null;
     // oxlint-disable-next-line promise/avoid-new -- the answer comes from a button press.
     return new Promise((resolve) => {
@@ -421,6 +426,7 @@ export function createEngine(options: { flipped: () => boolean }) {
     selected,
     show,
     showOverlay,
+    shown,
     still,
     token,
     turnOff,

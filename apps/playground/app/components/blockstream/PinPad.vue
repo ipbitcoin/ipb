@@ -3,7 +3,8 @@
     ref="root"
     tabindex="0"
     data-autofocus
-    class="flex flex-col items-center gap-6 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4FD1FF]"
+    class="flex flex-col items-center gap-6 rounded-xl outline-hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4FD1FF] focus-visible:outline-solid"
+    role="group"
     :aria-label="label"
     :aria-describedby="statusId"
     @keydown="onKey"

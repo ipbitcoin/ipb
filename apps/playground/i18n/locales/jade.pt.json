@@ -7,7 +7,7 @@
     "noLink": "Não está ligado a nenhuma app. Ligue o cabo ao Sparrow, ou emparelhe a partir da Blockstream App.",
     "usbLinked": "Ligado ao {app} por USB.",
     "bluetoothLinked": "Emparelhado com a {app} por Bluetooth.",
-    "more": "Cor, teclas e licença",
+    "more": "Cor e licença",
     "colour": "Cor da caixa",
     "colours": {
       "black": "Stealth Black",
@@ -17,6 +17,7 @@
       "rose": "Rose Gold"
     },
     "keys": "Com o dispositivo em foco: ← e → são os dois botões de cima, Enter ou Espaço é o botão da frente.",
+    "touch": "Toque no botão de cima à esquerda ou à direita para mudar de opção, e no botão grande da frente para escolher. Mantenha o botão de baixo premido para desligar o Jade.",
     "licence": "Os ecrãs do Jade seguem o firmware de código aberto da Blockstream (licença MIT). Jade e Blockstream são marcas da Blockstream; o playground não tem ligação a elas.",
     "licenceLink": "Texto da licença.",
     "device": "Blockstream Jade Plus",
@@ -29,8 +30,8 @@
     "camera": {
       "title": "A câmara do Jade aponta para",
       "paper": "Papel",
-      "real": "A câmara deste computador",
-      "nothing": "Nenhum código QR à vista. Mostre um noutra app, ou use a câmara deste computador.",
+      "real": "A câmara deste dispositivo",
+      "nothing": "Nenhum código QR à vista. Mostre um noutra app, ou use a câmara deste dispositivo.",
       "unsupported": "Este navegador não tem câmara disponível.",
       "denied": "O acesso à câmara foi recusado. Permita-o no navegador para ler."
     },

@@ -32,6 +32,15 @@
       >
         {{ hint }}
       </p>
+      <button
+        v-if="state.kind === 'scanning'"
+        type="button"
+        class="sp-btn"
+        :lang="locale"
+        @click="focusJade"
+      >
+        {{ t("sparrow.goToJade") }}
+      </button>
     </div>
 
     <!-- The device found, ready to give its key. -->
@@ -113,6 +122,7 @@ import { DERIVATION } from "~/utils/sparrow";
 const emit = defineEmits<{ done: [result: KeystoreResult] }>();
 const { t, locale } = useI18n();
 const jade = useJade();
+const { focusJade } = useShell();
 
 type State =
   | { kind: "idle" }

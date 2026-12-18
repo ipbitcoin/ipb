@@ -24,6 +24,7 @@ export type DeviceProblem =
   | "invalid"
   | "mismatch"
   | "unreachable"
+  | "wiped"
   | "unknown";
 
 function problemOf(error: string): DeviceProblem {
@@ -43,6 +44,9 @@ function problemOf(error: string): DeviceProblem {
     }
     case JADE_ERRORS.invalidPsbt: {
       return "invalid";
+    }
+    case JADE_ERRORS.wiped: {
+      return "wiped";
     }
     default: {
       return "unknown";

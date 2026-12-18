@@ -31,6 +31,8 @@ export const JADE_ERRORS = {
   disconnected: "disconnected",
   invalidPsbt: "Failed to extract valid PSBT",
   signDeclined: "User declined to sign psbt",
+  /** Not Jade's own text: the third wrong PIN erased the wallet. */
+  wiped: "Jade erased its wallet after three wrong PINs",
 } as const;
 
 /** A request from the companion app that waits on the user. */

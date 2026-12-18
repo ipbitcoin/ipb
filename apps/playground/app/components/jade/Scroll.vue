@@ -13,7 +13,7 @@ import { textWidth } from "~/utils/jadeText";
 /**
  * A label wider than its box scrolls while selected, as on Jade: 40px a
  * second, pausing 1.6s at each end, back and forth; it snaps back when
- * the selection moves on.
+ * the selection moves on. With reduced motion it goes once, then stops.
  */
 const props = withDefaults(
   defineProps<{
@@ -27,6 +27,9 @@ const props = withDefaults(
 
 const inner = useTemplateRef<HTMLElement>("inner");
 let animation: Animation | undefined;
+const reduced = globalThis.matchMedia?.(
+  "(prefers-reduced-motion: reduce)"
+).matches;
 
 watch(
   [() => props.active, () => props.text, inner],
@@ -57,7 +60,8 @@ watch(
       {
         duration: total,
         easing: `steps(${Math.max(1, Math.round(total / 50))})`,
-        iterations: Infinity,
+        // With reduced motion, one pass back and forth, then still.
+        iterations: reduced ? 1 : Infinity,
       }
     );
   },

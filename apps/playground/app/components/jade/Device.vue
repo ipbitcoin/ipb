@@ -13,19 +13,21 @@
       }"
       role="group"
       tabindex="0"
+      data-jade-device
       :aria-label="t('jade.device')"
       :aria-describedby="hintId"
       @keydown="onKey"
     >
       <span :id="hintId" class="sr-only">{{ t("jade.keys") }}</span>
 
-      <!-- Top edge: the two navigation buttons, A (previous) and B (next). -->
+      <!-- Top edge: the two navigation buttons, A (previous) and B (next).
+           Each takes taps well beyond its thin pill, for fingers. -->
       <button
         v-for="side in SIDES"
         :key="side.id"
         type="button"
         tabindex="-1"
-        class="absolute top-[1px] h-[12px] w-[58px] cursor-pointer touch-none rounded-t-[6px] transition-transform duration-75"
+        class="absolute top-[1px] h-[12px] w-[58px] cursor-pointer touch-none rounded-t-[6px] transition-transform duration-75 before:absolute before:-inset-x-[14px] before:-top-[30px] before:-bottom-[20px] before:content-['']"
         :style="{
           background: pillShade,
           left: `${side.x - 29}px`,
@@ -36,13 +38,14 @@
         @pointerup="up(side.id)"
         @pointercancel="cancel(side.id)"
         @lostpointercapture="cancel(side.id)"
+        @click="assistedPress($event, side.id)"
         @contextmenu.prevent
       />
 
       <!-- Bottom edge: power. -->
       <button
         type="button"
-        class="absolute bottom-[1px] left-[44px] h-[12px] w-[40px] cursor-pointer touch-none rounded-b-[6px] transition-transform duration-75 focus-visible:outline-2 focus-visible:outline-brand"
+        class="absolute bottom-[1px] left-[44px] h-[12px] w-[40px] cursor-pointer touch-none rounded-b-[6px] transition-transform duration-75 before:absolute before:-inset-x-[16px] before:-top-[22px] before:-bottom-[26px] before:content-[''] focus-visible:outline-2 focus-visible:outline-brand"
         :style="{
           background: pillShade,
           transform: powerHeld ? 'translateY(-3px)' : 'none',
@@ -99,6 +102,7 @@
           @pointerup="selectUp"
           @pointercancel="selectHeld = false"
           @pointerleave="selectHeld = false"
+          @click="assistedPress($event, 'select')"
           @contextmenu.prevent
         />
       </div>
@@ -276,6 +280,16 @@ function powerCancel() {
   powerHeld.value = false;
   clearTimeout(powerTimer);
   powerTimer = undefined;
+}
+
+/**
+ * A click with no pointer behind it (a screen reader activating the
+ * button) presses it once; pointer presses go through down and up.
+ */
+function assistedPress(event: MouseEvent, button: Side | "select") {
+  if (event.detail === 0) {
+    screens.press(button);
+  }
 }
 
 /** From the keyboard (a click with no pointer), power toggles at once. */

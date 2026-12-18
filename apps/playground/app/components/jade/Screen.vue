@@ -1,5 +1,7 @@
 <template>
   <div
+    ref="root"
+    lang="en"
     class="relative h-[170px] w-[320px] overflow-hidden bg-black select-none"
     :class="flipped && 'rotate-180'"
     :style="{ filter: `brightness(${light})` }"
@@ -738,7 +740,9 @@
       </div>
     </div>
 
-    <p class="sr-only" aria-live="polite">{{ spoken }}</p>
+    <!-- Each new screen's text once, then the selection as it moves. -->
+    <p class="sr-only" aria-live="polite" data-live>{{ described }}</p>
+    <p class="sr-only" aria-live="polite" data-live>{{ spoken }}</p>
   </div>
 </template>
 
@@ -755,6 +759,20 @@ const store = usePlaygroundStore();
 const jade = useJade();
 
 const view = computed(() => screens.screen.value);
+const root = useTemplateRef<HTMLDivElement>("root");
+
+/** The text of the screen just shown, read from what screen readers get. */
+const described = ref("");
+watch(
+  () => screens.shown.value,
+  async () => {
+    await nextTick();
+    const texts = [
+      ...(root.value?.querySelectorAll(".sr-only:not([data-live])") ?? []),
+    ].map((node) => node.textContent?.trim() ?? "");
+    described.value = texts.filter(Boolean).join(". ");
+  }
+);
 const highlight = computed(() => screens.highlight.value);
 const flipped = computed(() => store.value.jade.flipped);
 const cameraProgress = computed(() => screens.cameraProgress.value);

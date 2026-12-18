@@ -103,11 +103,11 @@ export async function setPin(
   }
 }
 
-/** Unlocks a saved wallet; three wrong PINs erase it. */
-export async function unlock(
+/** One PIN entry: "wrong" leaves attempts, "wiped" was the last. */
+async function unlockOnce(
   ctx: JadeContext,
   source: JadeSource
-): Promise<boolean> {
+): Promise<"ok" | "back" | "wrong" | "wiped"> {
   const left = ctx.settings().attempts;
   let note = "";
   if (left === 2) {
@@ -119,28 +119,52 @@ export async function unlock(
     message: note,
   });
   if (pin === null) {
-    return false;
+    return "back";
   }
   if (
     source === "qr" &&
     !(await pinOverQr(ctx, newPinRequest(ctx.settings().serial, "get_pin")))
   ) {
-    return false;
+    return "back";
   }
   ctx.ui.display(busyScreen("Checking..."));
   const mine = ctx.ui.token();
   const result = await ctx.jade.tryPin(pin);
   ctx.ui.still(mine);
+  if (result.status === "none") {
+    return "back";
+  }
   if (result.status !== "ok") {
     // A wipe says nothing more: the next screen is the empty home.
     await ctx.ui.message(["Incorrect PIN!"]);
-    return false;
+    return result.status;
   }
   const passphrase = await maybePassphrase(ctx);
   ctx.ui.display(busyScreen("Processing..."));
   await ctx.ui.wait(300);
   ctx.jade.begin(result.mnemonic, passphrase, source);
-  return true;
+  return "ok";
+}
+
+/**
+ * Unlocks a saved wallet; three wrong PINs erase it. Over USB or
+ * Bluetooth the app sends the request again after a wrong PIN, as
+ * Sparrow and the Blockstream App do, so Jade asks again with the
+ * attempts left. In QR Mode a wrong PIN ends the unlock.
+ */
+export async function unlock(
+  ctx: JadeContext,
+  source: JadeSource
+): Promise<"ok" | "back" | "wiped"> {
+  for (;;) {
+    const outcome = await unlockOnce(ctx, source);
+    if (outcome !== "wrong") {
+      return outcome;
+    }
+    if (source === "qr") {
+      return "back";
+    }
+  }
 }
 
 /**
@@ -177,7 +201,9 @@ export async function qrPin(
   }
   ctx.ui.display(busyScreen("Processing..."));
   await ctx.ui.wait(300);
-  return wallet ? await setPin(ctx, wallet, "qr") : await unlock(ctx, "qr");
+  return wallet
+    ? await setPin(ctx, wallet, "qr")
+    : (await unlock(ctx, "qr")) === "ok";
 }
 
 /** The "Ready to Pair" screen of a locked Jade, until the app asks. */

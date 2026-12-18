@@ -7,9 +7,10 @@
       class="flex flex-wrap gap-1.5"
       role="radiogroup"
       :aria-label="t('jade.camera.title')"
+      @keydown="radioArrows"
     >
       <button
-        v-for="qr in aim.visible.value"
+        v-for="(qr, index) in aim.visible.value"
         :key="qr.id"
         type="button"
         role="radio"
@@ -20,6 +21,9 @@
             : 'bg-black/4 text-neutral-700 hover:bg-black/8 hover:text-neutral-950'
         "
         :aria-checked="!real && aim.aimed.value?.id === qr.id"
+        :tabindex="
+          checked === qr.id || (checked === null && index === 0) ? 0 : -1
+        "
         @click="pick(qr.id)"
       >
         <PlayAppIcon :app="qr.app" class="size-5" />
@@ -36,6 +40,9 @@
             : 'bg-black/4 text-neutral-700 hover:bg-black/8 hover:text-neutral-950'
         "
         :aria-checked="real"
+        :tabindex="
+          real || (checked === null && aim.visible.value.length === 0) ? 0 : -1
+        "
         @click="useReal"
       >
         {{ t("jade.camera.real") }}
@@ -62,15 +69,26 @@
 </template>
 
 <script setup lang="ts">
+import { radioArrows } from "~/utils/radio";
+
 /**
  * Where Jade's camera points: at a QR code another app shows on this
- * page (or one on paper on the desk), or through this computer's own
+ * page (or one on paper on the desk), or through this device's own
  * camera at a real one.
  */
 const { t } = useI18n();
 const screens = useJadeScreens();
 const aim = screens.aim;
 const real = screens.realCamera;
+
+/** The chosen source, if any: a QR code's id, or "real". */
+const checked = computed(() => {
+  if (real.value) {
+    return "real";
+  }
+  const id = aim.aimed.value?.id;
+  return id && aim.visible.value.some((qr) => qr.id === id) ? id : null;
+});
 
 function pick(id: string) {
   real.value = false;

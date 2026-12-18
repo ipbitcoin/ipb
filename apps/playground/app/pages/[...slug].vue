@@ -64,7 +64,7 @@
                 app="blockstream"
                 :title="t('apps.blockstream.name')"
                 :height="phoneHeight"
-                dark
+                :dark="!blockstreamStatusLight"
                 @close="closeApp('blockstream')"
               >
                 <template #actions>
@@ -327,6 +327,7 @@ const shown = computed(() => APP_IDS.filter((app) => isOpen(app)));
 const PANELS = new Set<AppId>(["faucet", "miner", "jade"]);
 
 const blockstreamLayout = computed(() => store.value.blockstream.layout);
+const blockstreamStatusLight = useBlockstreamStatusLight();
 
 /** Apps that sit in a phone frame, as tall as their content. */
 function phoneLayout(app: AppId): boolean {
@@ -407,15 +408,6 @@ const phoneHeight = computed(() =>
 );
 
 async function pick(app: AppId) {
-  if (desktop.value && isOpen(app)) {
-    const element = document.querySelector(`#window-${app}`);
-    element?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
-      inline: "nearest",
-    });
-    return;
-  }
   await openApp(app);
 }
 </script>

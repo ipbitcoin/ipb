@@ -320,11 +320,16 @@ function create() {
       if (task.kind === "unlock") {
         const source = jade.link.value?.transport ?? "usb";
         let ok = true;
+        let error: string = JADE_ERRORS.abandoned;
         if (!jade.unlockedFor(source)) {
           if (fresh.value) {
             ok = await setPin(ctx, fresh.value, source);
           } else if (jade.initialised.value) {
-            ok = await unlock(ctx, source);
+            const outcome = await unlock(ctx, source);
+            ok = outcome === "ok";
+            if (outcome === "wiped") {
+              error = JADE_ERRORS.wiped;
+            }
           } else {
             // An app asking an empty Jade: set it up, then straight to PIN.
             const wallet = await setUpJade(ctx);
@@ -334,7 +339,7 @@ function create() {
             }
           }
         }
-        answer(ok, JADE_ERRORS.abandoned);
+        answer(ok, error);
       } else if (task.kind === "sign") {
         // Logged out, or another wallet since the request came: refuse
         // rather than show a review made for a different wallet.
@@ -711,6 +716,7 @@ function create() {
     realCamera,
     screen: computed(() => ui.screen.value.view),
     selected: ui.selected,
+    shown: ui.shown,
   };
 }
 

@@ -16,6 +16,7 @@
     "jadePlug": "Ligue primeiro o cabo USB do Jade ao Sparrow: a escolha do cabo está junto ao dispositivo.",
     "jadeCheck": "Olhe para o Jade: introduza lá o PIN para o desbloquear.",
     "jadeConfirm": "Confirme no Jade, com os botões dele.",
+    "goToJade": "Ir para o Jade",
     "firstAccountOnly": "O playground usa só a primeira conta",
     "qrHint": "Aponte a câmara da carteira de hardware para este código: no playground, um dispositivo nesta página consegue vê-lo.",
     "scanHint": "Qualquer código QR mostrado por outra app nesta página está à vista. Escolha para qual aponta a câmara, ou use a câmara deste computador.",

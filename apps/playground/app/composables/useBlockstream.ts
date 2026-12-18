@@ -98,6 +98,16 @@ export function useBlockstreamLayout(): Readonly<Ref<BlockstreamLayout>> {
   );
 }
 
+const statusLight = ref(false);
+
+/**
+ * Set while a light screen is up in the phone layout (its QR steps):
+ * the phone frame's status bar turns dark on light to match.
+ */
+export function useBlockstreamStatusLight(): Ref<boolean> {
+  return statusLight;
+}
+
 /** Marks the desktop drawer, so a screen's header offers to close it. */
 export function provideBlockstreamDrawer() {
   provide(IN_DRAWER, true);

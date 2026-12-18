@@ -26,15 +26,21 @@
           class="mx-auto w-full max-w-[300px]"
         />
         <ol
-          class="list-decimal space-y-1 pl-5 text-[14px] leading-relaxed text-[#0A0A0A]/75"
+          class="list-decimal space-y-1 pl-5 text-[14px] leading-relaxed"
+          :class="light ? 'text-[#0A0A0A]/75' : 'text-white/75'"
         >
           <li>{{ t("blockstream.qr.show1") }}</li>
           <li>{{ t("blockstream.qr.show2") }}</li>
           <li>{{ t("blockstream.qr.show3") }}</li>
         </ol>
-        <dl class="grid gap-1 rounded-lg bg-[#F5F5F5] px-4 py-3 text-[14px]">
+        <dl
+          class="grid gap-1 rounded-lg px-4 py-3 text-[14px]"
+          :class="
+            light ? 'bg-[#F5F5F5]' : 'border border-[#404040] bg-[#181818]'
+          "
+        >
           <div class="flex justify-between gap-3">
-            <dt class="text-[#0A0A0A]/60">
+            <dt :class="light ? 'text-[#0A0A0A]/60' : 'text-white/60'">
               {{ t("blockstream.confirm.youSend") }}
             </dt>
             <dd class="font-semibold">
@@ -42,7 +48,7 @@
             </dd>
           </div>
           <div class="flex justify-between gap-3">
-            <dt class="text-[#0A0A0A]/60">
+            <dt :class="light ? 'text-[#0A0A0A]/60' : 'text-white/60'">
               {{ t("blockstream.fee.network") }}
             </dt>
             <dd class="font-semibold">
@@ -51,7 +57,11 @@
           </div>
         </dl>
         <div class="mt-auto pt-2">
-          <BlockstreamButton block variant="dark" @click="toStepTwo">
+          <BlockstreamButton
+            block
+            :variant="light ? 'dark' : 'primary'"
+            @click="toStepTwo"
+          >
             {{ t("blockstream.common.next") }}
           </BlockstreamButton>
         </div>
@@ -109,7 +119,17 @@ const format = useBlockstreamFormat();
 const layout = useBlockstreamLayout();
 
 const signing = computed(() => send.qr.value);
-const light = computed(() => signing.value?.step === 1);
+/** White for the QR step on the phone, as Android; dark on the desktop. */
+const light = computed(
+  () => layout.value === "mobile" && signing.value?.step === 1
+);
+const statusLight = useBlockstreamStatusLight();
+watchEffect(() => {
+  statusLight.value = light.value;
+});
+onBeforeUnmount(() => {
+  statusLight.value = false;
+});
 const busy = ref(false);
 const error = ref("");
 

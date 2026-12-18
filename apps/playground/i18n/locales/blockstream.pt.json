@@ -447,7 +447,7 @@
       "introLesson": "Abra a janela do Jade no playground e ligue-o. Funciona como o verdadeiro.",
       "buy": "Não tem um Jade? Compre um",
       "searchTitle": "Ligar Jade",
-      "step1": "Ligue o Jade e desbloqueie-o, ou configure-o primeiro.",
+      "step1": "Ligue o Jade e siga as instruções nele. Pede o PIN quando a app se ligar.",
       "step2": "No Jade, confirme que o Bluetooth está ativo.",
       "step2Desktop": "Ligue o Jade pelo cabo USB, ou ative o Bluetooth no Jade.",
       "step3": "Escolha o seu Jade em baixo.",
@@ -471,7 +471,8 @@
     },
     "device": {
       "pairTitle": "Emparelhar com o Jade",
-      "pairBody": "Confirme que o Jade mostra o mesmo código e aceite no Jade.",
+      "goToJade": "Ir para o Jade",
+      "pairBody": "Confirme que o Jade mostra o mesmo código e aceite no Jade. Num telemóvel real, este código aparece no aviso de Bluetooth do próprio telemóvel.",
       "waiting": "À espera do Jade…",
       "unlockBody": "Introduza o PIN no Jade. A app leva a verificação do Jade ao servidor de PIN.",
       "pinServer": "O servidor de PIN guarda metade do que desbloqueia o Jade, por isso um Jade roubado não abre sem o PIN. A app só transporta mensagens que não consegue ler.",
@@ -489,6 +490,7 @@
       "invalid": "O Jade não conseguiu ler a transação.",
       "mismatch": "Este Jade tem chaves diferentes das desta carteira.",
       "unreachable": "Não é possível chegar ao Jade. Ligue-o com o Bluetooth ativo, ou ligue o cabo USB.",
+      "wiped": "Três PINs errados: o Jade apagou a carteira. Configure-o de novo com a frase de recuperação.",
       "unknown": "Algo correu mal com o Jade. Tente de novo."
     },
     "import": {

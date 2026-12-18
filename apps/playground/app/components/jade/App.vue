@@ -1,7 +1,13 @@
 <template>
   <div class="flex min-h-full flex-col gap-5 p-5">
     <!-- The device itself: its screen speaks English, as Jade does. -->
-    <JadeDevice />
+    <div class="flex flex-col gap-2">
+      <JadeDevice />
+      <p class="text-[12px] leading-relaxed text-neutral-600">
+        <span class="pointer-coarse:hidden">{{ t("jade.keys") }}</span>
+        <span class="hidden pointer-coarse:inline">{{ t("jade.touch") }}</span>
+      </p>
+    </div>
 
     <!-- What the playground wants you to notice right now. -->
     <div
@@ -20,6 +26,7 @@
     </div>
     <div
       v-if="jade.wiped.value"
+      ref="lesson"
       class="flex flex-col gap-1.5 rounded-xl bg-red-50 px-3.5 py-3 text-red-950 shadow-[inset_0_0_0_1px_oklch(0.75_0.12_25/0.45)]"
       role="alert"
     >
@@ -73,6 +80,7 @@
           class="flex flex-wrap gap-1.5"
           role="radiogroup"
           :aria-label="t('jade.cable')"
+          @keydown="radioArrows"
         >
           <button
             v-for="option in cableOptions"
@@ -86,6 +94,7 @@
                 : 'bg-black/4 text-neutral-700 hover:bg-black/8 hover:text-neutral-950'
             "
             :aria-checked="cable === option.id"
+            :tabindex="cable === option.id ? 0 : -1"
             @click="plug(option.id)"
           >
             <PlayAppIcon
@@ -124,6 +133,7 @@
               class="flex gap-2"
               role="radiogroup"
               :aria-label="t('jade.colour')"
+              @keydown="radioArrows"
             >
               <button
                 v-for="colour in JADE_COLOURS"
@@ -137,15 +147,13 @@
                 "
                 :style="{ background: CASE_SWATCHES[colour] }"
                 :aria-checked="store.jade.colour === colour"
+                :tabindex="store.jade.colour === colour ? 0 : -1"
                 :aria-label="t(`jade.colours.${colour}`)"
                 :title="t(`jade.colours.${colour}`)"
                 @click="store.jade.colour = colour"
               />
             </div>
           </div>
-          <p class="text-[12px] leading-relaxed text-neutral-600">
-            {{ t("jade.keys") }}
-          </p>
           <p class="text-[12px] leading-relaxed text-neutral-500">
             {{ t("jade.licence") }}
             <a
@@ -166,6 +174,7 @@
 import type { JadeHost } from "~/composables/useJade";
 import { JADE_COLOURS } from "~/composables/usePlaygroundStore";
 import { CASE_SWATCHES } from "~/utils/jade";
+import { radioArrows } from "~/utils/radio";
 
 const { t } = useI18n();
 const playground = usePlaygroundStore();
@@ -173,6 +182,12 @@ const store = computed(() => playground.value);
 const jade = useJade();
 const screens = useJadeScreens();
 const { desktop } = useShell();
+
+// The wipe lesson may open below the fold, in a short column: bring it up.
+const lesson = useTemplateRef<HTMLDivElement>("lesson");
+watch(lesson, (element) => {
+  element?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
 
 type Cable = JadeHost | "none";
 

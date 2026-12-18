@@ -1,5 +1,10 @@
 <template>
-  <BlockstreamSheet :open="Boolean(sheet)" :title="title" @update:open="onOpen">
+  <BlockstreamSheet
+    :open="Boolean(sheet)"
+    :title="title"
+    :modal="sheet?.kind === 'problem'"
+    @update:open="onOpen"
+  >
     <template v-if="sheet?.kind === 'pair'">
       <p class="text-[14px] leading-relaxed text-white/75">
         {{ t("blockstream.device.pairBody") }}
@@ -110,6 +115,18 @@
         {{ t("blockstream.common.ok") }}
       </BlockstreamButton>
     </template>
+
+    <!-- The answer is given on Jade, elsewhere on the page. -->
+    <BlockstreamButton
+      v-if="sheet && sheet.kind !== 'problem'"
+      class="mt-5"
+      variant="dark"
+      size="medium"
+      block
+      @click="focusJade"
+    >
+      {{ t("blockstream.device.goToJade") }}
+    </BlockstreamButton>
   </BlockstreamSheet>
 </template>
 
@@ -119,6 +136,7 @@ const { t } = useI18n();
 const jade = useBlockstreamJade();
 const format = useBlockstreamFormat();
 const sheet = computed(() => jade.sheet.value);
+const { focusJade } = useShell();
 
 const title = computed(() => {
   switch (sheet.value?.kind) {

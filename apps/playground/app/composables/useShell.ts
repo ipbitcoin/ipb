@@ -25,17 +25,51 @@ function create() {
     return store.value.open.includes(app);
   }
 
+  /** Scrolls an app's window into view: a new one may open off screen. */
+  function reveal(app: AppId) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    document.querySelector(`#window-${app}`)?.scrollIntoView({
+      behavior: reduce.matches ? "auto" : "smooth",
+      block: "nearest",
+      inline: "nearest",
+    });
+  }
+
   /**
-   * Desktop: adds the app's window to the workspace. Phone: the app fills
-   * the screen, and the back button returns to the home screen.
+   * Desktop: adds the app's window to the workspace and brings it into
+   * view. Phone: the app fills the screen, and the back button returns
+   * to the home screen.
    */
   async function openApp(app: AppId) {
     if (!isOpen(app)) {
       store.value.open = [...store.value.open, app];
     }
-    if (!desktop.value) {
+    if (desktop.value) {
+      await nextTick();
+      reveal(app);
+    } else {
       const suffix = app === "mempool" ? mempoolSuffix() : "";
       await router.push(localePath(`/${app}${suffix}`));
+    }
+  }
+
+  /**
+   * Opens Jade and puts the keyboard on the device, to answer there what
+   * an app asks (a PIN, a confirmation).
+   */
+  async function focusJade() {
+    await openApp("jade");
+    for (let frame = 0; frame < 30; frame += 1) {
+      const device = document.querySelector<HTMLElement>("[data-jade-device]");
+      if (device) {
+        device.focus({ preventScroll: true });
+        device.scrollIntoView({ block: "nearest", inline: "nearest" });
+        return;
+      }
+      // oxlint-disable-next-line promise/avoid-new -- waits one frame for the route to render.
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
     }
   }
 
@@ -67,6 +101,7 @@ function create() {
     closeApp,
     desktop,
     faucetAddress,
+    focusJade,
     isOpen,
     mempoolPath,
     openApp,

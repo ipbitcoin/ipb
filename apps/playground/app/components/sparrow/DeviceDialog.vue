@@ -2,6 +2,7 @@
   <SparrowDialog
     :title="task.kind === 'sign' ? 'Sign Transaction' : 'Display Address'"
     :width="500"
+    :modal="false"
     @close="cancel"
   >
     <div class="min-h-[220px]">
@@ -14,19 +15,34 @@
           class="text-[50px] text-[#6b6b6b]"
         />
         <p class="text-[15px]" role="status">
-          {{
-            scanned ? "No matching devices found" : "Connect Hardware Wallet"
-          }}
+          {{ scanHeading }}
         </p>
         <button
           type="button"
           class="sp-btn sp-btn-default h-[60px] min-w-[120px] text-[14px]"
+          :disabled="scanning"
           @click="scan"
         >
-          {{ scanned ? "Scan Again..." : "Scan..." }}
+          {{ scanButton }}
         </button>
+        <template v-if="scanning">
+          <p
+            class="max-w-[26rem] text-[12px] leading-relaxed text-[#6b6b6b]"
+            :lang="locale"
+          >
+            {{ t("sparrow.jadeCheck") }}
+          </p>
+          <button
+            type="button"
+            class="sp-btn"
+            :lang="locale"
+            @click="focusJade"
+          >
+            {{ t("sparrow.goToJade") }}
+          </button>
+        </template>
         <p
-          v-if="!jade.pluggedInto('sparrow')"
+          v-else-if="!jade.pluggedInto('sparrow')"
           class="max-w-[26rem] text-[12px] leading-relaxed text-[#6b6b6b]"
           :lang="locale"
         >
@@ -60,13 +76,22 @@
           </template>
           <p v-if="error" class="text-(--sp-red)">{{ error }}</p>
         </SparrowDeviceRow>
-        <p
+        <div
           v-if="busy"
-          class="px-5 pt-3 text-[12px] text-[#6b6b6b]"
+          class="flex items-center gap-3 px-5 pt-3 text-[12px] text-[#6b6b6b]"
           :lang="locale"
         >
-          {{ t("sparrow.jadeConfirm") }}
-        </p>
+          <p class="flex-1">
+            {{
+              jade.session.value
+                ? t("sparrow.jadeConfirm")
+                : t("sparrow.jadeCheck")
+            }}
+          </p>
+          <button type="button" class="sp-btn shrink-0" @click="focusJade">
+            {{ t("sparrow.goToJade") }}
+          </button>
+        </div>
       </template>
     </div>
     <template #buttons>
@@ -91,6 +116,7 @@ const { t, locale } = useI18n();
 const store = usePlaygroundStore();
 const { dialogs } = useSparrow();
 const jade = useJade();
+const { focusJade } = useShell();
 
 const fingerprint = computed(
   () =>
@@ -125,13 +151,46 @@ const status = computed(() => {
       ? "Signing Error"
       : "Could not display address";
   }
-  // A locked Jade asks for its PIN first, on the device.
-  return jade.session.value ? "Unlocked" : "Locked";
+  // As Sparrow shows Jade: its PIN is asked on the device when needed.
+  return "Unlocked";
 });
 
-function scan() {
+const scanning = ref(false);
+
+const scanHeading = computed(() => {
+  if (scanning.value) {
+    return "Please check your device";
+  }
+  return scanned.value
+    ? "No matching devices found"
+    : "Connect Hardware Wallet";
+});
+
+const scanButton = computed(() => {
+  if (scanning.value) {
+    return "Scanning...";
+  }
+  return scanned.value ? "Scan Again..." : "Scan...";
+});
+
+/** Sparrow's scan reads the device's fingerprint: a locked Jade asks for its PIN. */
+async function scan() {
   scanned.value = true;
-  listed.value = jade.pluggedInto("sparrow");
+  listed.value = false;
+  error.value = "";
+  if (!jade.pluggedInto("sparrow")) {
+    return;
+  }
+  scanning.value = true;
+  const reply = await jade.host.unlock("sparrow");
+  scanning.value = false;
+  if (reply.ok) {
+    listed.value = true;
+  } else if (reply.error !== JADE_ERRORS.disconnected) {
+    listed.value = true;
+    error.value = `Jade returned error: ${reply.error}`;
+    detailsOpen.value = true;
+  }
 }
 
 // Unplugging Jade takes it off the list.

@@ -13,12 +13,12 @@
       "
       @click.self="close"
       @keydown.esc.stop="close"
-      @keydown.tab="trap"
+      @keydown.tab="modal && trap($event)"
     >
       <div
         ref="panel"
         role="dialog"
-        aria-modal="true"
+        :aria-modal="modal"
         :aria-labelledby="titleId"
         tabindex="-1"
         class="overflow-y-auto bg-[#262626] text-white outline-none"
@@ -63,7 +63,17 @@
  * inside the app's window, so the rest of the playground (the Jade next
  * to it) stays usable.
  */
-defineProps<{ title: string }>();
+withDefaults(
+  defineProps<{
+    title: string;
+    /**
+     * False while the app waits on Jade: Tab and screen readers must
+     * reach the device, which is outside the app on this page.
+     */
+    modal?: boolean;
+  }>(),
+  { modal: true }
+);
 const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();

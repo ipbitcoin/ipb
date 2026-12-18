@@ -122,10 +122,14 @@ const CORNERS = [
   "right-3 bottom-3 rounded-br-lg border-r-[3px] border-b-[3px]",
 ];
 
-/** The code aimed at, by id, or the camera. Follows the newest code. */
+/**
+ * The code aimed at, by id, or the camera. Follows the newest code; with
+ * none on the page it waits ("") rather than ask for the real camera,
+ * which is there to choose.
+ */
 const chosen = ref<string | null>(null);
 const source = computed({
-  get: () => chosen.value ?? aim.visible.value[0]?.id ?? CAMERA,
+  get: () => chosen.value ?? aim.visible.value[0]?.id ?? "",
   set: (value: string) => {
     chosen.value = value;
   },
