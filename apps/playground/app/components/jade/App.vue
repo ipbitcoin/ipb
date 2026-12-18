@@ -41,7 +41,7 @@
     >
       <div class="shrink-0 bg-white p-1.5">
         <JadeQr
-          :text="screens.paper.value.digits"
+          :modules="screens.paper.value.modules"
           :max="96"
           :label="t('jade.hints.paperTitle')"
         />

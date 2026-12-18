@@ -83,6 +83,7 @@
 <script setup lang="ts">
 import { base64 } from "@scure/base";
 
+import { JADE_ERRORS } from "~/composables/useJade";
 import type { DeviceTask } from "~/composables/useSparrow";
 
 const props = defineProps<{ task: DeviceTask }>();
@@ -143,16 +144,28 @@ watch(
   }
 );
 
+/** Unlocks Jade, then asks for the task only if it holds this wallet. */
+async function ask() {
+  const unlocked = await jade.host.unlock("sparrow");
+  if (!unlocked.ok) {
+    return unlocked;
+  }
+  if (unlocked.value.fingerprint !== fingerprint.value) {
+    return null;
+  }
+  const current = props.task;
+  return current.kind === "sign"
+    ? await jade.host.sign("sparrow", base64.decode(current.psbt))
+    : await jade.host.showAddress("sparrow", current.chain, current.index);
+}
+
 async function run() {
   busy.value = true;
   error.value = "";
-  const current = props.task;
-  const reply =
-    current.kind === "sign"
-      ? await jade.host.sign("sparrow", base64.decode(current.psbt))
-      : await jade.host.showAddress("sparrow", current.chain, current.index);
+  const reply = await ask();
   busy.value = false;
-  if (!dialogs.device.current.value) {
+  // Another wallet on the Jade: `mismatch` says so.
+  if (!reply || !dialogs.device.current.value) {
     return;
   }
   if (reply.ok) {
@@ -161,7 +174,7 @@ async function run() {
     );
     return;
   }
-  if (reply.error === "disconnected") {
+  if (reply.error === JADE_ERRORS.disconnected) {
     listed.value = false;
     return;
   }
@@ -173,10 +186,17 @@ async function run() {
   detailsOpen.value = true;
 }
 
-function cancel() {
-  if (busy.value) {
-    jade.refuse("disconnected");
+/** Drops Sparrow's request on the Jade, and no other app's. */
+function release() {
+  if (jade.pending.value?.host === "sparrow") {
+    jade.refuse(JADE_ERRORS.disconnected);
   }
+}
+
+function cancel() {
+  release();
   dialogs.device.close(null);
 }
+
+onBeforeUnmount(release);
 </script>

@@ -24,8 +24,11 @@ export interface JadeContext {
   askOnce: Ref<boolean>;
   /** What the playground explains next to the device. */
   hint: Ref<"restore" | "seedqr" | null>;
-  /** A SeedQR the user "drew", lying on the desk for the camera. */
-  paper: Ref<{ mnemonic: string; digits: string } | null>;
+  /**
+   * A SeedQR the user "drew", lying on the desk for the camera: the modules drawn (CompactSeedQR), and
+   * the same seed as digits for the playground's cameras to read.
+   */
+  paper: Ref<{ mnemonic: string; digits: string; modules: boolean[][] } | null>;
   /** The camera, aimed at the other apps: their QR frames, or null on `=`. */
   camera: (label: string, helpUrl?: string) => Promise<string[] | null>;
   /** Shows an animated QR code until its exit button. */

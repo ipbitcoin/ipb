@@ -17,8 +17,9 @@ import {
   scanQr,
   xpubSettings,
 } from "~/composables/jade/scan";
-import { scanSeed, setUpJade } from "~/composables/jade/setup";
+import { beginTemporary, scanSeed, setUpJade } from "~/composables/jade/setup";
 import type { JadeLevel } from "~/composables/usePlaygroundStore";
+import { JADE_GREEN } from "~/utils/jade";
 import { BACK, HELP, TICK, messageScreen } from "~/utils/jadeViews";
 import type { HomeTile, Screen, View } from "~/utils/jadeViews";
 
@@ -33,7 +34,7 @@ import { JADE_ERRORS } from "./useJade";
  */
 
 /** Highlight colours of the five themes (gui.c). */
-const THEMES = ["#008a63", "#d67d00", "#18189c", "#101410", "#949694"];
+const THEMES = [JADE_GREEN, "#d67d00", "#18189c", "#101410", "#949694"];
 
 const LEVELS: JadeLevel[] = ["low", "medium", "high"];
 const LEVEL_NAMES = ["Low", "Medium", "High"];
@@ -319,7 +320,7 @@ function create() {
       if (task.kind === "unlock") {
         const source = jade.link.value?.transport ?? "usb";
         let ok = true;
-        if (!jade.session.value) {
+        if (!jade.unlockedFor(source)) {
           if (fresh.value) {
             ok = await setPin(ctx, fresh.value, source);
           } else if (jade.initialised.value) {
@@ -335,10 +336,16 @@ function create() {
         }
         answer(ok, JADE_ERRORS.abandoned);
       } else if (task.kind === "sign") {
-        answer(
-          await reviewTransaction(ctx, task.review),
-          JADE_ERRORS.signDeclined
-        );
+        // Logged out, or another wallet since the request came: refuse
+        // rather than show a review made for a different wallet.
+        if (jade.session.value?.fingerprint === task.fingerprint) {
+          answer(
+            await reviewTransaction(ctx, task.review),
+            JADE_ERRORS.signDeclined
+          );
+        } else {
+          answer(false, JADE_ERRORS.invalidPsbt);
+        }
       } else if (task.kind === "address") {
         answer(
           await confirmAddress(ctx, task.chain, task.index),
@@ -462,7 +469,7 @@ function create() {
       } else if (id === "seedqr") {
         const mnemonic = await scanSeed(ctx);
         if (mnemonic) {
-          jade.begin(mnemonic, "", "qr", true);
+          await beginTemporary(ctx, mnemonic, "qr");
         }
       }
       return;
@@ -514,7 +521,7 @@ function create() {
     } else if (id === "seedqr") {
       const mnemonic = await scanSeed(ctx);
       if (mnemonic) {
-        jade.begin(mnemonic, "", "qr", true);
+        await beginTemporary(ctx, mnemonic, "qr");
       }
     } else if (id === "ready") {
       const ready = await waitHere(readyToPair(ctx).then(() => "back"));
@@ -596,44 +603,80 @@ function create() {
       } else {
         jade.refuse("Pairing denied");
       }
-    }
-  );
-
-  // Unplugged (or the link lost) while unlocked over it: Jade logs out.
-  watch(
-    () => jade.link.value?.transport ?? null,
-    (transport) => {
-      const session = jade.session.value;
-      if (
-        session &&
-        !session.temporary &&
-        session.source !== "qr" &&
-        transport !== session.source
-      ) {
-        jade.lock();
-      }
-    }
+    },
+    // A request made before Jade's screens were open shows when they open.
+    { immediate: true }
   );
 
   // 90 seconds without a press dims the screen; the next press only
-  // wakes it.
-  let lastPress = Date.now();
-  const idle = setInterval(() => {
-    if (
-      jade.powered.value &&
-      !dimmed.value &&
-      Date.now() - lastPress > 90_000
-    ) {
+  // wakes it. After the idle timeout (Settings), Jade warns for ten
+  // seconds, then powers off; on a USB cable it logs out instead, or
+  // only dims when locked (idletimer.c).
+  let lastActivity = Date.now();
+  /** When the "preparing to sleep" warning went up. */
+  let warnedAt = 0;
+  const SLEEP_WARNING = messageScreen(
+    ["Jade preparing to sleep", "", "Press button to", "keep awake."],
+    []
+  );
+
+  function sleep() {
+    warnedAt = 0;
+    ui.closeOverlay();
+    if (jade.link.value?.transport !== "usb") {
+      powerOff();
+    } else if (jade.session.value) {
+      // Restarts, as on USB power: logged out, back at the home.
+      powerOff();
+      powerOn();
+    } else {
       dimmed.value = true;
     }
-  }, 5000);
+  }
+
+  // A request from an app counts as activity, as a message does (the
+  // pairing watch takes the warning down).
+  watch(
+    () => jade.pending.value,
+    () => {
+      lastActivity = Date.now();
+      warnedAt = 0;
+    }
+  );
+
+  const idle = setInterval(() => {
+    if (!jade.powered.value) {
+      return;
+    }
+    const now = Date.now();
+    const minutes = settings().idleTimeout;
+    if (warnedAt && now - warnedAt >= 10_000) {
+      sleep();
+    } else if (
+      !warnedAt &&
+      minutes > 0 &&
+      now - lastActivity >= minutes * 60_000 &&
+      !(jade.link.value?.transport === "usb" && !jade.session.value)
+    ) {
+      warnedAt = now;
+      ui.showOverlay(SLEEP_WARNING);
+    } else if (!dimmed.value && now - lastActivity > 90_000) {
+      dimmed.value = true;
+    }
+  }, 1000);
   onScopeDispose(() => clearInterval(idle));
 
   function press(button: "prev" | "next" | "select") {
     if (!jade.powered.value) {
       return;
     }
-    lastPress = Date.now();
+    lastActivity = Date.now();
+    if (warnedAt) {
+      warnedAt = 0;
+      ui.closeOverlay();
+      dimmed.value = false;
+      return;
+    }
     if (dimmed.value) {
       dimmed.value = false;
       return;
@@ -655,7 +698,7 @@ function create() {
     feedCamera(parts: string[]) {
       feed?.(parts);
     },
-    highlight: computed(() => THEMES[settings().theme] ?? "#008a63"),
+    highlight: computed(() => THEMES[settings().theme] ?? JADE_GREEN),
     hint,
     name,
     overlay: ui.overlay,

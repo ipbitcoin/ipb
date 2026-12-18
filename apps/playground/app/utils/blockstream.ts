@@ -2,6 +2,8 @@ import { wordlist } from "@scure/bip39/wordlists/english.js";
 
 import type { BlockstreamUnit } from "~/composables/usePlaygroundStore";
 
+import { randomBelow, shuffled } from "./random";
+
 /**
  * Pure helpers for the Blockstream App clone: its bitcoin units, address
  * grouping, the recovery phrase keyboard and check, and pairing codes.
@@ -58,32 +60,6 @@ export function unitInput(
     .padStart(info.decimals, "0")
     .replace(/0+$/, "");
   return `${whole}${separator}${fraction}`;
-}
-
-/** An address in groups of four characters, for checking it by eye. */
-export function addressGroups(address: string): string[] {
-  return address.match(/.{1,4}/g) ?? [];
-}
-
-/** A random integer below `max`, from the browser's secure source. */
-export function randomBelow(max: number): number {
-  const [value = 0] = crypto.getRandomValues(new Uint32Array(1));
-  return value % max;
-}
-
-/** A shuffled copy of `items`. */
-export function shuffled<Item>(items: readonly Item[]): Item[] {
-  const copy = [...items];
-  for (let index = copy.length - 1; index > 0; index -= 1) {
-    const other = randomBelow(index + 1);
-    const here = copy[index];
-    const there = copy[other];
-    if (here !== undefined && there !== undefined) {
-      copy[index] = there;
-      copy[other] = here;
-    }
-  }
-  return copy;
 }
 
 // The recovery phrase keyboard: BIP39 words are known by their first

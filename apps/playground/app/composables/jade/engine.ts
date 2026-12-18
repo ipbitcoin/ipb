@@ -69,6 +69,21 @@ export function createEngine(options: { flipped: () => boolean }) {
     }
   }
 
+  /**
+   * The run a flow belongs to, held across work the engine doesn't see
+   * (a PIN check): `still` then stops the flow if that run was
+   * interrupted, even when a new one has started since.
+   */
+  function token(): { aborted: boolean } {
+    return segment;
+  }
+
+  function still(mine: { aborted: boolean }) {
+    if (mine.aborted) {
+      throw new InterruptedError();
+    }
+  }
+
   /** Shows a screen until the user answers it. */
   function show(next: Screen): Promise<string> {
     check();
@@ -406,6 +421,8 @@ export function createEngine(options: { flipped: () => boolean }) {
     selected,
     show,
     showOverlay,
+    still,
+    token,
     turnOff,
     wait,
     yesNo,

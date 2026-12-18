@@ -116,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { shuffled } from "~/utils/blockstream";
+import { shuffled } from "~/utils/random";
 
 /**
  * Six digits: dots and a keypad with shuffle on the phone, boxes and a

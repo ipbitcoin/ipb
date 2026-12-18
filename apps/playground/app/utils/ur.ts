@@ -2,9 +2,12 @@
  * Uniform Resources (BCR-2020-005), the QR format hardware wallets and
  * Sparrow use for PSBTs and keys: CBOR (RFC 8949) in minimal bytewords
  * (BCR-2020-012) with a CRC32, split into numbered parts when one QR code
- * would be too dense. Parts here are the "pure" fragments of the fountain
- * code (sequence numbers 1 to n), which every UR decoder accepts.
+ * would be too dense. Parts made here are the "pure" fragments of the
+ * fountain code (sequence numbers 1 to n), which every UR decoder accepts;
+ * the decoder also takes the mixed ones real devices send after those.
  */
+
+import { sha256 } from "@noble/hashes/sha2.js";
 
 // CBOR: the subset the registry types need.
 
@@ -281,16 +284,129 @@ export function isUrText(text: string): boolean {
   return /^ur:[a-z0-9-]+\//i.test(text.trim());
 }
 
+// Fountain codes: past the first n parts, each part is the XOR of a few
+// fragments, picked by a generator seeded with its number and the
+// message's checksum. Encoders keep sending them, so a missed frame need
+// not come round again.
+
+/* oxlint-disable no-bitwise -- xoshiro256** works on 64-bit words. */
+const UINT64 = (1n << 64n) - 1n;
+
+function rotateLeft(value: bigint, by: bigint): bigint {
+  return ((value << by) | (value >> (64n - by))) & UINT64;
+}
+
+/** xoshiro256**, seeded with SHA-256(seed): doubles in [0, 1). */
+function xoshiro(seed: Uint8Array): () => number {
+  const digest = sha256(seed);
+  const word = (at: number) => {
+    let value = 0n;
+    for (let byte = 0; byte < 8; byte += 1) {
+      value = (value << 8n) | BigInt(digest[at * 8 + byte] ?? 0);
+    }
+    return value;
+  };
+  let s0 = word(0);
+  let s1 = word(1);
+  let s2 = word(2);
+  let s3 = word(3);
+  return () => {
+    const result = (rotateLeft((s1 * 5n) & UINT64, 7n) * 9n) & UINT64;
+    const shifted = (s1 << 17n) & UINT64;
+    s2 ^= s0;
+    s3 ^= s1;
+    s1 ^= s2;
+    s0 ^= s3;
+    s2 ^= shifted;
+    s3 = rotateLeft(s3, 45n);
+    return Number(result) / 2 ** 64;
+  };
+}
+
+function xorInto(target: Uint8Array, other: Uint8Array) {
+  for (let index = 0; index < target.length; index += 1) {
+    target[index] = (target[index] ?? 0) ^ (other[index] ?? 0);
+  }
+}
+/* oxlint-enable no-bitwise */
+
+/** Vose's alias method: draws index i with weight `weights[i]`. */
+function aliasSampler(weights: number[]): (random: () => number) => number {
+  const count = weights.length;
+  const sum = weights.reduce((total, weight) => total + weight, 0);
+  const scaled = weights.map((weight) => (weight * count) / sum);
+  const chance = Array.from({ length: count }, () => 1);
+  const alias = Array.from({ length: count }, (_, index) => index);
+  const small: number[] = [];
+  const large: number[] = [];
+  for (let index = count - 1; index >= 0; index -= 1) {
+    ((scaled[index] ?? 0) < 1 ? small : large).push(index);
+  }
+  for (;;) {
+    const less = small.pop();
+    const more = large.pop();
+    if (less === undefined || more === undefined) {
+      break;
+    }
+    chance[less] = scaled[less] ?? 0;
+    alias[less] = more;
+    const left = (scaled[more] ?? 0) + (scaled[less] ?? 0) - 1;
+    scaled[more] = left;
+    (left < 1 ? small : large).push(more);
+  }
+  return (random) => {
+    const column = Math.floor(random() * count);
+    return random() < (chance[column] ?? 1) ? column : (alias[column] ?? 0);
+  };
+}
+
+/** The fragments (from 0) a part carries, as every UR encoder picks them. */
+export function fountainIndexes(
+  number: number,
+  count: number,
+  checksum: number
+): number[] {
+  if (number <= count) {
+    return [number - 1];
+  }
+  const random = xoshiro(
+    new Uint8Array([...uint32Bytes(number), ...uint32Bytes(checksum)])
+  );
+  const degree =
+    aliasSampler(Array.from({ length: count }, (_, index) => 1 / (index + 1)))(
+      random
+    ) + 1;
+  const remaining = Array.from({ length: count }, (_, index) => index);
+  const picked: number[] = [];
+  while (picked.length < degree && remaining.length > 0) {
+    const [index] = remaining.splice(
+      Math.floor(random() * remaining.length),
+      1
+    );
+    if (index !== undefined) {
+      picked.push(index);
+    }
+  }
+  return picked;
+}
+
+/** Mixed parts kept while waiting for the fragments that unlock them. */
+const MAX_MIXED = 500;
+
 /**
- * Collects UR parts as they are scanned, in any order. `progress` runs
- * from 0 to 1; `result` is set once every fragment is in.
+ * Collects UR parts as they are scanned, in any order, pure or mixed.
+ * `progress` runs from 0 to 1; `result` is set once every fragment is in.
  */
 export function createUrDecoder() {
   let type = "";
   let expected = 0;
   let length = 0;
   let checksum = 0;
+  let pieceLength = 0;
+  /** Fragments known, by index from 0. */
   const fragments = new Map<number, Uint8Array>();
+  /** Mixed parts not yet reduced to one fragment, by their indexes. */
+  const mixed = new Map<string, { indexes: number[]; data: Uint8Array }>();
   let result: Ur | null = null;
 
   function finish() {
@@ -303,6 +419,45 @@ export function createUrDecoder() {
       throw new Error("UR checksum mismatch");
     }
     result = { message: joined, type };
+  }
+
+  /** XORs out the fragments already known; a part left with one is new. */
+  function take(indexes: number[], data: Uint8Array) {
+    const queue: { indexes: number[]; data: Uint8Array }[] = [
+      { data: new Uint8Array(data), indexes },
+    ];
+    for (;;) {
+      const part = queue.pop();
+      if (!part) {
+        break;
+      }
+      const unknown = part.indexes.filter((index) => {
+        const known = fragments.get(index);
+        if (known) {
+          xorInto(part.data, known);
+        }
+        return !known;
+      });
+      const [only] = unknown;
+      if (only === undefined) {
+        continue;
+      }
+      if (unknown.length > 1) {
+        const key = unknown.join(",");
+        if (!mixed.has(key) && mixed.size < MAX_MIXED) {
+          mixed.set(key, { data: part.data, indexes: unknown });
+        }
+        continue;
+      }
+      fragments.set(only, part.data);
+      // The new fragment may unlock mixed parts waiting on it.
+      for (const [key, waiting] of mixed) {
+        if (waiting.indexes.includes(only)) {
+          mixed.delete(key);
+          queue.push(waiting);
+        }
+      }
+    }
   }
 
   /** Takes one scanned part; false if it isn't one for this UR. */
@@ -339,22 +494,29 @@ export function createUrDecoder() {
         typeof sum !== "number" ||
         !(piece instanceof Uint8Array) ||
         number !== Number(seq) ||
-        count !== Number(total)
+        count !== Number(total) ||
+        number < 1 ||
+        count < 1 ||
+        piece.length === 0 ||
+        size > count * piece.length
       ) {
         return false;
       }
-      if (expected && (count !== expected || sum !== checksum)) {
+      if (
+        expected &&
+        (count !== expected ||
+          sum !== checksum ||
+          size !== length ||
+          piece.length !== pieceLength)
+      ) {
         return false;
       }
       type = partType;
       expected = count;
       length = size;
       checksum = sum;
-      // Mixed fragments (past the first n) need the fountain decoder;
-      // the pure ones come round again in an animated QR.
-      if (number <= count) {
-        fragments.set(number, piece);
-      }
+      pieceLength = piece.length;
+      take(fountainIndexes(number, count, sum), piece);
       if (fragments.size === expected) {
         finish();
       }
@@ -393,7 +555,19 @@ const TAG_HDKEY = 303;
 const TAG_KEYPATH = 304;
 const TAG_COIN_INFO = 305;
 const TAG_WPKH = 404;
-const HARDENED = 0x80_00_00_00;
+/** BIP32: indexes from here on are hardened (the ' in a path). */
+export const HARDENED = 0x80_00_00_00;
+
+/** m/84'/0'/0', the account a single-sig native segwit wallet exports. */
+const NATIVE_SEGWIT_PATH = [84 + HARDENED, HARDENED, HARDENED];
+
+/** Whether an exported key is the native segwit account, m/84'/0'/0'. */
+export function isNativeSegwitAccount(key: AccountKey): boolean {
+  return (
+    key.path.length === NATIVE_SEGWIT_PATH.length &&
+    key.path.every((index, at) => index === NATIVE_SEGWIT_PATH[at])
+  );
+}
 
 export function psbtUr(psbt: Uint8Array): Ur {
   return { message: cborEncode(psbt), type: "crypto-psbt" };
@@ -477,17 +651,6 @@ export function accountUr(key: AccountKey): Ur {
       ])
     ),
     type: "crypto-account",
-  };
-}
-
-/** crypto-output: wpkh() around the account key. */
-export function outputUr(key: AccountKey): Ur {
-  return {
-    message: cborEncode({
-      tag: TAG_WPKH,
-      value: { tag: TAG_HDKEY, value: hdkeyMap(key) },
-    }),
-    type: "crypto-output",
   };
 }
 

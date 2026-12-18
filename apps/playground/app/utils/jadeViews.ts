@@ -204,11 +204,6 @@ export function messageScreen(
   };
 }
 
-/** Splits an address into the four-character cells Jade Plus shows. */
-export function addressChunks(address: string): string[] {
-  return address.match(/.{1,4}/g) ?? [];
-}
-
 /** Sats as Jade shows them: eight decimals, no grouping. */
 export function jadeBtc(sats: number): string {
   return (sats / 1e8).toFixed(8);

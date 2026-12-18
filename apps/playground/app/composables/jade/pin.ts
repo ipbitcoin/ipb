@@ -93,7 +93,9 @@ export async function setPin(
       return false;
     }
     ctx.ui.display(busyScreen("Persisting PIN data..."));
+    const mine = ctx.ui.token();
     await ctx.jade.setPin(wallet.mnemonic, first);
+    ctx.ui.still(mine);
     ctx.jade.begin(wallet.mnemonic, wallet.passphrase, source);
     ctx.settings().connection = source;
     ctx.fresh.value = null;
@@ -126,7 +128,9 @@ export async function unlock(
     return false;
   }
   ctx.ui.display(busyScreen("Checking..."));
+  const mine = ctx.ui.token();
   const result = await ctx.jade.tryPin(pin);
+  ctx.ui.still(mine);
   if (result.status !== "ok") {
     // A wipe says nothing more: the next screen is the empty home.
     await ctx.ui.message(["Incorrect PIN!"]);

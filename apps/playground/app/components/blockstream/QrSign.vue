@@ -132,8 +132,12 @@ async function onRead(parts: string[]) {
   }
   busy.value = true;
   error.value = "";
-  const outcome = await send.takeSigned(parts);
-  busy.value = false;
+  const outcome = await send
+    .takeSigned(parts)
+    .catch(() => ({ error: "wrong", ok: false }) as const)
+    .finally(() => {
+      busy.value = false;
+    });
   if (outcome.ok) {
     send.finish(layout.value, outcome.txid, outcome.amount);
     return;

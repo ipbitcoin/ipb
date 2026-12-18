@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import { addressGroups } from "~/utils/blockstream";
+import { addressGroups } from "~/utils/wallet";
 
 /**
  * An address in groups of four, four to a line, with the first two and

@@ -17,6 +17,7 @@ import {
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { NETWORK, p2wpkh, Transaction } from "@scure/btc-signer";
 
+import { HARDENED } from "./ur";
 import type { AccountKey } from "./ur";
 
 /**
@@ -101,8 +102,6 @@ export function zpubOf(account: HDKey): string {
   return account.publicExtendedKey;
 }
 
-const HARDENED = 0x80_00_00_00;
-
 /** The m/84'/0'/0' account as a hardware wallet exports it, with its origin. */
 export function accountKeyOf(master: HDKey): AccountKey {
   const account = master.derive(ACCOUNT_PATH);
@@ -128,6 +127,11 @@ export function zpubOfKey(key: AccountKey): string {
     publicKey: key.publicKey,
     versions: BIP84_VERSIONS,
   }).publicExtendedKey;
+}
+
+/** An address in groups of four characters, for checking it by eye. */
+export function addressGroups(address: string): string[] {
+  return address.match(/.{1,4}/g) ?? [];
 }
 
 export function nodeAt(account: HDKey, chain: Chain, index: number): HDKey {

@@ -3,6 +3,7 @@ import { base64, hex } from "@scure/base";
 import type { HDKey } from "@scure/bip32";
 import { NETWORK, p2wpkh, Transaction } from "@scure/btc-signer";
 
+import { HARDENED } from "./ur";
 import { nodeAt } from "./wallet";
 import type { Chain, Plan } from "./wallet";
 
@@ -12,8 +13,6 @@ import type { Chain, Plan } from "./wallet";
  * hardware wallet), merged, and finalized into the transaction to
  * broadcast.
  */
-
-const HARDENED = 0x80_00_00_00;
 
 export function fingerprintHex(value: number): string {
   return value.toString(16).padStart(8, "0");
@@ -121,7 +120,8 @@ function ourPath(
       coin === HARDENED &&
       account === HARDENED &&
       (chain === 0 || chain === 1) &&
-      index !== undefined
+      index !== undefined &&
+      index < HARDENED
     ) {
       return { chain, index };
     }
@@ -206,25 +206,6 @@ export function readPsbt(psbt: string, fingerprint: string): PsbtView {
   };
 }
 
-/** Signs every input the account holds the key for. */
-export function signPsbt(
-  psbt: string,
-  account: HDKey,
-  fingerprint: string
-): string {
-  const tx = Transaction.fromPSBT(base64.decode(psbt));
-  for (let index = 0; index < tx.inputsLength; index += 1) {
-    const path = ourPath(tx.getInput(index).bip32Derivation, fingerprint);
-    const key = path
-      ? nodeAt(account, path.chain, path.index).privateKey
-      : null;
-    if (key) {
-      tx.signIdx(key, index);
-    }
-  }
-  return base64.encode(tx.toPSBT());
-}
-
 /** The final transaction from a fully signed PSBT. */
 export function finalizePsbt(psbt: string): {
   hex: string;
@@ -249,15 +230,24 @@ export interface ReviewedOutput {
 
 export interface PsbtReview {
   outputs: ReviewedOutput[];
+  /** From every input's amount: only a floor when some aren't the device's. */
   fee: number;
-  /** Inputs the device holds the key for, checked by deriving it. */
-  ownInputs: number;
-  inputs: number;
-  /** Every one of the device's inputs already has its signature. */
-  signed: boolean;
+  /** Some inputs are someone else's: their amounts can't be checked. */
+  foreignInputs: boolean;
 }
 
 export type PsbtProblem = "invalid" | "nothing-to-sign" | "missing-amount";
+
+/** The key a PSBT entry claims for the master `fingerprint`. */
+function claimedKey(
+  derivations:
+    | [Uint8Array, { fingerprint: number; path: number[] }][]
+    | undefined,
+  fingerprint: string
+): Uint8Array | undefined {
+  const master = Number.parseInt(fingerprint, 16);
+  return derivations?.find(([, origin]) => origin.fingerprint === master)?.[0];
+}
 
 /** Checks that `path` under `account` is the key and script claimed. */
 function derivedMatches(
@@ -277,6 +267,26 @@ function derivedMatches(
   );
 }
 
+/** An input's chain and index when `account` holds its key, by deriving it. */
+function ownInput(
+  tx: Transaction,
+  index: number,
+  account: HDKey,
+  fingerprint: string
+): { chain: Chain; index: number } | null {
+  const input = tx.getInput(index);
+  const path = ourPath(input.bip32Derivation, fingerprint);
+  return path &&
+    derivedMatches(
+      account,
+      path,
+      claimedKey(input.bip32Derivation, fingerprint),
+      input.witnessUtxo?.script
+    )
+    ? path
+    : null;
+}
+
 /**
  * What a device holding `account` (under master `fingerprint`) would show
  * for a PSBT: each output, with the device's own ones marked only when it
@@ -294,7 +304,6 @@ export function reviewPsbt(
     return "invalid";
   }
   let ownInputs = 0;
-  let signed = true;
   let totalIn = 0n;
   for (let index = 0; index < tx.inputsLength; index += 1) {
     const input = tx.getInput(index);
@@ -302,18 +311,8 @@ export function reviewPsbt(
       return "missing-amount";
     }
     totalIn += input.witnessUtxo.amount;
-    const path = ourPath(input.bip32Derivation, fingerprint);
-    const claimed = input.bip32Derivation?.find(
-      ([, origin]) => origin.fingerprint === Number.parseInt(fingerprint, 16)
-    )?.[0];
-    if (
-      path &&
-      derivedMatches(account, path, claimed, input.witnessUtxo.script)
-    ) {
+    if (ownInput(tx, index, account, fingerprint)) {
       ownInputs += 1;
-      if (!(input.partialSig?.length || input.finalScriptWitness)) {
-        signed = false;
-      }
     }
   }
   if (ownInputs === 0) {
@@ -326,9 +325,7 @@ export function reviewPsbt(
     const amount = output.amount ?? 0n;
     totalOut += amount;
     const path = ourPath(output.bip32Derivation, fingerprint);
-    const claimed = output.bip32Derivation?.find(
-      ([, origin]) => origin.fingerprint === Number.parseInt(fingerprint, 16)
-    )?.[0];
+    const claimed = claimedKey(output.bip32Derivation, fingerprint);
     outputs.push({
       address: output.script
         ? (scriptAddress(output.script)?.address ?? "")
@@ -345,9 +342,34 @@ export function reviewPsbt(
   }
   return {
     fee: Number(totalIn - totalOut),
-    inputs: tx.inputsLength,
+    foreignInputs: ownInputs < tx.inputsLength,
     outputs,
-    ownInputs,
-    signed,
   };
+}
+
+/**
+ * Signs every input the account holds the key for, checked by deriving
+ * it, as the review counts them. Throws when there is none to sign.
+ */
+export function signPsbt(
+  psbt: string,
+  account: HDKey,
+  fingerprint: string
+): string {
+  const tx = Transaction.fromPSBT(base64.decode(psbt));
+  let signed = 0;
+  for (let index = 0; index < tx.inputsLength; index += 1) {
+    const path = ownInput(tx, index, account, fingerprint);
+    const key = path
+      ? nodeAt(account, path.chain, path.index).privateKey
+      : null;
+    if (key) {
+      tx.signIdx(key, index);
+      signed += 1;
+    }
+  }
+  if (signed === 0) {
+    throw new Error("No input to sign");
+  }
+  return base64.encode(tx.toPSBT());
 }

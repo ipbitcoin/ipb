@@ -106,6 +106,7 @@
 </template>
 
 <script setup lang="ts">
+import { JADE_ERRORS } from "~/composables/useJade";
 import type { KeystoreResult } from "~/composables/useSparrow";
 import { DERIVATION } from "~/utils/sparrow";
 
@@ -170,7 +171,7 @@ async function scan() {
   const reply = await jade.host.unlock("sparrow");
   if (reply.ok) {
     state.value = { kind: "found", ...reply.value };
-  } else if (reply.error === "disconnected") {
+  } else if (reply.error === JADE_ERRORS.disconnected) {
     state.value = { kind: "none" };
   } else {
     state.value = {
@@ -203,4 +204,12 @@ async function importKey() {
     xpub: reply.value.xpub,
   });
 }
+
+// Closed while Jade still waits for its PIN: Sparrow drops the request,
+// so the device is free for the next app.
+onBeforeUnmount(() => {
+  if (jade.pending.value?.host === "sparrow") {
+    jade.refuse(JADE_ERRORS.disconnected);
+  }
+});
 </script>

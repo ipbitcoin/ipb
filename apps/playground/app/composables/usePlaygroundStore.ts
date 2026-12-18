@@ -414,28 +414,35 @@ function randomHex(bytes: number): string {
 function readJade(value: unknown): JadeDevice {
   const jade = isRecord(value) ? value : {};
   const { colour, connection, sealed } = jade;
-  const attempts = count(jade.attempts);
+  const attempts = typeof jade.attempts === "number" ? count(jade.attempts) : 3;
   const brightness = count(jade.brightness);
   const theme = count(jade.theme);
+  // No attempts left with a wallet still there: the page closed during
+  // the last PIN check, which was counted first. The wipe is still owed.
+  const owed = attempts === 0;
   return {
     attempts: attempts >= 1 && attempts <= 3 ? attempts : 3,
     bluetooth: jade.bluetooth === true,
     brightness: brightness >= 1 && brightness <= 5 ? brightness : 5,
     colour: JADE_COLOURS.find((entry) => entry === colour) ?? "black",
     connection:
-      connection === "usb" || connection === "bluetooth" || connection === "qr"
+      !owed &&
+      (connection === "usb" ||
+        connection === "bluetooth" ||
+        connection === "qr")
         ? connection
         : null,
     flipped: jade.flipped === true,
     idleTimeout:
       typeof jade.idleTimeout === "number" ? count(jade.idleTimeout) : 10,
     model: "plus",
-    passphrase: jade.passphrase === true,
+    passphrase: !owed && jade.passphrase === true,
     qrDensity: readLevel(jade.qrDensity),
     qrSpeed: readLevel(jade.qrSpeed),
-    sealed: isSealedSeed(sealed)
-      ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
-      : null,
+    sealed:
+      !owed && isSealedSeed(sealed)
+        ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
+        : null,
     serial:
       typeof jade.serial === "string" && /^[0-9A-F]{6}$/.test(jade.serial)
         ? jade.serial

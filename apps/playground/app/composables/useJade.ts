@@ -7,7 +7,7 @@ import { fingerprintHex, reviewPsbt, signPsbt } from "~/utils/psbt";
 import type { PsbtReview } from "~/utils/psbt";
 import { openSeed, sealSeed } from "~/utils/seal";
 import type { Seed } from "~/utils/seal";
-import { masterFor, zpubOf } from "~/utils/wallet";
+import { ACCOUNT_PATH, masterFor, zpubOf } from "~/utils/wallet";
 
 /**
  * The Jade Plus: its flash (in the playground store), what it holds while
@@ -41,11 +41,13 @@ export type HostTask =
       host: JadeHost;
       psbt: Uint8Array;
       review: PsbtReview;
+      /** The wallet the review was made for: only it may sign. */
+      fingerprint: string;
     }
   | { kind: "address"; host: JadeHost; chain: 0 | 1; index: number }
   | { kind: "pair"; host: JadeHost; code: string };
 
-/** How Jade was unlocked, and so who it answers. */
+/** How Jade was unlocked, and so who it answers (temporary wallets: anyone). */
 export type JadeSource = "usb" | "bluetooth" | "qr";
 
 /** What Jade holds in memory while unlocked. */
@@ -105,10 +107,16 @@ function create() {
     current?.done({ error, ok: false });
   }
 
-  /** Signs a reviewed PSBT with the unlocked wallet. */
-  function signWithSession(psbt: Uint8Array): Uint8Array | null {
+  /**
+   * Signs a reviewed PSBT with the unlocked wallet; null when it holds
+   * none of the inputs, or is no longer the wallet that was reviewed.
+   */
+  function signWithSession(
+    psbt: Uint8Array,
+    fingerprint?: string
+  ): Uint8Array | null {
     const current = session.value;
-    if (!current) {
+    if (!current || (fingerprint && fingerprint !== current.fingerprint)) {
       return null;
     }
     try {
@@ -134,7 +142,7 @@ function create() {
       current.done({ ok: true, value: true });
       return;
     }
-    const signed = signWithSession(current.task.psbt);
+    const signed = signWithSession(current.task.psbt, current.task.fingerprint);
     if (signed) {
       current.done({ ok: true, value: signed });
     } else {
@@ -142,21 +150,43 @@ function create() {
     }
   }
 
+  function lock() {
+    session.value = null;
+  }
+
+  /**
+   * The link Jade was unlocked over is gone: it logs out. A temporary
+   * wallet stays, and so does one unlocked by QR, which no link carried.
+   */
+  function linkLost() {
+    const current = session.value;
+    if (current && !current.temporary && current.source !== "qr") {
+      lock();
+    }
+  }
+
   /** Plugs the cable into, or pairs with, `host`: one at a time. */
   function connect(host: JadeHost, transport: "usb" | "bluetooth") {
-    if (link.value && link.value.host !== host) {
+    const before = link.value;
+    if (before && (before.host !== host || before.transport !== transport)) {
       refuse(JADE_ERRORS.disconnected);
+      linkLost();
     }
     link.value = { host, transport };
   }
 
   function disconnect() {
     refuse(JADE_ERRORS.disconnected);
+    linkLost();
     link.value = null;
   }
 
-  function lock() {
-    session.value = null;
+  /** Unlocked for requests over `transport`, as Jade only answers the interface it was unlocked over. */
+  function unlockedFor(transport: JadeSource): boolean {
+    const current = session.value;
+    return (
+      current !== null && (current.temporary || current.source === transport)
+    );
   }
 
   function powerOff() {
@@ -187,8 +217,11 @@ function create() {
     source: JadeSource,
     temporary = false
   ) {
+    if (!powered.value) {
+      return;
+    }
     const master = masterFor(mnemonic, passphrase);
-    const account = master.derive("m/84'/0'/0'");
+    const account = master.derive(ACCOUNT_PATH);
     session.value = {
       account: markRaw(account),
       fingerprint: fingerprintHex(master.fingerprint),
@@ -296,7 +329,8 @@ function create() {
     async unlock(
       from: JadeHost
     ): Promise<JadeReply<{ fingerprint: string; xpub: string }>> {
-      if (pluggedInto(from) && session.value) {
+      const transport = link.value?.transport;
+      if (pluggedInto(from) && transport && unlockedFor(transport)) {
         return keyReply();
       }
       const reply = await wait({ host: from, kind: "unlock" });
@@ -319,7 +353,13 @@ function create() {
       if (typeof review === "string") {
         return { error: JADE_ERRORS.invalidPsbt, ok: false };
       }
-      return await waitSigned({ host: from, kind: "sign", psbt, review });
+      return await waitSigned({
+        fingerprint: current.fingerprint,
+        host: from,
+        kind: "sign",
+        psbt,
+        review,
+      });
     },
 
     /**
@@ -396,6 +436,7 @@ function create() {
     setPin,
     signWithSession,
     tryPin,
+    unlockedFor,
     wipe,
     wiped,
   };

@@ -2,24 +2,18 @@ import { isValidAddress } from "@ipb/playground-backend/shared/address";
 import type { HDKey } from "@scure/bip32";
 
 import { busyScreen } from "~/composables/jade/engine";
-import {
-  BACK,
-  TICK,
-  addressChunks,
-  jadeBtc,
-  menuScreen,
-} from "~/utils/jadeViews";
+import { BACK, TICK, jadeBtc, menuScreen } from "~/utils/jadeViews";
 import type { Header, Screen } from "~/utils/jadeViews";
 import { reviewPsbt } from "~/utils/psbt";
 import type { PsbtReview } from "~/utils/psbt";
 import { readScanned } from "~/utils/scan";
 import { accountUr, decodeUr, encodeUr, isUrText, psbtUr } from "~/utils/ur";
-import { accountKeyOf, addressAt } from "~/utils/wallet";
+import { accountKeyOf, addressAt, addressGroups } from "~/utils/wallet";
 import type { Chain } from "~/utils/wallet";
 
 import { DENSITY_BYTES } from "./context";
 import type { JadeContext } from "./context";
-import { withHelp } from "./setup";
+import { beginTemporary, withHelp } from "./setup";
 
 /**
  * What an unlocked Jade does with its camera and keys (qrmode.c,
@@ -38,7 +32,7 @@ async function showAddressGrid(
       (id): id is string => typeof id === "string"
     ),
     initial,
-    view: { chunks: addressChunks(address), header, kind: "address" },
+    view: { chunks: addressGroups(address), header, kind: "address" },
   });
 }
 
@@ -98,14 +92,26 @@ export async function reviewTransaction(
       index += 1;
     }
   }
+  // As sign_utils.c: inputs Jade can't check make the fee a floor, and a
+  // fee as big as what is sent is worth a second look.
+  const spend = review.outputs
+    .filter((output) => !hidden(output))
+    .reduce((total, output) => total + output.value, 0);
+  const warning = [
+    review.foreignInputs ? "Fee not final" : "",
+    review.fee > 0 && review.fee >= spend ? "Fee above spend" : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const fee = `${jadeBtc(review.fee)}${review.foreignInputs ? "+" : ""}`;
   for (;;) {
     const id = await ctx.ui.show({
       buttons: ["reject", "tick", "fee"],
       initial: "reject",
-      view: { fee: jadeBtc(review.fee), kind: "fee", warning: "" },
+      view: { fee, kind: "fee", warning },
     });
     if (id === "fee") {
-      await showValue(ctx, "Fee Amount", `${jadeBtc(review.fee)}\nBTC`);
+      await showValue(ctx, "Fee Amount", `${fee}\nBTC`);
       continue;
     }
     return id === "tick";
@@ -337,7 +343,7 @@ export async function scanQr(ctx: JadeContext): Promise<"switch" | undefined> {
     );
     if (yes) {
       ctx.jade.lock();
-      ctx.jade.begin(scanned.mnemonic, "", "qr", true);
+      await beginTemporary(ctx, scanned.mnemonic, "qr");
       return "switch";
     }
     return;

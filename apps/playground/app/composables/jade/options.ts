@@ -1,10 +1,11 @@
 import type { JadeSource } from "~/composables/useJade";
 import type { Choice } from "~/utils/jadeViews";
+import { randomBelow } from "~/utils/random";
 
 import { FIRMWARE_VERSION } from "./context";
 import type { JadeContext } from "./context";
 import { exportXpub } from "./scan";
-import { randomInt, temporaryRestore, withHelp } from "./setup";
+import { beginTemporary, temporaryRestore, withHelp } from "./setup";
 
 /**
  * The Options menus (process/dashboard.c, handle_settings), one tree per
@@ -177,7 +178,7 @@ async function factoryReset(ctx: JadeContext): Promise<"exit" | undefined> {
   if (!yes) {
     return;
   }
-  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  const code = String(randomBelow(1_000_000)).padStart(6, "0");
   const entered = await ctx.ui.digits("Reset Jade", {
     masked: false,
     message: `Confirm reset: ${code}`,
@@ -352,7 +353,7 @@ async function temporarySigner(ctx: JadeContext): Promise<"exit" | undefined> {
   if (source === "bluetooth") {
     ctx.settings().bluetooth = true;
   }
-  ctx.jade.begin(mnemonic, "", source, true);
+  await beginTemporary(ctx, mnemonic, source);
   return "exit";
 }
 

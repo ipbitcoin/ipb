@@ -93,7 +93,7 @@ export function readScanned(parts: string[]): Scanned | null {
       // Not base64 after all.
     }
   }
-  if (/^70736274ff[0-9a-f]*$/i.test(compact)) {
+  if (/^70736274ff(?:[0-9a-f]{2})*$/i.test(compact)) {
     const bytes = hex.decode(compact.toLowerCase());
     if (isPsbt(bytes)) {
       return { kind: "psbt", psbt: bytes };

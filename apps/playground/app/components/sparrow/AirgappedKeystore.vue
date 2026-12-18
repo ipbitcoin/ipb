@@ -46,6 +46,7 @@
 <script setup lang="ts">
 import type { KeystoreResult } from "~/composables/useSparrow";
 import { readScanned } from "~/utils/scan";
+import { isNativeSegwitAccount } from "~/utils/ur";
 import { zpubOfKey } from "~/utils/wallet";
 
 const emit = defineEmits<{ done: [result: KeystoreResult] }>();
@@ -186,9 +187,6 @@ const DEVICES: Device[] = [
 const opened = ref<Record<string, boolean>>({});
 const error = ref("");
 
-/** The account path Native Segwit needs: m/84'/0'/0'. */
-const NATIVE_SEGWIT = [84, 0, 0].map((index) => index + 0x80_00_00_00);
-
 async function scan() {
   const parts = await dialogs.scan.open(null);
   if (!parts) {
@@ -201,10 +199,7 @@ async function scan() {
     return;
   }
   const { key } = scanned;
-  if (
-    key.path.length !== 3 ||
-    key.path.some((index, at) => index !== NATIVE_SEGWIT[at])
-  ) {
+  if (!isNativeSegwitAccount(key)) {
     error.value =
       "Script type Native Segwit (P2WPKH) is not supported in this QR. Check you are displaying the correct QR code.";
     opened.value = { ...opened.value, Jade: true };

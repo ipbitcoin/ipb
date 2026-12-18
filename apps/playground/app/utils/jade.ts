@@ -138,7 +138,10 @@ export function readPinRequest(ur: {
     id: textAt(root, "id"),
     serial: textAt(data, "serial"),
   } satisfies PinRequest;
-  return request.cke && request.id && request.serial ? request : null;
+  // cke is Jade's ephemeral public key: 33 bytes, in hex.
+  return /^[0-9a-f]{66}$/i.test(request.cke) && request.id && request.serial
+    ? request
+    : null;
 }
 
 /** What the server answers: only it holds `serverKey`. */

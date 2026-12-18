@@ -601,7 +601,7 @@ const view = computed(() => {
         (entry, index): ViewInput => ({
           ...entry,
           index,
-          path: entry.path ?? pathOf(entry.address),
+          path: pathOf(entry.address),
         })
       ),
       locktime: psbt.locktime,
@@ -610,7 +610,7 @@ const view = computed(() => {
           ...entry,
           index,
           label: labels[entry.address] ?? "",
-          path: entry.path ?? pathOf(entry.address),
+          path: pathOf(entry.address),
         })
       ),
       size: bytes.length,

@@ -7,8 +7,10 @@ import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { encode } from "uqr";
 
 import { busyScreen } from "~/composables/jade/engine";
+import type { JadeSource } from "~/composables/useJade";
 import { BACK, HELP, NEXT, messageScreen } from "~/utils/jadeViews";
 import type { View } from "~/utils/jadeViews";
+import { randomBelow, shuffled } from "~/utils/random";
 import { readScanned, seedQrDigits } from "~/utils/scan";
 import { normalizeMnemonic } from "~/utils/wallet";
 
@@ -19,24 +21,6 @@ import type { FreshWallet, JadeContext } from "./context";
  * recovery phrase shown four words a page and checked word by word, or
  * one typed in on the letter keyboard, or scanned from a SeedQR.
  */
-
-export function randomInt(below: number): number {
-  return (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % below;
-}
-
-function shuffled<Item>(items: Item[]): Item[] {
-  const list = [...items];
-  for (let index = list.length - 1; index > 0; index -= 1) {
-    const other = randomInt(index + 1);
-    const here = list[index];
-    const there = list[other];
-    if (here !== undefined && there !== undefined) {
-      list[index] = there;
-      list[other] = here;
-    }
-  }
-  return list;
-}
 
 /** Asks again after the `?` help screen, until a real answer. */
 export async function withHelp(
@@ -95,14 +79,14 @@ async function verifyPhrase(
 ): Promise<boolean> {
   const choices = words.length === 12 ? 6 : 8;
   for (let group = 0; group < words.length; group += 3) {
-    const tested = group + randomInt(3);
+    const tested = group + randomBelow(3);
     const answer = words[tested] ?? "";
     const onScreen = new Set(words.slice(group, group + 3));
     const others = shuffled([
       ...new Set(words.filter((word) => !onScreen.has(word))),
     ]).slice(0, choices - 1);
     const candidates = shuffled([answer, ...others]);
-    let index = randomInt(candidates.length);
+    let index = randomBelow(candidates.length);
     const rows = [0, 1, 2].map((offset) =>
       group + offset === tested
         ? null
@@ -202,7 +186,7 @@ async function typeWord(
     const matches = startingWith(pool, typed);
     if (matches.length <= 10) {
       const values = [...matches, "|"];
-      const start = options.randomStart ? randomInt(matches.length) : 0;
+      const start = options.randomStart ? randomBelow(matches.length) : 0;
       const index = await ctx.ui.carousel("Recover Wallet", values, start, {
         label: `Select word ${number}`,
       });
@@ -227,7 +211,7 @@ async function typeWord(
       buttons,
       // The firmware starts on a random letter, so the highlight gives
       // nothing away to someone watching.
-      initial: letters[randomInt(letters.length)],
+      initial: letters[randomBelow(letters.length)],
       view: {
         kind: "keyboard",
         rows,
@@ -378,7 +362,7 @@ const PASSPHRASE_PAGES = [
   [":;<=>?@", "[\\]^_`~", "{|}"],
 ];
 
-export async function enterPassphrase(ctx: JadeContext): Promise<string> {
+async function enterPassphrase(ctx: JadeContext): Promise<string> {
   let text = "";
   let page = 0;
   for (;;) {
@@ -447,6 +431,21 @@ export async function maybePassphrase(ctx: JadeContext): Promise<string> {
     : "";
 }
 
+/**
+ * A wallet held until power-off (SeedQR, Temporary Signer): it asks for
+ * the passphrase too, as derive_keychain does for every wallet.
+ */
+export async function beginTemporary(
+  ctx: JadeContext,
+  mnemonic: string,
+  source: JadeSource
+) {
+  const passphrase = await maybePassphrase(ctx);
+  ctx.ui.display(busyScreen("Processing..."));
+  await ctx.ui.wait(300);
+  ctx.jade.begin(mnemonic, passphrase, source, true);
+}
+
 // CompactSeedQR export: drawn by hand from magnified tiles.
 
 function seedQrModules(mnemonic: string): boolean[][] {
@@ -475,7 +474,7 @@ async function verifyDrawnSeedQr(
   return !retry;
 }
 
-export async function offerSeedQr(ctx: JadeContext, mnemonic: string) {
+async function offerSeedQr(ctx: JadeContext, mnemonic: string) {
   const wanted = await withHelp(ctx, "blkstrm.com/seedqr", () =>
     ctx.ui.yesNo(["Export recovery phrase", "as a CompactSeedQR?"], {
       help: true,
@@ -528,7 +527,11 @@ export async function offerSeedQr(ctx: JadeContext, mnemonic: string) {
             visited = true;
           } else {
             // Done: the drawing is on the desk, and the camera checks it.
-            ctx.paper.value = { digits: seedQrDigits(mnemonic), mnemonic };
+            ctx.paper.value = {
+              digits: seedQrDigits(mnemonic),
+              mnemonic,
+              modules,
+            };
             if (await verifyDrawnSeedQr(ctx, mnemonic)) {
               return;
             }

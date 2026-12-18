@@ -4,7 +4,7 @@ import { pairingCode } from "~/utils/blockstream";
 import { pinReplyUr, readPinRequest } from "~/utils/jade";
 import { mergePsbt } from "~/utils/psbt";
 import { readScanned } from "~/utils/scan";
-import { encodeUr } from "~/utils/ur";
+import { encodeUr, isNativeSegwitAccount } from "~/utils/ur";
 import { zpubOfKey } from "~/utils/wallet";
 
 import { JADE_ERRORS } from "./useJade";
@@ -64,9 +64,6 @@ export type DeviceSheet =
   | { kind: "sign"; summary: SignSummary }
   | { kind: "address"; address: string }
   | { kind: "problem"; problem: DeviceProblem };
-
-/** The account path a Jade exports for single-sig native segwit. */
-const NATIVE_SEGWIT = [84 + 0x80_00_00_00, 0x80_00_00_00, 0x80_00_00_00];
 
 function create() {
   const jade = useJade();
@@ -347,10 +344,7 @@ function create() {
       return "wrong";
     }
     const { key } = scanned;
-    if (
-      key.path.length !== NATIVE_SEGWIT.length ||
-      key.path.some((index, at) => index !== NATIVE_SEGWIT[at])
-    ) {
+    if (!isNativeSegwitAccount(key)) {
       return "path";
     }
     const { serial } = relay.value;
