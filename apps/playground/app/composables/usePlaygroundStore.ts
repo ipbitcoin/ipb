@@ -1,4 +1,6 @@
 import type { Currency } from "~/utils/format";
+import { isSealedSeed } from "~/utils/seal";
+import type { SealedSeed } from "~/utils/seal";
 
 /**
  * Everything the playground keeps, in one versioned localStorage key.
@@ -42,7 +44,7 @@ export interface SparrowKeystore {
   /** Seed words and passphrase, when the wallet has no password. */
   seed: { mnemonic: string; passphrase: string } | null;
   /** The same, encrypted with the wallet's password. */
-  sealed: { salt: string; iv: string; data: string } | null;
+  sealed: SealedSeed | null;
 }
 
 export interface SparrowWallet {
@@ -139,13 +141,9 @@ function readKeystore(value: unknown): SparrowKeystore | null {
         ? value.fingerprint
         : "00000000",
     label: text(value.label, "Keystore 1"),
-    sealed:
-      isRecord(sealed) &&
-      typeof sealed.salt === "string" &&
-      typeof sealed.iv === "string" &&
-      typeof sealed.data === "string"
-        ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
-        : null,
+    sealed: isSealedSeed(sealed)
+      ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
+      : null,
     seed:
       isRecord(seed) && typeof seed.mnemonic === "string"
         ? { mnemonic: seed.mnemonic, passphrase: text(seed.passphrase) }

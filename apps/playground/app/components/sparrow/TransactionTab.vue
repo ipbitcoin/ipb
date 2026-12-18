@@ -424,15 +424,17 @@ import { Transaction } from "@scure/btc-signer";
 import english from "~~/i18n/locales/en.json";
 
 import {
-  DERIVATION,
   finalizePsbt,
-  hexSegments,
   mergePsbt,
   psbtFingerprints,
   readPsbt,
+  signPsbt,
+} from "~/utils/psbt";
+import {
+  DERIVATION,
+  hexSegments,
   scriptOf,
   signingAccount,
-  signPsbt,
 } from "~/utils/sparrow";
 import type { HexSegment } from "~/utils/sparrow";
 import type { SparrowGlyph } from "~/utils/sparrowGlyphs";

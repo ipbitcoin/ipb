@@ -326,18 +326,16 @@ import {
 
 import type { PaymentDraft, SendForm } from "~/composables/useSparrow";
 import type { SparrowRuntime } from "~/composables/useSparrowWallets";
+import { createPsbt } from "~/utils/psbt";
 import {
-  createPsbt,
   formatAmount,
   parseAmount,
   parseUriAmount,
-  planSpend,
   TARGET_BLOCKS,
   targetFeeRate,
 } from "~/utils/sparrow";
-import type { Payment } from "~/utils/sparrow";
-import { outpointOf } from "~/utils/wallet";
-import type { Coin } from "~/utils/wallet";
+import { outpointOf, planSpend } from "~/utils/wallet";
+import type { Coin, Payment } from "~/utils/wallet";
 
 const props = defineProps<{ wallet: SparrowRuntime }>();
 const { t } = useI18n();

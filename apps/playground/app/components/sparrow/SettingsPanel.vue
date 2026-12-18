@@ -275,12 +275,8 @@ It is safe to use any valid value (00000000) for Watch Only Wallets."
 
 <script setup lang="ts">
 import type { SparrowWallet } from "~/composables/usePlaygroundStore";
-import {
-  DERIVATION,
-  sealSeed,
-  walletDescriptor,
-  watchAccount,
-} from "~/utils/sparrow";
+import { sealSeed } from "~/utils/seal";
+import { DERIVATION, walletDescriptor, watchAccount } from "~/utils/sparrow";
 import { accountFromXpub } from "~/utils/wallet";
 
 const props = defineProps<{ walletId: string }>();

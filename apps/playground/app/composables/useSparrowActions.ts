@@ -1,12 +1,9 @@
 import { base64, hex } from "@scure/base";
 import { Transaction } from "@scure/btc-signer";
 
-import {
-  openSeed,
-  psbtFingerprints,
-  seedKeystore,
-  walletDescriptor,
-} from "~/utils/sparrow";
+import { psbtFingerprints } from "~/utils/psbt";
+import { openSeed } from "~/utils/seal";
+import { seedKeystore, walletDescriptor } from "~/utils/sparrow";
 
 /** The tab in front, resolved to what it holds. */
 export type SparrowTab =
