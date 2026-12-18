@@ -35,6 +35,7 @@ export function seedKeystore(
   const master = masterFor(mnemonic, passphrase);
   return {
     derivation: DERIVATION,
+    device: null,
     fingerprint: fingerprintHex(master.fingerprint),
     label: "BIP39",
     xpub: master.derive(ACCOUNT_PATH).publicExtendedKey,

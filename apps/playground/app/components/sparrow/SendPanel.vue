@@ -445,7 +445,8 @@ function readUri() {
 }
 
 async function scan() {
-  const text = await sparrow.dialogs.scan.open(null);
+  const parts = await sparrow.dialogs.scan.open(null);
+  const text = parts?.[0];
   if (text && payment.value) {
     payment.value.address = text.trim();
     readUri();

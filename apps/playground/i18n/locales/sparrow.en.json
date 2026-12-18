@@ -12,6 +12,13 @@
     "desktopOnly": "Sparrow is a desktop app and works best on a larger screen. Scroll sideways to see all of it.",
     "singleSig": "The playground supports single signature wallets",
     "segwitOnly": "The playground supports Native Segwit wallets",
-    "watchHint": "Paste the account's zpub or xpub (m/84'/0'/0') to watch its coins. The master fingerprint can be any value, or 00000000."
+    "watchHint": "Paste the account's zpub or xpub (m/84'/0'/0') to watch its coins. The master fingerprint can be any value, or 00000000.",
+    "jadePlug": "Plug the Jade's USB cable into Sparrow first: the cable choice is beside the device.",
+    "jadeCheck": "Look at the Jade: enter its PIN there to unlock it.",
+    "jadeConfirm": "Confirm on the Jade, using its buttons.",
+    "firstAccountOnly": "The playground uses the first account only",
+    "qrHint": "Point the hardware wallet's camera at this code: in the playground, a device on this page sees it.",
+    "scanHint": "Any QR code shown by another app on this page is in view. Choose which one the camera points at, or use this computer's camera.",
+    "nothingInView": "Nothing in view. Show a QR code in another app on this page, or choose Default Camera."
   }
 }

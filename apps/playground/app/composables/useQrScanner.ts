@@ -1,16 +1,19 @@
 /**
  * Reads QR codes from the camera into `video` until one decodes, then
- * stops the camera and hands over the text. `problem` says why it can't
- * start: no camera API, or permission denied.
+ * stops the camera and hands over the text. `onResult` returns false to
+ * keep reading, as for the frames of an animated QR. `problem` says why
+ * it can't start: no camera API, or permission denied.
  */
 export function useQrScanner(
   video: Readonly<Ref<HTMLVideoElement | null>>,
-  onResult: (text: string) => void
+  onResult: (text: string) => boolean
 ) {
   const problem = ref<"" | "unsupported" | "denied">("");
   let stream: MediaStream | undefined;
   let frame = 0;
   let stopped = false;
+  /** The last text read, so a frame held in view counts once. */
+  let last = "";
 
   function stop() {
     stopped = true;
@@ -62,10 +65,12 @@ export function useQrScanner(
         context.drawImage(element, 0, 0, canvas.width, canvas.height);
         const image = context.getImageData(0, 0, canvas.width, canvas.height);
         const code = jsQR(image.data, image.width, image.height);
-        if (code?.data) {
-          stop();
-          onResult(code.data);
-          return;
+        if (code?.data && code.data !== last) {
+          last = code.data;
+          if (onResult(code.data)) {
+            stop();
+            return;
+          }
         }
       }
       frame = requestAnimationFrame(scan);

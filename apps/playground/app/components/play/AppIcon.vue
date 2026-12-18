@@ -19,6 +19,22 @@
       draggable="false"
       class="size-full bg-white select-none"
     />
+    <!-- Blockstream's own app icon and Jade emblem (trademarks of
+         Blockstream, from its media kits). -->
+    <img
+      v-else-if="app === 'blockstream'"
+      src="/apps/blockstream.png"
+      alt=""
+      draggable="false"
+      class="size-full select-none"
+    />
+    <img
+      v-else-if="app === 'jade'"
+      src="/apps/jade.png"
+      alt=""
+      draggable="false"
+      class="size-full select-none"
+    />
     <!-- mempool's own mark. -->
     <MempoolLogo v-else-if="app === 'mempool'" mark-only class="size-full" />
     <!-- Faucet: a tap with a coin falling from it, in the institute's orange. -->

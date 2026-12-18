@@ -75,7 +75,9 @@ export default defineNuxtConfig({
         code: "pt",
         files: [
           "pt.json",
+          "blockstream.pt.json",
           "bluewallet.pt.json",
+          "jade.pt.json",
           "mempool.pt.json",
           "sparrow.pt.json",
         ],
@@ -86,7 +88,9 @@ export default defineNuxtConfig({
         code: "en",
         files: [
           "en.json",
+          "blockstream.en.json",
           "bluewallet.en.json",
+          "jade.en.json",
           "mempool.en.json",
           "sparrow.en.json",
         ],

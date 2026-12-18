@@ -50,7 +50,10 @@ const emit = defineEmits<{ close: []; result: [text: string] }>();
 const { t } = useI18n();
 const video = useTemplateRef<HTMLVideoElement>("video");
 const closeButton = useTemplateRef("closeButton");
-const scanner = useQrScanner(video, (text) => emit("result", text));
+const scanner = useQrScanner(video, (text) => {
+  emit("result", text);
+  return true;
+});
 const problem = computed(() => {
   if (scanner.problem.value === "unsupported") {
     return t("bw.scan.unsupported");

@@ -61,9 +61,10 @@ const inputId = useId();
 const errorId = useId();
 const { list } = useWallets();
 const sparrow = useSparrowWallets();
+const blockstream = useBlockstreamWallets();
 
-/** Each wallet's next receive address, one tap away: BlueWallet's, then
- * the wallets open in Sparrow. */
+/** Each wallet's next receive address, one tap away: BlueWallet's, the
+ * wallets open in Sparrow, then the Blockstream App's. */
 const wallets = computed(() => [
   ...list.value.flatMap((wallet) => {
     const address = wallet.receiveAddress.value;
@@ -77,6 +78,13 @@ const wallets = computed(() => [
     const label = wallet.stored.value?.name;
     return address && label
       ? [{ address, app: "sparrow" as const, id: wallet.id, label }]
+      : [];
+  }),
+  ...blockstream.list.value.flatMap((wallet) => {
+    const address = wallet.receiveAddress.value;
+    const label = wallet.stored.value?.name;
+    return address && label
+      ? [{ address, app: "blockstream" as const, id: wallet.id, label }]
       : [];
   }),
 ]);

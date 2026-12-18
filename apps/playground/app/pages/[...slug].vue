@@ -37,10 +37,8 @@
               :data-window="app"
               class="relative flex min-h-0 min-w-0 flex-col rounded-2xl transition-[opacity,outline-color] duration-150"
               :class="[
-                app === 'bluewallet' ? 'self-start' : '',
-                app === 'faucet' || app === 'miner'
-                  ? 'max-h-full self-start'
-                  : '',
+                app === 'bluewallet' || phoneLayout(app) ? 'self-start' : '',
+                PANELS.has(app) ? 'max-h-full self-start' : '',
                 drag.dragged.value === app ? 'opacity-50' : '',
                 drag.over.value === app
                   ? 'outline-2 outline-offset-4 outline-brand outline-dashed'
@@ -58,6 +56,58 @@
               >
                 <BwApp />
               </PlayPhoneWindow>
+              <PlayPhoneWindow
+                v-else-if="
+                  app === 'blockstream' && blockstreamLayout === 'mobile'
+                "
+                id="window-blockstream"
+                app="blockstream"
+                :title="t('apps.blockstream.name')"
+                :height="phoneHeight"
+                dark
+                @close="closeApp('blockstream')"
+              >
+                <template #actions>
+                  <BlockstreamLayoutSwitch />
+                </template>
+                <BlockstreamApp layout="mobile" />
+              </PlayPhoneWindow>
+              <PlayDesktopWindow
+                v-else-if="
+                  app === 'blockstream' && blockstreamLayout === 'desktop'
+                "
+                id="window-blockstream"
+                app="blockstream"
+                :name="t('apps.blockstream.name')"
+                title="Blockstream"
+                class="flex-1"
+                @close="closeApp('blockstream')"
+              >
+                <template #actions>
+                  <BlockstreamLayoutSwitch />
+                </template>
+                <BlockstreamApp layout="desktop" />
+              </PlayDesktopWindow>
+              <PlayPanel
+                v-else-if="app === 'blockstream'"
+                id="window-blockstream"
+                app="blockstream"
+                :title="t('apps.blockstream.name')"
+                class="flex-1"
+                @close="closeApp('blockstream')"
+              >
+                <BlockstreamLayoutChooser />
+              </PlayPanel>
+              <PlayPanel
+                v-else-if="app === 'jade'"
+                id="window-jade"
+                app="jade"
+                :title="t('apps.jade.name')"
+                class="flex-1"
+                @close="closeApp('jade')"
+              >
+                <JadeApp />
+              </PlayPanel>
               <PlayPanel
                 v-else-if="app === 'faucet'"
                 id="window-faucet"
@@ -140,7 +190,9 @@
       <div
         class="relative min-h-0 flex-1"
         :class="
-          routeApp === 'faucet' || routeApp === 'miner' ? 'overflow-y-auto' : ''
+          routeApp === 'faucet' || routeApp === 'miner' || routeApp === 'jade'
+            ? 'overflow-y-auto'
+            : ''
         "
       >
         <div
@@ -149,6 +201,14 @@
         >
           <BwApp />
         </div>
+        <!-- A phone always gets the mobile app. -->
+        <div
+          v-else-if="routeApp === 'blockstream'"
+          class="mx-auto h-full max-w-[430px] sm:border-x sm:border-black/6"
+        >
+          <BlockstreamApp layout="mobile" />
+        </div>
+        <JadeApp v-else-if="routeApp === 'jade'" class="mx-auto max-w-xl" />
         <MempoolApp
           v-else-if="routeApp === 'mempool'"
           :path="mempoolPath"
@@ -264,13 +324,21 @@ const drag = useWindowDrag();
 /** Open apps in a fixed order, for the DOM. */
 const shown = computed(() => APP_IDS.filter((app) => isOpen(app)));
 
-const PANELS = new Set<AppId>(["faucet", "miner"]);
+const PANELS = new Set<AppId>(["faucet", "miner", "jade"]);
+
+const blockstreamLayout = computed(() => store.value.blockstream.layout);
+
+/** Apps that sit in a phone frame, as tall as their content. */
+function phoneLayout(app: AppId): boolean {
+  return app === "blockstream" && blockstreamLayout.value === "mobile";
+}
 
 /**
- * Columns follow the order of the open apps. The faucet and the miner share
- * a column, one above the other, when they sit next to each other. They
- * take the first two rows, which are only as tall as their content (and
- * share the height when it runs out); the phone and mempool span all three.
+ * Columns follow the order of the open apps. The faucet, the miner and
+ * Jade share a column, one above the other, when they sit next to each
+ * other. They take the first two rows, which are only as tall as their
+ * content (and share the height when it runs out); the phones, mempool and
+ * the desktop apps span all three.
  */
 const layout = computed(() => {
   const groups: AppId[][] = [];
@@ -293,8 +361,18 @@ const layout = computed(() => {
       };
     }
     const first = group[0];
-    if (first === "bluewallet") {
+    if (first === "bluewallet" || (first && phoneLayout(first))) {
       return "max-content";
+    }
+    if (first === "blockstream") {
+      return blockstreamLayout.value === "desktop"
+        ? "minmax(820px, 1.3fr)"
+        : "minmax(340px, 420px)";
+    }
+    // Jade's screen keeps its real pixels when there is room: the
+    // column fits the whole device (488px) and its padding.
+    if (group.includes("jade")) {
+      return "minmax(400px, 528px)";
     }
     if (first === "mempool") {
       return "minmax(420px, 1fr)";

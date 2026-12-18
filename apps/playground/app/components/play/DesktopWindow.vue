@@ -39,6 +39,9 @@
         <PlayAppIcon :app="app" class="size-4 rounded-[4px]" />
         {{ title }}
       </h2>
+      <div class="ml-auto flex items-center">
+        <slot name="actions" />
+      </div>
     </div>
     <div class="relative min-h-0 flex-1">
       <slot />

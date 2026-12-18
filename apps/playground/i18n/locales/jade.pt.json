@@ -1,0 +1,47 @@
+{
+  "jade": {
+    "desk": "À volta do dispositivo",
+    "cable": "Cabo USB",
+    "unplugged": "Desligado",
+    "off": "O Jade está desligado. Carregue no botão de ligar, na aresta de baixo, para o ligar; mantenha-o premido para o desligar.",
+    "noLink": "Não está ligado a nenhuma app. Ligue o cabo ao Sparrow, ou emparelhe a partir da Blockstream App.",
+    "usbLinked": "Ligado ao {app} por USB.",
+    "bluetoothLinked": "Emparelhado com a {app} por Bluetooth.",
+    "more": "Cor, teclas e licença",
+    "colour": "Cor da caixa",
+    "colours": {
+      "black": "Stealth Black",
+      "silver": "Lunar Silver",
+      "grey": "Genesis Grey",
+      "green": "Sovereign Green",
+      "rose": "Rose Gold"
+    },
+    "keys": "Com o dispositivo em foco: ← e → são os dois botões de cima, Enter ou Espaço é o botão da frente.",
+    "licence": "Os ecrãs do Jade seguem o firmware de código aberto da Blockstream (licença MIT). Jade e Blockstream são marcas da Blockstream; o playground não tem ligação a elas.",
+    "device": "Blockstream Jade Plus",
+    "buttons": {
+      "prev": "Botão de cima A: anterior",
+      "next": "Botão de cima B: seguinte",
+      "select": "Botão da frente: escolher",
+      "power": "Botão de ligar"
+    },
+    "camera": {
+      "title": "A câmara do Jade aponta para",
+      "paper": "Papel",
+      "real": "A câmara deste computador",
+      "nothing": "Nenhum código QR à vista. Mostre um noutra app, ou use a câmara deste computador.",
+      "unsupported": "Este navegador não tem câmara disponível.",
+      "denied": "O acesso à câmara foi recusado. Permita-o no navegador para ler."
+    },
+    "hints": {
+      "restore": "Nunca introduza aqui as palavras de uma carteira real: este site guarda-as no seu navegador. Use só palavras do playground.",
+      "seedqr": "Um SeedQR é a sua semente em imagem. Num Jade real, desenhe-o em papel e guarde-o tão em segredo como as palavras: quem o ler fica dono da carteira.",
+      "wipedTitle": "Três PIN errados: a carteira foi apagada",
+      "wiped": "O Jade conta os PIN errados e, ao terceiro, apaga a carteira de vez. Só a frase de recuperação a traz de volta, por isso a cópia de segurança importa mais do que o aparelho.",
+      "dismiss": "Percebi",
+      "paperTitle": "O seu SeedQR, em papel",
+      "paper": "A câmara do Jade pode lê-lo para desbloquear no Modo QR, sem guardar a semente. Na vida real, este papel é tão secreto como a frase de recuperação.",
+      "throwAway": "Deitar fora"
+    }
+  }
+}

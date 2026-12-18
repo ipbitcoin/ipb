@@ -1,7 +1,7 @@
 <template>
   <section class="flex shrink-0 flex-col" :aria-labelledby="headingId">
     <div
-      class="mb-2 flex cursor-grab items-center justify-between gap-2 pr-1 pl-3 active:cursor-grabbing"
+      class="mb-2 flex cursor-grab items-center gap-2 pr-1 pl-3 active:cursor-grabbing"
       draggable="true"
       :title="t('shell.dragHint')"
       @dragstart="drag.start(app, $event)"
@@ -14,16 +14,17 @@
         <PlayAppIcon :app="app" class="size-5" />
         {{ title }}
       </h2>
+      <slot name="actions" />
       <button
         type="button"
-        class="grid size-7 cursor-pointer place-items-center rounded-full text-neutral-500 transition-colors duration-100 hover:bg-black/6 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-brand"
+        class="ml-auto grid size-7 shrink-0 cursor-pointer place-items-center rounded-full text-neutral-500 transition-colors duration-100 hover:bg-black/6 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-brand"
         :aria-label="t('shell.close', { app: title })"
         @click="emit('close')"
       >
         <IconClose class="size-3.5" />
       </button>
     </div>
-    <PlayPhoneFrame :height="height">
+    <PlayPhoneFrame :height="height" :dark="dark">
       <slot />
     </PlayPhoneFrame>
   </section>
@@ -32,7 +33,10 @@
 <script setup lang="ts">
 import type { AppId } from "~/composables/usePlaygroundStore";
 
-defineProps<{ app: AppId; title: string; height: number }>();
+withDefaults(
+  defineProps<{ app: AppId; title: string; height: number; dark?: boolean }>(),
+  { dark: false }
+);
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
 const drag = useWindowDrag();

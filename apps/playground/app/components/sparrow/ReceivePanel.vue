@@ -83,7 +83,20 @@
 
     <span class="flex-1" />
     <div class="flex items-center justify-end gap-2.5 pt-6">
+      <!-- A connected Jade shows the address for the user to compare; an
+           airgapped one checks it by scanning the QR code instead. -->
       <button
+        v-if="device?.connection === 'usb'"
+        type="button"
+        class="sp-btn"
+        :disabled="!address || displaying"
+        @click="displayAddress"
+      >
+        <SparrowIcon name="usb" class="text-[11px]" />
+        Display Address
+      </button>
+      <button
+        v-else-if="!device"
         type="button"
         class="sp-btn"
         aria-disabled="true"
@@ -153,6 +166,44 @@ const qr = computed(() =>
     ? renderSVG(address.value, { border: 0, ecc: "M", blackColor: "#000" })
     : ""
 );
+
+// The address QR is in view of the playground's cameras, so an airgapped
+// Jade can check it.
+useShownQr(() =>
+  address.value
+    ? { app: "sparrow", label: "Address", parts: [address.value] }
+    : null
+);
+
+const device = computed(() => props.wallet.stored.value?.keystore.device);
+const jade = useJade();
+const displaying = ref(false);
+
+/**
+ * With the matching Jade plugged in and unlocked, the address goes
+ * straight to it; otherwise Sparrow's device dialog finds it first.
+ */
+async function displayAddress() {
+  const fingerprint = props.wallet.stored.value?.keystore.fingerprint;
+  const at = index.value;
+  if (
+    jade.pluggedInto("sparrow") &&
+    jade.session.value?.fingerprint === fingerprint
+  ) {
+    displaying.value = true;
+    const reply = await jade.host.showAddress("sparrow", 0, at);
+    displaying.value = false;
+    if (reply.ok || reply.error === "disconnected") {
+      return;
+    }
+  }
+  await sparrow.dialogs.device.open({
+    chain: 0,
+    index: at,
+    kind: "address",
+    walletId: props.wallet.id,
+  });
+}
 
 function enlarge() {
   sparrow.dialogs.qr.open({ text: address.value, title: "Address" });

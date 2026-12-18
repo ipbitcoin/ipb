@@ -12,6 +12,13 @@
     "desktopOnly": "A Sparrow é uma app de computador e funciona melhor num ecrã maior. Deslize para o lado para a ver toda.",
     "singleSig": "O playground suporta carteiras de assinatura única",
     "segwitOnly": "O playground suporta carteiras Native Segwit",
-    "watchHint": "Cole o zpub ou xpub da conta (m/84'/0'/0') para seguir as moedas. A impressão digital mestre pode ser qualquer valor, ou 00000000."
+    "watchHint": "Cole o zpub ou xpub da conta (m/84'/0'/0') para seguir as moedas. A impressão digital mestre pode ser qualquer valor, ou 00000000.",
+    "jadePlug": "Ligue primeiro o cabo USB do Jade ao Sparrow: a escolha do cabo está junto ao dispositivo.",
+    "jadeCheck": "Olhe para o Jade: introduza lá o PIN para o desbloquear.",
+    "jadeConfirm": "Confirme no Jade, com os botões dele.",
+    "firstAccountOnly": "O playground usa só a primeira conta",
+    "qrHint": "Aponte a câmara da carteira de hardware para este código: no playground, um dispositivo nesta página consegue vê-lo.",
+    "scanHint": "Qualquer código QR mostrado por outra app nesta página está à vista. Escolha para qual aponta a câmara, ou use a câmara deste computador.",
+    "nothingInView": "Nada à vista. Mostre um código QR noutra app desta página, ou escolha Default Camera."
   }
 }
