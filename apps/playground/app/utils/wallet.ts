@@ -17,6 +17,8 @@ import {
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { NETWORK, p2wpkh, Transaction } from "@scure/btc-signer";
 
+import type { AccountKey } from "./ur";
+
 /**
  * Wallet internals, all in the browser: BIP39 seeds, BIP84 native segwit
  * keys on the standard mainnet path, coin selection and signing. Only
@@ -97,6 +99,35 @@ export function xpubOf(account: HDKey): string {
 
 export function zpubOf(account: HDKey): string {
   return account.publicExtendedKey;
+}
+
+const HARDENED = 0x80_00_00_00;
+
+/** The m/84'/0'/0' account as a hardware wallet exports it, with its origin. */
+export function accountKeyOf(master: HDKey): AccountKey {
+  const account = master.derive(ACCOUNT_PATH);
+  if (!account.publicKey || !account.chainCode) {
+    throw new Error("No account key");
+  }
+  return {
+    chainCode: account.chainCode,
+    fingerprint: master.fingerprint.toString(16).padStart(8, "0"),
+    parentFingerprint: account.parentFingerprint,
+    path: [84 + HARDENED, HARDENED, HARDENED],
+    publicKey: account.publicKey,
+  };
+}
+
+/** An exported account key as a zpub, the way wallets here keep it. */
+export function zpubOfKey(key: AccountKey): string {
+  return new HDKey({
+    chainCode: key.chainCode,
+    depth: key.path.length,
+    index: key.path.at(-1) ?? 0,
+    parentFingerprint: key.parentFingerprint,
+    publicKey: key.publicKey,
+    versions: BIP84_VERSIONS,
+  }).publicExtendedKey;
 }
 
 export function nodeAt(account: HDKey, chain: Chain, index: number): HDKey {
