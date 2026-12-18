@@ -18,6 +18,7 @@
     },
     "keys": "With the device focused: ← and → are the two top buttons, Enter or Space is the front button.",
     "licence": "Jade's screens follow Blockstream's open-source firmware (MIT licence). Jade and Blockstream are trademarks of Blockstream; the playground is not affiliated with them.",
+    "licenceLink": "Licence text.",
     "device": "Blockstream Jade Plus",
     "buttons": {
       "prev": "Top button A: previous",

@@ -148,6 +148,13 @@
           </p>
           <p class="text-[12px] leading-relaxed text-neutral-500">
             {{ t("jade.licence") }}
+            <a
+              href="/jade/LICENSE.txt"
+              target="_blank"
+              rel="noopener"
+              class="underline underline-offset-2 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-brand"
+              >{{ t("jade.licenceLink") }}</a
+            >
           </p>
         </div>
       </details>
