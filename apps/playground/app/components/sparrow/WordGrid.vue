@@ -1,6 +1,12 @@
 <template>
-  <!-- Seed words in numbered fields, four to a row, as Sparrow lays them out. -->
-  <div class="grid grid-cols-4 gap-x-3 gap-y-2">
+  <!-- Seed words in numbered fields, in three columns read top to bottom,
+       as Sparrow lays them out. -->
+  <div
+    class="grid grid-flow-col grid-cols-3 gap-x-4 gap-y-2"
+    :style="{
+      gridTemplateRows: `repeat(${Math.ceil(words.length / 3)}, auto)`,
+    }"
+  >
     <div
       v-for="(word, index) in words"
       :key="index"
@@ -8,9 +14,9 @@
     >
       <label
         :for="`${id}-${index}`"
-        class="w-5 shrink-0 text-right text-[12px] text-[#6b6b6b]"
+        class="w-6 shrink-0 text-right text-[12px] text-[#6b6b6b]"
         :aria-label="`Word ${index + 1}`"
-        >{{ index + 1 }}</label
+        >{{ index + 1 }}.</label
       >
       <input
         :id="`${id}-${index}`"
@@ -24,6 +30,8 @@
         :aria-invalid="!readonly && word && !known(word) ? 'true' : undefined"
         @input="update(index, $event)"
         @paste="paste(index, $event)"
+        @keydown.enter.prevent="next(index)"
+        @keydown.space.prevent="next(index)"
       />
     </div>
     <datalist v-if="!readonly" :id="listId">
@@ -66,6 +74,13 @@ function update(index: number, event: Event) {
     "update:words",
     props.words.map((word, at) => (at === index ? value : word))
   );
+}
+
+/** Enter or Space moves on to the next word, as typing a phrase goes. */
+function next(index: number) {
+  document
+    .querySelector<HTMLElement>(`#${CSS.escape(`${id}-${index + 1}`)}`)
+    ?.focus();
 }
 
 /** A whole phrase pasted into one field fills the fields from there on. */

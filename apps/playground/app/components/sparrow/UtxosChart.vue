@@ -12,7 +12,11 @@
       >
         <div
           class="w-full max-w-12 self-center transition-colors duration-100"
-          :class="bar.selected ? 'bg-(--sp-accent)' : 'bg-[#7fb6dc]'"
+          :class="
+            bar.selected
+              ? 'bg-[rgb(30_136_207/0.6)]'
+              : 'bg-[rgb(105_108_119/0.6)]'
+          "
           :style="{ height: `${Math.max(2, (bar.value / max) * 100)}%` }"
         />
       </div>

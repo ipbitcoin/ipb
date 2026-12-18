@@ -119,18 +119,31 @@ export function useSparrowActions() {
     if (!wallet || !sealed) {
       return wallet?.keystore.seed ?? null;
     }
-    const password = await dialogs.password.open({ mode, wallet: wallet.name });
-    if (password === null) {
-      return null;
-    }
-    const seed = await openSeed(sealed, password);
-    if (!seed) {
-      await dialogs.alert.open({
+    // A wrong password asks whether to try again, as Sparrow does.
+    const ask = async (): Promise<Awaited<ReturnType<typeof openSeed>>> => {
+      const password = await dialogs.password.open({
+        mode,
+        wallet: wallet.name,
+      });
+      if (password === null) {
+        return null;
+      }
+      const opened = await openSeed(sealed, password);
+      if (opened) {
+        return opened;
+      }
+      const again = await dialogs.alert.open({
+        cancel: "No",
+        confirm: "Yes",
         header: "Invalid Password",
         kind: "error",
-        text: "The wallet password was not correct.",
+        text: "The wallet password was invalid. Try again?",
         title: "Incorrect Password",
       });
+      return again ? ask() : null;
+    };
+    const seed = await ask();
+    if (!seed) {
       return null;
     }
     if (!unlocked.value.includes(walletId)) {
@@ -168,6 +181,14 @@ export function useSparrowActions() {
     if (selected.value === id) {
       const rest = tabs.value;
       selected.value = (rest[index] ?? rest[index - 1] ?? rest[0])?.id ?? null;
+    }
+  }
+
+  /** Locks the wallet in front again; its password opens it. */
+  function lockWallet() {
+    const wallet = currentWallet.value;
+    if (wallet?.keystore.sealed) {
+      unlocked.value = unlocked.value.filter((id) => id !== wallet.id);
     }
   }
 
@@ -272,6 +293,7 @@ export function useSparrowActions() {
     const text = await dialogs.text.open({
       editable: true,
       header: "Paste a transaction or PSBT:",
+      multiline: true,
       text: "",
       title: "Open Transaction",
     });
@@ -359,6 +381,7 @@ export function useSparrowActions() {
     deleteWallet,
     exportWallet,
     importWallet,
+    lockWallet,
     nameTaken,
     newWallet,
     openTransaction,

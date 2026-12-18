@@ -2,6 +2,9 @@ import { formatAmount, resolveUnit } from "~/utils/sparrow";
 
 const FIAT_LOCALES = { comma: "de-DE", dot: "en-US", space: "fr-FR" } as const;
 
+/** What an amount reads while View → Hide Amounts is on. */
+const HIDDEN = "•••••";
+
 /** Amounts, fiat values and dates the way Sparrow prints them. */
 export function useSparrowFormat() {
   const store = usePlaygroundStore();
@@ -13,10 +16,10 @@ export function useSparrowFormat() {
     return resolveUnit(settings.value.unit, reference);
   }
 
-  /** "0.00100000" or "100,000"; blank while amounts are hidden. */
+  /** "0.00100000" or "100,000"; dots while amounts are hidden. */
   function amount(sats: number, unit: "btc" | "sats"): string {
     if (settings.value.hideAmounts) {
-      return "";
+      return HIDDEN;
     }
     return formatAmount(sats, unit, settings.value.unitFormat);
   }
@@ -24,7 +27,7 @@ export function useSparrowFormat() {
   /** "0.00100000 BTC" or "100,000 sats". */
   function withUnit(sats: number, unit: "btc" | "sats"): string {
     if (settings.value.hideAmounts) {
-      return "";
+      return HIDDEN;
     }
     return `${amount(sats, unit)} ${unit === "btc" ? "BTC" : "sats"}`;
   }

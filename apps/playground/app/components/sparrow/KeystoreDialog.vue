@@ -15,7 +15,8 @@
           role="tab"
           class="sp-list-item max-h-32 px-5"
           aria-selected="false"
-          disabled
+          aria-disabled="true"
+          :aria-description="t('sparrow.unavailable')"
           :title="t('sparrow.unavailable')"
         >
           <SparrowIcon name="usb" class="text-[20px]" />
@@ -26,7 +27,8 @@
           role="tab"
           class="sp-list-item max-h-32 px-5"
           aria-selected="false"
-          disabled
+          aria-disabled="true"
+          :aria-description="t('sparrow.unavailable')"
           :title="t('sparrow.unavailable')"
         >
           <SparrowIcon name="sd-card" class="text-[20px]" />
@@ -52,7 +54,7 @@
               <h3 :id="titleId">Mnemonic Words (BIP39)</h3>
               <p
                 class="mt-1 text-[13px]"
-                :class="error ? 'text-(--sp-red)' : 'text-(--sp-muted)'"
+                :class="error ? 'text-(--sp-red)' : 'text-[#767676]'"
                 role="status"
               >
                 {{ error || description }}
@@ -172,6 +174,13 @@
               >
                 <SparrowIcon name="error" class="text-[12px]" />
                 Invalid checksum
+              </span>
+              <span
+                v-else-if="valid && stage === 'enter'"
+                class="mr-auto flex items-center gap-1.5 text-(--sp-green)"
+              >
+                <SparrowIcon name="check" class="text-[12px]" />
+                Valid checksum
               </span>
               <template v-if="stage === 'enter'">
                 <button type="button" class="sp-btn" @click="generate">

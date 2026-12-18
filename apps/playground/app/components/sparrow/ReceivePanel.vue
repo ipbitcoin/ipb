@@ -45,19 +45,22 @@
           />
         </div>
       </div>
-      <!-- An SVG that uqr draws from the address: no user markup. -->
-      <div
-        class="size-[190px] shrink-0 border border-[#d0d0d0] bg-white p-2.5 [&>svg]:size-full"
-        role="img"
-        :aria-label="`QR code for ${address}`"
+      <!-- An SVG that uqr draws from the address: no user markup. A click
+           shows it larger, as Sparrow does. -->
+      <button
+        type="button"
+        class="size-[190px] shrink-0 cursor-zoom-in bg-white p-5 shadow-[0_1px_5px_rgb(0_0_0/0.3)] focus-visible:outline-2 focus-visible:outline-(--sp-focus) [&>svg]:size-full"
+        :aria-label="`QR code for ${address}. Show larger`"
+        :disabled="!address"
+        @click="enlarge"
         v-html="qr"
       />
     </div>
 
-    <h2 class="sp-legend pt-4 pb-2">Required Script</h2>
+    <h2 class="sp-legend pt-4 pb-2">Required ScriptPubKey</h2>
     <div class="[--sp-label-width:120px]">
       <div class="sp-field">
-        <span class="sp-label">ScriptPubKey:</span>
+        <span class="sp-label">Script:</span>
         <span class="sp-mono min-w-0 truncate">
           <template v-for="(part, index) in script" :key="index">
             <span :class="index === 0 ? 'sp-c6' : 'sp-c4'">{{ part }}</span
@@ -65,8 +68,12 @@
           </template>
         </span>
       </div>
+    </div>
+
+    <h2 class="sp-legend pt-4 pb-2">Output Descriptor</h2>
+    <div class="[--sp-label-width:120px]">
       <div class="sp-field">
-        <span class="sp-label">Output Descriptor:</span>
+        <span class="sp-label">Descriptor:</span>
         <span class="sp-mono min-w-0 truncate" :title="descriptor">{{
           descriptor
         }}</span>
@@ -79,7 +86,8 @@
       <button
         type="button"
         class="sp-btn"
-        disabled
+        aria-disabled="true"
+        :aria-description="t('sparrow.unavailable')"
         :title="t('sparrow.unavailable')"
       >
         <SparrowIcon name="usb" class="text-[11px]" />
@@ -145,6 +153,10 @@ const qr = computed(() =>
     ? renderSVG(address.value, { border: 0, ecc: "M", blackColor: "#000" })
     : ""
 );
+
+function enlarge() {
+  sparrow.dialogs.qr.open({ text: address.value, title: "Address" });
+}
 
 /** When the address last saw a transaction, if ever. */
 const lastUsed = computed(() => {

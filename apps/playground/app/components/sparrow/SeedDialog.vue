@@ -9,7 +9,7 @@
         <img src="/sparrow/seed.svg" alt="" class="size-[50px]" />
         <div>
           <h3>Mnemonic Words (BIP39)</h3>
-          <p class="mt-1 text-(--sp-muted)">
+          <p class="mt-1 text-[#767676]">
             {{ passphrase ? "Passphrase entered" : "No passphrase" }}
           </p>
         </div>

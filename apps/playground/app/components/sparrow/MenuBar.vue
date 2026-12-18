@@ -9,6 +9,7 @@
           </MenubarItem>
           <MenubarItem class="sp-menu-item" @select="actions.openWallet()">
             Open Wallet...
+            <span class="sp-menu-shortcut">{{ shortcut("O") }}</span>
           </MenubarItem>
           <MenubarSub>
             <MenubarSubTrigger class="sp-menu-item">
@@ -49,6 +50,7 @@
             @select="dialogs.preferences.open(null)"
           >
             Settings...
+            <span class="sp-menu-shortcut">{{ shortcut(",") }}</span>
           </MenubarItem>
           <MenubarSeparator class="sp-menu-separator" />
           <MenubarItem
@@ -145,6 +147,7 @@
               <SparrowIcon name="check" class="text-[10px]" />
             </MenubarItemIndicator>
             Hide Amounts
+            <span class="sp-menu-shortcut">{{ shortcut("H", true) }}</span>
           </MenubarCheckboxItem>
           <MenubarSeparator class="sp-menu-separator" />
           <MenubarSub>
@@ -174,6 +177,15 @@
             @select="emit('refresh')"
           >
             Refresh Wallet
+            <span class="sp-menu-shortcut">{{ shortcut("R") }}</span>
+          </MenubarItem>
+          <MenubarItem
+            class="sp-menu-item"
+            :disabled="!actions.currentWallet.value?.keystore.sealed"
+            @select="actions.lockWallet()"
+          >
+            Lock Wallet
+            <span class="sp-menu-shortcut">{{ shortcut("L") }}</span>
           </MenubarItem>
         </MenubarContent>
       </MenubarPortal>
@@ -232,6 +244,7 @@ import { SPARROW_FUNCTIONS } from "~/composables/useSparrow";
 import type { SparrowFunction } from "~/composables/useSparrow";
 
 const emit = defineEmits<{ refresh: [] }>();
+const { shortcut } = useSparrowShortcuts();
 const store = usePlaygroundStore();
 const sparrow = useSparrow();
 const { dialogs } = sparrow;

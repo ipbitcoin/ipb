@@ -40,17 +40,18 @@
         v-if="path"
         :d="path"
         fill="none"
-        stroke="#1e88cf"
-        stroke-width="1.5"
+        stroke="rgb(105 108 119 / 0.6)"
+        stroke-width="2"
         stroke-linejoin="round"
       />
-      <circle
+      <!-- The selected transaction, as a line down from its balance. -->
+      <line
         v-if="marker"
-        :cx="marker.x"
-        :cy="marker.y"
-        r="4"
-        fill="#fff"
-        stroke="#1e88cf"
+        :x1="marker.x"
+        :x2="marker.x"
+        :y1="marker.y"
+        :y2="height - BOTTOM"
+        stroke="rgb(30 136 207 / 0.6)"
         stroke-width="2"
       />
     </svg>

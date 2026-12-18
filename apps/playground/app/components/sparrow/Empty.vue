@@ -1,7 +1,7 @@
 <template>
   <div class="grid flex-1 place-items-center p-6">
     <div
-      class="flex h-[230px] w-full max-w-[450px] flex-col items-center justify-center gap-[15px] rounded-[25px] border border-dashed border-(--sp-muted) text-[20px] text-(--sp-muted)"
+      class="flex h-[230px] w-full max-w-[450px] flex-col items-center justify-center gap-[15px] rounded-[25px] border border-dashed border-(--sp-muted) text-[20px] text-[#767676]"
     >
       <p>
         File menu →

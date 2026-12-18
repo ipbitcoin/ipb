@@ -7,30 +7,32 @@
     >
       <h2 class="sp-legend pb-2">{{ section.title }}</h2>
       <div class="sp-table-box flex-1">
-        <table class="sp-table" :aria-label="section.title">
+        <table class="sp-table" role="grid" :aria-label="section.title">
           <colgroup>
-            <col class="w-[42%]" />
-            <col class="w-[150px]" />
+            <col class="w-[52%]" />
             <col />
             <col class="w-[140px]" />
           </colgroup>
           <thead>
             <tr>
               <th scope="col">Address</th>
-              <th scope="col">Path</th>
               <th scope="col">Label</th>
               <th scope="col">Value</th>
             </tr>
           </thead>
           <tbody>
+            <!-- One tab stop per table; arrows move, Enter or F2 edits the label. -->
             <tr
-              v-for="row in section.rows"
+              v-for="(row, position) in section.rows"
               :key="row.address"
               :aria-selected="selected === row.address"
+              :tabindex="focusTarget(section.rows) === position ? 0 : -1"
+              :data-address="row.address"
               :class="row.used && row.balance === 0 && 'text-[#9a9a9a]'"
               @click="selected = row.address"
+              @keydown="onKey($event, section.rows, position)"
             >
-              <td class="sp-mono" :title="row.address">
+              <td class="sp-mono" :title="`${row.address}\n${row.path}`">
                 <span class="flex items-center">
                   <span class="truncate">{{ row.address }}</span>
                   <SparrowCopyButton
@@ -41,7 +43,6 @@
                   />
                 </span>
               </td>
-              <td class="sp-mono text-[12px]">{{ row.path }}</td>
               <td @dblclick="edit(row.address)">
                 <input
                   v-if="editing === row.address"
@@ -50,19 +51,14 @@
                   class="sp-input h-[22px] min-h-0 w-full py-0"
                   aria-label="Label"
                   maxlength="80"
-                  @keydown.enter.prevent="save(row.address)"
-                  @keydown.esc.prevent.stop="editing = null"
+                  @keydown.enter.prevent="save(row.address, true)"
+                  @keydown.esc.prevent.stop="cancel(row.address)"
                   @blur="save(row.address)"
+                  @click.stop
                 />
-                <span
-                  v-else
-                  class="block min-h-4 truncate"
-                  tabindex="0"
-                  :aria-label="`Label for ${row.address}: ${row.label || 'none'}. Press Enter to edit.`"
-                  @keydown.enter.prevent="edit(row.address)"
-                  @keydown.f2.prevent="edit(row.address)"
-                  >{{ row.label }}</span
-                >
+                <span v-else class="block min-h-4 truncate">{{
+                  row.label
+                }}</span>
               </td>
               <td class="sp-mono text-right">
                 {{ row.balance > 0 ? amount(row.balance, unit) : "" }}
@@ -123,15 +119,57 @@ async function edit(address: string) {
   labelInput.value?.[0]?.select();
 }
 
-function save(address: string) {
+function focusRow(address: string) {
+  selected.value = address;
+  nextTick(() =>
+    document
+      .querySelector<HTMLElement>(`tr[data-address="${address}"]`)
+      ?.focus()
+  );
+}
+
+function save(address: string, refocus = false) {
   if (editing.value !== address) {
     return;
   }
   editing.value = null;
   const stored = props.wallet.stored.value;
-  if (!stored) {
+  if (stored) {
+    stored.labels = withLabel(stored.labels, address, draftLabel.value);
+  }
+  if (refocus) {
+    focusRow(address);
+  }
+}
+
+function cancel(address: string) {
+  editing.value = null;
+  focusRow(address);
+}
+
+type Row = ReturnType<typeof rowsFor>[number];
+
+/** The row Tab lands on: the selected one, else the first. */
+function focusTarget(rows: Row[]) {
+  const index = rows.findIndex((row) => row.address === selected.value);
+  return index === -1 ? 0 : index;
+}
+
+function onKey(event: KeyboardEvent, rows: Row[], position: number) {
+  // Keys typed in the label field, or on the copy button, are theirs.
+  if (event.target !== event.currentTarget) {
     return;
   }
-  stored.labels = withLabel(stored.labels, address, draftLabel.value);
+  const row = rows[position];
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const next = rows[position + (event.key === "ArrowDown" ? 1 : -1)];
+    if (next) {
+      focusRow(next.address);
+    }
+  } else if (row && (event.key === "Enter" || event.key === "F2")) {
+    event.preventDefault();
+    edit(row.address);
+  }
 }
 </script>

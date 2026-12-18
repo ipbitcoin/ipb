@@ -1,10 +1,19 @@
 <template>
-  <!-- A window-modal dialog: it covers Sparrow's window, not the page. -->
+  <!--
+    A window-modal dialog: it covers Sparrow's window, not the page, so
+    focus may leave for other apps; the window behind it is inert. On a
+    phone, where the window is wider than the screen, it covers the screen.
+  -->
   <div
-    class="absolute inset-0 z-40 grid place-items-center overflow-auto bg-black/12 p-4"
+    class="absolute inset-0 z-40 grid place-items-center overflow-auto bg-black/12 p-4 max-md:fixed max-md:z-50 max-md:p-2"
     @keydown.esc.stop.prevent="emit('close')"
   >
-    <FocusScope trapped loop as-child @mount-auto-focus="focusFirst">
+    <FocusScope
+      loop
+      as-child
+      @mount-auto-focus="focusFirst"
+      @unmount-auto-focus="focusBack"
+    >
       <section
         ref="dialog"
         role="dialog"
@@ -71,12 +80,44 @@ const titleId = useId();
 const headerId = useId();
 const dialog = useTemplateRef<HTMLElement>("dialog");
 
+/** What had focus before the dialog, to go back to when it closes. */
+let opener: HTMLElement | null = null;
+
 /** Focus starts in the first field, else on the default button, as on a desktop. */
 function focusFirst(event: Event) {
   event.preventDefault();
+  // Only something in Sparrow's window: a dialog opened on load has none.
+  const active = document.activeElement;
+  opener =
+    active instanceof HTMLElement && active.closest(".sparrow") ? active : null;
   const target = dialog.value?.querySelector<HTMLElement>(
     "[data-autofocus], input:not([disabled]), textarea:not([readonly]), select:not([disabled]), .sp-btn-default:not(:disabled), .sp-btn:not(:disabled)"
   );
   (target ?? dialog.value)?.focus({ preventScroll: true });
+}
+
+/**
+ * Back to what opened the dialog; when that is gone (a menu item, or a
+ * button the action replaced), to the tab in front, never the page body.
+ */
+function focusBack(event: Event) {
+  event.preventDefault();
+  const root = dialog.value?.closest(".sparrow");
+  // Focus that moved to another app stays there.
+  if (
+    document.activeElement instanceof HTMLElement &&
+    document.activeElement !== document.body &&
+    !root?.contains(document.activeElement)
+  ) {
+    return;
+  }
+  const fallback = () =>
+    root?.querySelector<HTMLElement>("[role='tab'][aria-selected='true']") ??
+    root?.querySelector<HTMLElement>("[role='menubar'] [role='menuitem']");
+  nextTick(() => {
+    const target =
+      opener?.isConnected && !opener.closest("[inert]") ? opener : fallback();
+    target?.focus({ preventScroll: true });
+  });
 }
 </script>

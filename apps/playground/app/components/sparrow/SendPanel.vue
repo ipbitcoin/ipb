@@ -14,7 +14,7 @@
         (fee {{ form.replacing.fee.toLocaleString("en-US") }} sats,
         {{ form.replacing.feeRate.toFixed(1) }} sats/vB)
       </span>
-      <button type="button" class="sp-btn" @click="clear">Cancel</button>
+      <button type="button" class="sp-btn" @click="clear">Don't Replace</button>
     </div>
     <div
       v-else-if="form.required.length > 0"
@@ -31,154 +31,182 @@
       </button>
     </div>
 
-    <div class="grid grid-cols-[minmax(0,1.1fr)_minmax(400px,1fr)] gap-x-8">
-      <!-- Payments: one form, or tabs once there are several. -->
-      <section aria-labelledby="sp-send-title">
-        <h2 id="sp-send-title" class="sp-legend pb-1">Send</h2>
+    <!-- As send.fxml: payments across the top, then Fee beside its chart. -->
+    <section aria-labelledby="sp-send-title">
+      <h2 id="sp-send-title" class="sp-legend pb-1">Send</h2>
+      <div
+        v-if="form.payments.length > 1"
+        class="flex border-b border-[#c8c8c8]"
+        role="tablist"
+        aria-label="Payments"
+      >
         <div
-          v-if="form.payments.length > 1"
-          class="flex border-b border-[#c8c8c8]"
-          role="tablist"
-          aria-label="Payments"
+          v-for="(entry, index) in form.payments"
+          :key="entry.id"
+          class="-mb-px flex items-center border border-[#c8c8c8] px-2.5 py-0.5"
+          :class="
+            index === active
+              ? 'border-b-(--sp-bg) bg-(--sp-bg)'
+              : 'bg-[#e4e4e4] text-[#555]'
+          "
         >
-          <div
-            v-for="(payment, index) in form.payments"
-            :key="payment.id"
-            class="-mb-px flex items-center border border-[#c8c8c8] px-2.5 py-0.5"
-            :class="
-              index === active
-                ? 'border-b-(--sp-bg) bg-(--sp-bg)'
-                : 'bg-[#e4e4e4] text-[#555]'
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="index === active"
+            :aria-description="paymentProblem(entry) ?? undefined"
+            :title="paymentProblem(entry) ?? undefined"
+            class="flex items-center gap-1 outline-none focus-visible:underline"
+            :class="paymentProblem(entry) && 'text-(--sp-red)'"
+            @click="active = index"
+          >
+            <SparrowIcon
+              v-if="paymentProblem(entry)"
+              name="warning"
+              class="text-[10px]"
+            />
+            {{ index + 1 }}
+          </button>
+          <button
+            type="button"
+            class="ml-1.5 grid size-4 place-items-center rounded-full text-[9px] text-[#777] hover:bg-black/10"
+            :aria-label="`Remove payment ${index + 1}`"
+            @click="removePayment(index)"
+          >
+            <SparrowIcon name="times" />
+          </button>
+        </div>
+      </div>
+      <div v-if="payment" class="pt-1 [--sp-label-width:80px]">
+        <div class="sp-field">
+          <label for="sp-pay-to" class="sp-label">Pay to:</label>
+          <input
+            id="sp-pay-to"
+            v-model="payment.address"
+            class="sp-input sp-mono flex-1"
+            autocomplete="off"
+            spellcheck="false"
+            :aria-invalid="addressInvalid ? 'true' : undefined"
+            :aria-describedby="addressInvalid ? 'sp-pay-to-error' : undefined"
+            @change="readUri"
+          />
+          <span
+            v-if="addressInvalid"
+            id="sp-pay-to-error"
+            class="px-1.5 text-(--sp-red)"
+            >Invalid address</span
+          >
+          <button
+            type="button"
+            class="sp-btn px-2"
+            aria-label="Scan QR Code"
+            title="Scan a QR code"
+            @click="scan"
+          >
+            <SparrowIcon name="camera" class="text-[12px]" />
+          </button>
+        </div>
+        <div class="sp-field">
+          <label for="sp-pay-label" class="sp-label">Label:</label>
+          <input
+            id="sp-pay-label"
+            v-model="payment.label"
+            class="sp-input flex-1"
+            placeholder="Required"
+            maxlength="80"
+            autocomplete="off"
+            aria-required="true"
+          />
+        </div>
+        <div class="sp-field">
+          <label for="sp-pay-amount" class="sp-label">Amount:</label>
+          <input
+            id="sp-pay-amount"
+            :value="payment.max ? maxAmountText : payment.amount"
+            class="sp-input sp-mono w-[150px] text-right"
+            inputmode="decimal"
+            autocomplete="off"
+            :readonly="payment.max"
+            :aria-invalid="amountInvalid ? 'true' : undefined"
+            :aria-describedby="
+              amountInvalid ? 'sp-pay-amount-error' : undefined
             "
+            @input="onAmount"
+          />
+          <select
+            :value="payment.unit"
+            class="sp-select"
+            aria-label="Amount unit"
+            @change="onUnit"
+          >
+            <option value="btc">BTC</option>
+            <option value="sats">sats</option>
+          </select>
+          <span
+            v-if="amountInvalid"
+            id="sp-pay-amount-error"
+            class="min-w-0 flex-1 truncate px-2 text-(--sp-red)"
+            >Invalid amount</span
+          >
+          <span v-else class="min-w-0 flex-1 truncate px-2 text-[#6b6b6b]">{{
+            fiat(paymentValue ?? 0)
+          }}</span>
+          <button
+            type="button"
+            class="sp-btn"
+            :aria-pressed="payment.max"
+            :disabled="!payment.max && otherMax"
+            title="Send the maximum, after the fee"
+            @click="toggleMax"
+          >
+            Max
+          </button>
+          <button
+            type="button"
+            class="sp-btn"
+            title="Add another payment"
+            @click="addPayment"
+          >
+            <SparrowIcon name="plus" class="text-[10px]" />
+            Add
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,335px)] gap-x-6 pt-3">
+      <section aria-labelledby="sp-fee-title">
+        <div class="flex items-center justify-between gap-3 pb-1">
+          <h2 id="sp-fee-title" class="sp-legend">Fee</h2>
+          <div
+            class="sp-segmented"
+            role="radiogroup"
+            aria-label="Fee selection"
           >
             <button
+              v-for="option in FEE_MODES"
+              :key="option.id"
               type="button"
-              role="tab"
-              :aria-selected="index === active"
-              class="outline-none focus-visible:underline"
-              @click="active = index"
+              role="radio"
+              class="sp-btn"
+              :aria-checked="form.feeMode === option.id"
+              :aria-disabled="option.id === 'recent' || undefined"
+              :aria-description="
+                option.id === 'recent' ? t('sparrow.unavailable') : undefined
+              "
+              :title="
+                option.id === 'recent' ? t('sparrow.unavailable') : undefined
+              "
+              @click="option.id !== 'recent' && setMode(option.id)"
             >
-              {{ index + 1 }}
-            </button>
-            <button
-              type="button"
-              class="ml-1.5 grid size-4 place-items-center rounded-full text-[9px] text-[#777] hover:bg-black/10"
-              :aria-label="`Remove payment ${index + 1}`"
-              @click="removePayment(index)"
-            >
-              <SparrowIcon name="times" />
+              {{ option.label }}
             </button>
           </div>
         </div>
-        <div v-if="payment" class="pt-1 [--sp-label-width:80px]">
-          <div class="sp-field">
-            <label for="sp-pay-to" class="sp-label">Pay to:</label>
-            <input
-              id="sp-pay-to"
-              v-model="payment.address"
-              class="sp-input sp-mono flex-1"
-              autocomplete="off"
-              spellcheck="false"
-              :aria-invalid="addressInvalid ? 'true' : undefined"
-              aria-describedby="sp-send-error"
-              @change="readUri"
-            />
-            <button
-              type="button"
-              class="sp-btn px-2"
-              aria-label="Scan QR Code"
-              title="Scan a QR code"
-              @click="scan"
-            >
-              <SparrowIcon name="camera" class="text-[12px]" />
-            </button>
-          </div>
-          <div class="sp-field">
-            <label for="sp-pay-label" class="sp-label">Label:</label>
-            <input
-              id="sp-pay-label"
-              v-model="payment.label"
-              class="sp-input flex-1"
-              placeholder="Required"
-              maxlength="80"
-              autocomplete="off"
-            />
-          </div>
-          <div class="sp-field">
-            <label for="sp-pay-amount" class="sp-label">Amount:</label>
-            <input
-              id="sp-pay-amount"
-              :value="payment.max ? maxAmountText : payment.amount"
-              class="sp-input sp-mono w-[150px] text-right"
-              inputmode="decimal"
-              autocomplete="off"
-              :readonly="payment.max"
-              :aria-invalid="amountInvalid ? 'true' : undefined"
-              @input="onAmount"
-            />
-            <select
-              :value="payment.unit"
-              class="sp-select"
-              aria-label="Amount unit"
-              @change="onUnit"
-            >
-              <option value="btc">BTC</option>
-              <option value="sats">sats</option>
-            </select>
-            <span class="min-w-0 flex-1 truncate px-2 text-[#6b6b6b]">{{
-              fiat(paymentValue ?? 0)
-            }}</span>
-            <button
-              type="button"
-              class="sp-btn"
-              :aria-pressed="payment.max"
-              :disabled="!payment.max && otherMax"
-              title="Send the maximum, after the fee"
-              @click="toggleMax"
-            >
-              Max
-            </button>
-          </div>
-          <div class="flex justify-end gap-2 px-[5px] pt-1">
-            <button
-              type="button"
-              class="sp-btn"
-              title="Add another payment"
-              @click="addPayment"
-            >
-              <SparrowIcon name="plus" class="text-[10px]" />
-              Add
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="sp-fee-title">
-        <h2 id="sp-fee-title" class="sp-legend pb-1">Fee</h2>
-        <div class="[--sp-label-width:70px]">
-          <div class="sp-field">
-            <span class="sp-label">Range:</span>
-            <div class="sp-segmented" role="radiogroup" aria-label="Fee range">
-              <button
-                v-for="option in FEE_MODES"
-                :key="option.id"
-                type="button"
-                role="radio"
-                class="sp-btn"
-                :aria-checked="form.feeMode === option.id"
-                :disabled="option.id === 'recent'"
-                :title="
-                  option.id === 'recent' ? t('sparrow.unavailable') : undefined
-                "
-                @click="setMode(option.id)"
-              >
-                {{ option.label }}
-              </button>
-            </div>
-          </div>
+        <div class="[--sp-label-width:80px]">
           <div class="sp-field">
             <label for="sp-fee-slider" class="sp-label">{{
-              form.feeMode === "target" ? "Blocks:" : "Rate:"
+              form.feeMode === "target" ? "Blocks:" : "Range:"
             }}</label>
             <div class="flex-1">
               <input
@@ -214,7 +242,7 @@
             <input
               id="sp-fee-amount"
               :value="feeText"
-              class="sp-input sp-mono w-[120px] text-right"
+              class="sp-input sp-mono w-[150px] text-right"
               inputmode="numeric"
               autocomplete="off"
               @change="onFee"
@@ -223,16 +251,16 @@
             <span class="text-[#6b6b6b]">{{ plan ? fiat(plan.fee) : "" }}</span>
           </div>
         </div>
-        <SparrowFeeChart
-          class="mt-1 h-[110px]"
-          :mode="form.feeMode === 'target' ? 'target' : 'range'"
-          :rates="targetRates"
-          :selected="form.target"
-          :blocks="projected"
-          :max-block-vsize="fees?.maxBlockVsize ?? 1_000_000"
-          :rate="effectiveRate"
-        />
       </section>
+      <SparrowFeeChart
+        class="h-[150px] self-end"
+        :mode="form.feeMode === 'target' ? 'target' : 'range'"
+        :rates="targetRates"
+        :selected="form.target"
+        :blocks="projected"
+        :max-block-vsize="fees?.maxBlockVsize ?? 1_000_000"
+        :rate="effectiveRate"
+      />
     </div>
 
     <div class="sp-separator my-4" />
@@ -265,13 +293,14 @@
           role="radio"
           class="sp-btn"
           aria-checked="false"
-          disabled
+          aria-disabled="true"
+          :aria-description="t('sparrow.unavailable')"
           :title="t('sparrow.unavailable')"
         >
           Privacy
         </button>
       </div>
-      <span class="flex-1" />
+      <span class="flex-1 text-right text-(--sp-red)">{{ createHint }}</span>
       <button type="button" class="sp-btn" @click="clear">
         <SparrowIcon name="times" class="text-[10px]" />
         Clear
@@ -280,7 +309,6 @@
         type="button"
         class="sp-btn sp-btn-default"
         :disabled="!canCreate"
-        :title="createHint"
         @click="create"
       >
         Create Transaction
@@ -296,7 +324,7 @@ import {
   normalizeAddress,
 } from "@ipb/playground-backend/shared/address";
 
-import type { SendForm } from "~/composables/useSparrow";
+import type { PaymentDraft, SendForm } from "~/composables/useSparrow";
 import type { SparrowRuntime } from "~/composables/useSparrowWallets";
 import {
   createPsbt,
@@ -330,13 +358,20 @@ const RATE_STEPS = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 75, 100, 150, 200];
 
 // The form lives in session state, so it survives switching tabs; Clear
 // and broadcasting drop it and a fresh one takes its place.
+const unit = computed(() => unitFor(props.wallet.balance.value));
 watchEffect(() => {
   if (!sparrow.sends.value[props.wallet.id]) {
-    sparrow.sendForm(props.wallet.id);
+    sparrow.sendForm(props.wallet.id, unit.value);
   }
 });
 const form = computed(() => sparrow.sends.value[props.wallet.id]);
 const format = computed(() => store.value.sparrow.unitFormat);
+
+function amountOf(entry: { amount: string; unit: "btc" | "sats" }) {
+  return entry.amount.trim()
+    ? parseAmount(entry.amount, entry.unit, format.value)
+    : null;
+}
 
 // Typed amounts are kept as typed: when View → Unit Format changes, they
 // are rewritten in the new format so they keep their value.
@@ -350,7 +385,20 @@ watch(format, (next, previous) => {
     }
   }
 });
-const unit = computed(() => unitFor(props.wallet.balance.value));
+
+// View → Bitcoin Unit moves the amounts to the new unit, as Sparrow does.
+watch(
+  () => store.value.sparrow.unit,
+  () => {
+    for (const entry of form.value?.payments ?? []) {
+      const value = amountOf(entry);
+      entry.unit = unit.value;
+      if (value !== null) {
+        entry.amount = formatAmount(value, unit.value, format.value);
+      }
+    }
+  }
+);
 
 const active = ref(0);
 const payment = computed(() => form.value?.payments[active.value]);
@@ -406,17 +454,22 @@ async function scan() {
   }
 }
 
-const addressInvalid = computed(
-  () =>
-    Boolean(payment.value?.address.trim()) &&
-    !addressKind(payment.value?.address.trim() ?? "")
-);
-
-function amountOf(entry: { amount: string; unit: "btc" | "sats" }) {
-  return entry.amount.trim()
-    ? parseAmount(entry.amount, entry.unit, format.value)
-    : null;
+/** What is wrong with a payment, to mark its tab; blanks are not wrong yet. */
+function paymentProblem(entry: PaymentDraft): string | null {
+  const address = entry.address.trim();
+  if (address && !addressKind(address)) {
+    return "Invalid address";
+  }
+  if (!entry.max && entry.amount.trim() && amountOf(entry) === null) {
+    return "Invalid amount";
+  }
+  return null;
 }
+
+const addressInvalid = computed(() => {
+  const address = payment.value?.address.trim() ?? "";
+  return Boolean(address) && !addressKind(address);
+});
 
 // Fees.
 
@@ -735,7 +788,7 @@ const canCreate = computed(
 );
 
 const createHint = computed(() =>
-  plan.value && labelsMissing.value ? "Every payment needs a label" : undefined
+  plan.value && labelsMissing.value ? "Every payment needs a label" : ""
 );
 
 const diagram = computed(() => {

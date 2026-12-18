@@ -37,7 +37,7 @@
               <td>{{ openIds.includes(wallet.id) ? "Open" : "" }}</td>
             </tr>
             <tr v-if="wallets.length === 0">
-              <td colspan="3" class="text-center text-(--sp-muted)">
+              <td colspan="3" class="text-center text-[#767676]">
                 No wallets yet
               </td>
             </tr>

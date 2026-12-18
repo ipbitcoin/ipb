@@ -1,6 +1,7 @@
 <template>
   <div class="flex min-h-full flex-col px-[25px] pt-[20px] pb-[15px]">
-    <div class="flex items-start">
+    <!-- The summary on the left, the balance over time on the right. -->
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-6">
       <div>
         <h2 class="sp-legend pb-2">Transactions</h2>
         <div class="sp-field">
@@ -20,25 +21,30 @@
         <div class="sp-field">
           <span class="sp-label">Transactions:</span>
           <span>{{ wallet.txs.value.length }}</span>
+          <button
+            type="button"
+            class="sp-btn ml-2 min-h-[21px] px-1.5"
+            aria-label="Export transactions as CSV"
+            title="Export transactions as CSV"
+            :disabled="wallet.txs.value.length === 0"
+            @click="exportCsv"
+          >
+            <SparrowIcon name="export" class="text-[11px]" />
+          </button>
         </div>
       </div>
-      <span class="flex-1" />
-      <button
-        type="button"
-        class="sp-btn mt-1"
-        title="Export transactions as CSV"
-        :disabled="wallet.txs.value.length === 0"
-        @click="exportCsv"
-      >
-        <SparrowIcon name="export" class="text-[11px]" />
-        Export...
-      </button>
+      <SparrowBalanceChart
+        class="h-[96px] min-w-0"
+        :points="chartPoints"
+        :selected="selected"
+        :unit="unit"
+      />
     </div>
 
     <ContextMenuRoot :modal="false">
       <ContextMenuTrigger as-child>
         <div class="sp-table-box mt-2 min-h-[180px] flex-1">
-          <table class="sp-table" aria-label="Transactions">
+          <table class="sp-table" role="treegrid" aria-label="Transactions">
             <colgroup>
               <col class="w-[170px]" />
               <col />
@@ -56,11 +62,11 @@
             <tbody>
               <template v-for="row in rows" :key="row.tx.txid">
                 <tr
+                  aria-level="1"
                   :aria-selected="selected === row.tx.txid"
                   :aria-expanded="expanded.has(row.tx.txid)"
                   :tabindex="focusTarget === row.tx.txid ? 0 : -1"
                   :data-txid="row.tx.txid"
-                  class="outline-none"
                   @click="selected = row.tx.txid"
                   @contextmenu="selected = row.tx.txid"
                   @dblclick="view(row.tx)"
@@ -134,6 +140,7 @@
                   <tr
                     v-for="part in partsOf(row.tx)"
                     :key="part.key"
+                    aria-level="2"
                     class="text-[#555]"
                   >
                     <td class="pl-[34px]">{{ part.kind }}</td>
@@ -154,7 +161,7 @@
                 </template>
               </template>
               <tr v-if="rows.length === 0">
-                <td colspan="4" class="h-24 text-center text-(--sp-muted)">
+                <td colspan="4" class="h-24 text-center text-[#767676]">
                   {{
                     wallet.loaded.value
                       ? "No transactions"
@@ -175,20 +182,20 @@
           >
             View Transaction
           </ContextMenuItem>
-          <ContextMenuItem
-            class="sp-menu-item"
-            :disabled="!chosen?.replaceable || chosen.direction === 'in'"
-            @select="chosen && replace(chosen, 'bump')"
-          >
-            Increase Fee (RBF)
-          </ContextMenuItem>
-          <ContextMenuItem
-            class="sp-menu-item"
-            :disabled="!chosen?.replaceable || chosen.direction === 'in'"
-            @select="chosen && replace(chosen, 'cancel')"
-          >
-            Cancel Transaction
-          </ContextMenuItem>
+          <template v-if="canReplace">
+            <ContextMenuItem
+              class="sp-menu-item"
+              @select="chosen && replace(chosen, 'bump')"
+            >
+              Increase Fee (RBF)
+            </ContextMenuItem>
+            <ContextMenuItem
+              class="sp-menu-item"
+              @select="chosen && replace(chosen, 'cancel')"
+            >
+              Cancel Transaction (RBF)
+            </ContextMenuItem>
+          </template>
           <ContextMenuSeparator class="sp-menu-separator" />
           <ContextMenuItem
             class="sp-menu-item"
@@ -207,13 +214,6 @@
         </ContextMenuContent>
       </ContextMenuPortal>
     </ContextMenuRoot>
-
-    <SparrowBalanceChart
-      class="mt-3 h-[130px] shrink-0"
-      :points="chartPoints"
-      :selected="selected"
-      :unit="unit"
-    />
   </div>
 </template>
 
@@ -260,6 +260,10 @@ const selected = ref<string | null>(null);
 const expanded = ref(new Set<string>());
 const chosen = computed(
   () => props.wallet.txs.value.find((tx) => tx.txid === selected.value) ?? null
+);
+/** Only the wallet's own unconfirmed sends can be replaced. */
+const canReplace = computed(
+  () => Boolean(chosen.value?.replaceable) && chosen.value?.direction !== "in"
 );
 const focusTarget = computed(
   () => chosen.value?.txid ?? rows.value[0]?.tx.txid ?? null
@@ -342,6 +346,10 @@ function focusRow(txid: string) {
 }
 
 function onKey(event: KeyboardEvent, tx: WalletTx) {
+  // Keys typed in the label field are the field's.
+  if (event.target !== event.currentTarget) {
+    return;
+  }
   const index = rows.value.findIndex((row) => row.tx.txid === tx.txid);
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
@@ -372,8 +380,8 @@ async function copy(text: string) {
 /** Increase Fee and Cancel open Send with the transaction to replace. */
 function replace(tx: WalletTx, mode: "bump" | "cancel") {
   const { ownPath, receiveAddress } = props.wallet;
-  const form = sparrow.sendForm(props.wallet.id);
   const sendUnit = unitFor(balance.value);
+  const form = sparrow.sendForm(props.wallet.id, sendUnit);
   const payments =
     mode === "cancel"
       ? [
@@ -399,9 +407,10 @@ function replace(tx: WalletTx, mode: "bump" | "cancel") {
   if (payments.length === 0) {
     return;
   }
+  // The fee selection stays as it was; the plan pays at least what
+  // replacing needs.
   Object.assign(form, {
     fee: null,
-    feeMode: "range",
     payments,
     rate: Math.ceil(tx.feeRate) + 1,
     replacing: { fee: tx.fee, feeRate: tx.feeRate, txid: tx.txid },

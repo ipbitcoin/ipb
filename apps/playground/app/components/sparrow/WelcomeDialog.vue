@@ -7,11 +7,11 @@
     <div
       class="flex items-center justify-between border-b border-[#e5e5e6] bg-white px-[25px] py-2.5"
     >
-      <p class="text-[20px]">Welcome to Sparrow</p>
+      <p class="text-[24px]">Welcome to Sparrow</p>
       <img src="/sparrow/sparrow.svg" alt="" class="size-[66px]" />
     </div>
     <div class="flex min-h-[300px] flex-col gap-[15px] px-[25px] pt-5 pb-4">
-      <h3 class="flex items-center gap-2.5 text-[17px]">
+      <h3 class="flex items-center gap-2.5 text-[20px]">
         <SparrowIcon
           :name="step === 0 ? 'toggle-off' : 'toggle-on'"
           class="text-[22px]"
@@ -19,7 +19,11 @@
         />
         {{ STEPS[step]?.title }}
       </h3>
-      <p v-for="line in STEPS[step]?.lines" :key="line" class="leading-relaxed">
+      <p
+        v-for="line in STEPS[step]?.lines"
+        :key="line"
+        class="text-[16px] leading-relaxed"
+      >
         {{ line }}
       </p>
       <p
@@ -62,14 +66,18 @@
       >
         Next
       </button>
-      <button
-        v-else
-        type="button"
-        class="sp-btn sp-btn-default min-w-18"
-        @click="dialogs.welcome.close(true)"
-      >
-        Done
-      </button>
+      <template v-else>
+        <button
+          type="button"
+          class="sp-btn"
+          @click="dialogs.welcome.close(true)"
+        >
+          Done
+        </button>
+        <button type="button" class="sp-btn sp-btn-default" @click="configure">
+          Configure Server
+        </button>
+      </template>
     </template>
   </SparrowDialog>
 </template>
@@ -78,6 +86,13 @@
 const { t, locale } = useI18n();
 const { dialogs } = useSparrow();
 const step = ref(0);
+
+/** The last step's way on: the server settings, after this closes. */
+async function configure() {
+  dialogs.welcome.close(true);
+  await nextTick();
+  dialogs.preferences.open(null);
+}
 
 const STEPS = [
   {
@@ -111,14 +126,14 @@ const STEPS = [
     toggle: "linear-gradient(#8fc98e, #50a14f)",
   },
   {
-    colour: "#3da0e3",
+    colour: "#0b99c9",
     lines: [
       "The most private way to connect is to your own Electrum server, which in turn connects to your Bitcoin Core node.",
       "Because these servers index all Bitcoin transactions equally, your wallet transactions are never stored on the server in an identifiable way, and your server forgets your requests immediately after serving them.",
       "A blue toggle means you are connected to a private Electrum server. You're now ready to configure a server and start using Sparrow!",
     ],
     title: "Connecting to a Private Electrum Server",
-    toggle: "linear-gradient(#8ccaf0, #3da0e3)",
+    toggle: "linear-gradient(#7fcde6, #0b99c9)",
   },
 ];
 </script>

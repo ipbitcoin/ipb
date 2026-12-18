@@ -114,6 +114,8 @@ export interface AlertProps {
   text: string;
   kind: "info" | "warning" | "error" | "confirm";
   confirm?: string;
+  /** A second button that answers no; a confirm always has one. */
+  cancel?: string;
 }
 
 function create() {
@@ -146,13 +148,20 @@ function create() {
       true
     >(),
     text: createPrompt<
-      { title: string; header: string; text: string; editable: boolean },
+      {
+        title: string;
+        header: string;
+        text: string;
+        editable: boolean;
+        multiline?: boolean;
+      },
       string
     >(),
     welcome: createPrompt<null, true>(),
   };
 
-  function sendForm(walletId: string): SendForm {
+  /** The wallet's Send form; a new one has its amount in `unit`. */
+  function sendForm(walletId: string, unit: "btc" | "sats"): SendForm {
     const known = sends.value[walletId];
     if (known) {
       return known;
@@ -160,7 +169,7 @@ function create() {
     const form: SendForm = {
       fee: null,
       feeMode: "target",
-      payments: [newPayment("sats")],
+      payments: [newPayment(unit)],
       rate: 1,
       replacing: null,
       required: [],

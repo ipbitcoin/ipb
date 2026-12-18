@@ -7,7 +7,17 @@
   >
     <div class="px-5 py-4">
       <label :for="fieldId" class="sr-only">{{ header }}</label>
+      <input
+        v-if="editable && !multiline"
+        :id="fieldId"
+        v-model="value"
+        class="sp-input sp-mono w-full"
+        spellcheck="false"
+        autocomplete="off"
+        @keydown.enter.prevent="value.trim() && dialogs.text.close(value)"
+      />
       <textarea
+        v-else
         :id="fieldId"
         v-model="value"
         class="sp-input sp-mono h-32 w-full break-all"
@@ -53,6 +63,8 @@ const props = defineProps<{
   header: string;
   text: string;
   editable: boolean;
+  /** A single-line field, where Enter answers, as for a transaction ID. */
+  multiline?: boolean;
 }>();
 const { dialogs } = useSparrow();
 const fieldId = useId();

@@ -15,12 +15,12 @@
     <p class="px-5 py-4 leading-relaxed whitespace-pre-line">{{ text }}</p>
     <template #buttons>
       <button
-        v-if="kind === 'confirm'"
+        v-if="kind === 'confirm' || cancel"
         type="button"
         class="sp-btn"
         @click="dialogs.alert.close(null)"
       >
-        Cancel
+        {{ cancel ?? "Cancel" }}
       </button>
       <button
         type="button"

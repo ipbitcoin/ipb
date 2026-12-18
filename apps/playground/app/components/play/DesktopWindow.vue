@@ -10,15 +10,26 @@
       @dragstart="drag.start(app, $event)"
       @dragend="drag.end()"
     >
-      <div class="flex gap-1.5" aria-hidden="true">
-        <span
-          class="size-3 rounded-full bg-[#ff5f57] shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.15)]"
-        />
+      <div class="group flex gap-1.5">
+        <!-- The red light closes the window; a wider hit area around it. -->
+        <button
+          type="button"
+          class="relative grid size-3 cursor-pointer place-items-center rounded-full bg-[#ff5f57] text-[#4d0000] shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.15)] before:absolute before:-inset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          :aria-label="t('shell.close', { app: name })"
+          :title="t('shell.close', { app: name })"
+          @click="emit('close')"
+        >
+          <IconClose
+            class="size-2 opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-within:opacity-100"
+          />
+        </button>
         <span
           class="size-3 rounded-full bg-[#febc2e] shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.15)]"
+          aria-hidden="true"
         />
         <span
           class="size-3 rounded-full bg-[#28c840] shadow-[inset_0_0_0_0.5px_rgb(0_0_0/0.15)]"
+          aria-hidden="true"
         />
       </div>
       <h2
@@ -28,14 +39,6 @@
         <PlayAppIcon :app="app" class="size-4 rounded-[4px]" />
         {{ title }}
       </h2>
-      <button
-        type="button"
-        class="ml-auto grid size-7 cursor-pointer place-items-center rounded-md text-[#5c5c5c] transition-colors duration-100 hover:bg-black/8 hover:text-black focus-visible:outline-2 focus-visible:outline-brand"
-        :aria-label="t('shell.close', { app: name })"
-        @click="emit('close')"
-      >
-        <IconClose class="size-4" />
-      </button>
     </div>
     <div class="relative min-h-0 flex-1">
       <slot />

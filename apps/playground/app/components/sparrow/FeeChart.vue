@@ -42,18 +42,17 @@
           rates.map((point, index) => `${x(index)},${y(point.rate)}`).join(' ')
         "
         fill="none"
-        stroke="#1e88cf"
-        stroke-width="1.5"
+        stroke="rgb(105 108 119 / 0.6)"
+        stroke-width="2"
       />
-      <circle
-        v-for="(point, index) in rates"
-        :key="`dot-${index}`"
-        :cx="x(index)"
-        :cy="y(point.rate)"
-        :r="index === selected ? 4.5 : 2.5"
-        :fill="index === selected ? '#fff' : '#1e88cf'"
-        stroke="#1e88cf"
-        :stroke-width="index === selected ? 2 : 0"
+      <!-- The chosen target, as a line down from its rate. -->
+      <line
+        :x1="x(selected)"
+        :x2="x(selected)"
+        :y1="y(rates[selected]?.rate ?? 0)"
+        :y2="height - BOTTOM"
+        stroke="rgb(30 136 207 / 0.6)"
+        stroke-width="2"
       />
     </svg>
     <div
@@ -71,7 +70,11 @@
         }}</span>
         <div
           class="w-full max-w-14 transition-colors duration-100"
-          :class="block.feeMin <= rate ? 'bg-[#1e88cf]' : 'bg-[#cfdde8]'"
+          :class="
+            block.feeMin <= rate
+              ? 'bg-[rgb(30_136_207/0.6)]'
+              : 'bg-[rgb(105_108_119/0.6)]'
+          "
           :style="{
             height: `${Math.max(3, (block.vsize / maxBlockVsize) * 80)}%`,
           }"
@@ -79,7 +82,7 @@
       </div>
       <p
         v-if="blocks.length === 0"
-        class="grid h-full w-full place-items-center text-(--sp-muted)"
+        class="grid h-full w-full place-items-center text-[#767676]"
       >
         Mempool is empty
       </p>

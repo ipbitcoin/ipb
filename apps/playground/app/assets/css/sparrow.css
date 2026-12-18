@@ -28,6 +28,7 @@
     color: var(--sp-text);
     background-color: var(--sp-bg);
     -webkit-font-smoothing: auto;
+    container: sparrow / inline-size;
   }
 
   .sp-mono {
@@ -56,11 +57,11 @@
     user-select: none;
   }
 
-  .sp-btn:hover:not(:disabled) {
+  .sp-btn:hover:not(:disabled, [aria-disabled="true"]) {
     background-image: linear-gradient(to bottom, #ffffff, #efefef);
   }
 
-  .sp-btn:active:not(:disabled),
+  .sp-btn:active:not(:disabled, [aria-disabled="true"]),
   .sp-btn[aria-pressed="true"],
   .sp-btn[aria-checked="true"],
   .sp-btn[aria-expanded="true"] {
@@ -79,7 +80,9 @@
       0 0 0 3px rgb(3 158 211 / 0.18);
   }
 
-  .sp-btn:disabled {
+  /* Features the playground lacks stay focusable, with a note why. */
+  .sp-btn:disabled,
+  .sp-btn[aria-disabled="true"] {
     opacity: 0.4;
   }
 
@@ -244,6 +247,13 @@
     background-color: var(--sp-menu);
   }
 
+  /* A narrow window narrows the function menu, as a small Sparrow does. */
+  @container sparrow (width < 1100px) {
+    .sp-list-menu {
+      width: 110px;
+    }
+  }
+
   .sp-list-item {
     display: flex;
     flex: 1 1 0;
@@ -258,7 +268,11 @@
     text-align: center;
   }
 
-  .sp-list-item:hover:not(:disabled, [aria-checked="true"]) {
+  .sp-list-item:hover:not(
+    :disabled,
+    [aria-checked="true"],
+    [aria-disabled="true"]
+  ) {
     background-image: linear-gradient(to right, #3da0e3, #63b3e9);
   }
 
@@ -271,7 +285,8 @@
     );
   }
 
-  .sp-list-item:disabled {
+  .sp-list-item:disabled,
+  .sp-list-item[aria-disabled="true"] {
     background-color: var(--sp-muted);
     background-image: none;
   }
@@ -314,6 +329,16 @@
     padding: 0 6px;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  .sp-table tbody tr:focus-visible {
+    outline: 1px solid var(--sp-focus);
+    outline-offset: -1px;
+  }
+
+  .sp-table tbody tr[aria-selected="true"]:focus-visible {
+    outline-color: #fff;
+    outline-offset: -2px;
   }
 
   .sp-table tbody tr:nth-child(even) {

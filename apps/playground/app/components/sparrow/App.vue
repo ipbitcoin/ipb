@@ -4,10 +4,13 @@
   <div
     class="sparrow relative flex h-full min-h-0 flex-col overflow-hidden"
     lang="en"
+    @keydown="onShortcut"
   >
-    <SparrowMenuBar @refresh="refresh" />
+    <!-- While a dialog is up, the window behind it takes no input. -->
+    <SparrowMenuBar :inert="blocked" @refresh="refresh" />
     <div
       v-if="reset.notice.value"
+      :inert="blocked"
       class="flex items-center gap-2 border-b border-[#e0c96a] bg-[#fff6cf] px-3 py-1.5 text-[12px] text-[#6b5400]"
       role="status"
       :lang="locale"
@@ -19,7 +22,7 @@
       </button>
     </div>
 
-    <div class="relative flex min-h-0 flex-1 flex-col">
+    <div class="relative flex min-h-0 flex-1 flex-col" :inert="blocked">
       <template v-if="actions.tabs.value.length > 0">
         <div
           class="flex h-[30px] shrink-0 items-end gap-0.5 overflow-x-auto border-b border-(--sp-border) bg-linear-to-b from-[#e4e4e4] to-[#d6d6d6] px-1.5"
@@ -87,7 +90,7 @@
       <SparrowEmpty v-else />
     </div>
 
-    <SparrowStatusBar :message="message" />
+    <SparrowStatusBar :message="message" :inert="blocked" />
 
     <SparrowNotices />
 
@@ -141,6 +144,9 @@ watch(
   }
 );
 const current = computed(() => actions.current.value);
+const blocked = computed(() =>
+  Object.values(dialogs).some((dialog) => dialog.current.value !== null)
+);
 
 // Opened wallets follow the server from the start.
 useSparrowWallets();
@@ -158,6 +164,28 @@ function refresh() {
   }, 4000);
 }
 onBeforeUnmount(() => clearTimeout(messageTimer));
+
+// Menu shortcuts work while focus is in Sparrow's window, not elsewhere
+// on the page, and not under a dialog.
+const shortcuts = useSparrowShortcuts();
+function onShortcut(event: KeyboardEvent) {
+  const action = blocked.value ? null : shortcuts.match(event);
+  if (!action) {
+    return;
+  }
+  event.preventDefault();
+  if (action === "open") {
+    actions.openWallet();
+  } else if (action === "settings") {
+    dialogs.preferences.open(null);
+  } else if (action === "hide") {
+    store.value.sparrow.hideAmounts = !store.value.sparrow.hideAmounts;
+  } else if (action === "refresh" && actions.currentWallet.value) {
+    refresh();
+  } else if (action === "lock") {
+    actions.lockWallet();
+  }
+}
 
 function step(by: number) {
   const tabs = actions.tabs.value;

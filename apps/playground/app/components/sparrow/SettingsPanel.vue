@@ -54,8 +54,9 @@ For existing wallets, be sure to choose the type that matches the wallet you are
         <button
           type="button"
           class="sp-btn px-2"
-          disabled
+          aria-disabled="true"
           aria-label="Scan QR Code"
+          :aria-description="t('sparrow.unavailable')"
           :title="t('sparrow.unavailable')"
         >
           <SparrowIcon name="camera" class="text-[12px]" />
@@ -96,7 +97,8 @@ For existing wallets, be sure to choose the type that matches the wallet you are
             <button
               type="button"
               class="sp-btn sp-btn-tall h-[130px] w-[200px] p-5"
-              disabled
+              aria-disabled="true"
+              :aria-description="t('sparrow.unavailable')"
               :title="t('sparrow.unavailable')"
             >
               <SparrowIcon name="usb" class="text-[20px]" />
@@ -105,7 +107,8 @@ For existing wallets, be sure to choose the type that matches the wallet you are
             <button
               type="button"
               class="sp-btn sp-btn-tall h-[130px] w-[200px] p-5"
-              disabled
+              aria-disabled="true"
+              :aria-description="t('sparrow.unavailable')"
               :title="t('sparrow.unavailable')"
             >
               <SparrowIcon name="sd-card" class="text-[20px]" />

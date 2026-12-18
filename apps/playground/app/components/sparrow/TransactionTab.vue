@@ -12,6 +12,7 @@
             role="treeitem"
             :aria-selected="part === node.id"
             :aria-level="node.level"
+            :aria-expanded="node.group ? 'true' : undefined"
             :tabindex="part === node.id ? 0 : -1"
             :data-node="node.id"
             class="flex h-[24px] w-full items-center gap-1.5 pr-2 text-left outline-none"
@@ -34,7 +35,7 @@
       <div class="min-h-0 flex-1 overflow-y-auto px-[25px] pt-[20px] pb-4">
         <p
           v-if="!view"
-          class="grid h-full place-items-center text-[15px] text-(--sp-muted)"
+          class="grid h-full place-items-center text-[15px] text-[#767676]"
           role="status"
         >
           {{ missing ? "Transaction not found" : "Loading transaction..." }}
@@ -200,7 +201,7 @@
               <template v-if="!tab.finalized">
                 <button
                   type="button"
-                  class="sp-btn sp-btn-default"
+                  class="sp-btn sp-btn-default min-h-[40px] w-full text-[14px]"
                   @click="tab.finalized = true"
                 >
                   Finalize Transaction for Signing
@@ -251,8 +252,7 @@
                 <button
                   type="button"
                   class="sp-btn sp-btn-default"
-                  :disabled="broadcasting || !online"
-                  :title="online ? undefined : 'Disconnected from the server'"
+                  :disabled="broadcasting"
                   @click="broadcast"
                 >
                   <SparrowIcon name="broadcast" class="text-[11px]" />
@@ -263,6 +263,44 @@
               </template>
             </div>
           </template>
+        </template>
+
+        <!-- All the inputs, or all the outputs. -->
+        <template v-else-if="part === 'inputs'">
+          <h2 class="sp-legend pb-1">Inputs</h2>
+          <div class="[--sp-label-width:120px]">
+            <div class="sp-field">
+              <span class="sp-label">Inputs:</span>
+              <span>{{ view.inputs.length }}</span>
+            </div>
+            <div class="sp-field">
+              <span class="sp-label">Total:</span>
+              <span class="sp-mono">{{ withUnit(totalIn, unit) }}</span>
+            </div>
+            <div v-if="tab.psbt" class="sp-field">
+              <span class="sp-label">Signatures:</span>
+              <span>{{ signedCount }} / {{ view.inputs.length }}</span>
+            </div>
+          </div>
+        </template>
+        <template v-else-if="part === 'outputs'">
+          <h2 class="sp-legend pb-1">Outputs</h2>
+          <div class="[--sp-label-width:120px]">
+            <div class="sp-field">
+              <span class="sp-label">Outputs:</span>
+              <span>{{ view.outputs.length }}</span>
+            </div>
+            <div class="sp-field">
+              <span class="sp-label">Total:</span>
+              <span class="sp-mono">{{ withUnit(totalOut, unit) }}</span>
+            </div>
+            <div v-if="totalIn >= totalOut" class="sp-field">
+              <span class="sp-label">Fee:</span>
+              <span class="sp-mono">{{
+                withUnit(totalIn - totalOut, unit)
+              }}</span>
+            </div>
+          </div>
         </template>
 
         <!-- One input. -->
@@ -366,10 +404,7 @@
         v-if="segments.length > 0"
         class="h-[150px] shrink-0 overflow-y-auto border-t border-(--sp-border) bg-white px-3 py-2"
       >
-        <p
-          class="sp-mono text-[12px] leading-[1.5] break-all"
-          aria-label="Transaction hex"
-        >
+        <p class="sp-mono leading-[1.5] break-all" aria-label="Transaction hex">
           <span
             v-for="(segment, index) in segments"
             :key="index"
@@ -629,36 +664,63 @@ const signedCount = computed(
   () => view.value?.inputs.filter((entry) => entry.signed).length ?? 0
 );
 
-// The tree: the transaction, then its inputs and outputs.
+const totalIn = computed(
+  () => view.value?.inputs.reduce((sum, entry) => sum + entry.value, 0) ?? 0
+);
+const totalOut = computed(
+  () => view.value?.outputs.reduce((sum, entry) => sum + entry.value, 0) ?? 0
+);
+
+// The tree, as Sparrow's: the transaction, then Inputs and Outputs, each
+// with its parts.
 const part = ref("tx");
 const nodes = computed(() => {
+  const current = view.value;
   const list: {
     id: string;
     label: string;
     level: number;
     icon: SparrowGlyph;
+    group?: boolean;
   }[] = [
     {
       icon: "bitcoin",
       id: "tx",
-      label: tab.value?.name ?? "Transaction",
+      label: current ? `Tx [${current.txid.slice(0, 6)}]` : "Transaction",
       level: 1,
     },
   ];
-  for (const entry of view.value?.inputs ?? []) {
+  if (!current) {
+    return list;
+  }
+  list.push({
+    group: true,
+    icon: "arrow-down",
+    id: "inputs",
+    label: "Inputs",
+    level: 2,
+  });
+  for (const entry of current.inputs) {
     list.push({
       icon: "arrow-down",
       id: `in:${entry.index}`,
-      label: `Input #${entry.index}`,
-      level: 2,
+      label: `${entry.txid.slice(0, 8)}..:${entry.vout}`,
+      level: 3,
     });
   }
-  for (const entry of view.value?.outputs ?? []) {
+  list.push({
+    group: true,
+    icon: "send",
+    id: "outputs",
+    label: "Outputs",
+    level: 2,
+  });
+  for (const entry of current.outputs) {
     list.push({
       icon: "send",
       id: `out:${entry.index}`,
       label: entry.label || `Output #${entry.index}`,
-      level: 2,
+      level: 3,
     });
   }
   return list;
@@ -806,6 +868,7 @@ async function loadPsbt() {
     await sparrow.dialogs.text.open({
       editable: true,
       header: "Paste the PSBT, in base64 or hex:",
+      multiline: true,
       text: "",
       title: "Load Transaction",
     })
@@ -863,6 +926,20 @@ async function broadcast() {
   const done = final.value;
   if (!current || !done) {
     return;
+  }
+  if (!online.value) {
+    const connect = await sparrow.dialogs.alert.open({
+      cancel: "No",
+      confirm: "Yes",
+      header: "Connect to broadcast?",
+      kind: "confirm",
+      text: "Connect to the configured server to broadcast the transaction?",
+      title: "Disconnected",
+    });
+    if (!connect) {
+      return;
+    }
+    store.value.sparrow.online = true;
   }
   broadcasting.value = true;
   try {

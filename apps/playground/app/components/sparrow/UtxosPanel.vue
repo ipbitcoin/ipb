@@ -1,19 +1,29 @@
 <template>
   <div class="flex min-h-full flex-col px-[25px] pt-[20px] pb-[20px]">
-    <h2 class="sp-legend pb-2">UTXOs</h2>
-    <div class="sp-field">
-      <span class="sp-label">Balance:</span>
-      <span class="sp-mono min-w-[150px]">{{ withUnit(balance, unit) }}</span>
-      <span class="text-[#6b6b6b]">{{ fiat(balance) }}</span>
-    </div>
-    <div class="sp-field">
-      <span class="sp-label">Mempool:</span>
-      <span class="sp-mono min-w-[150px]">{{ withUnit(mempool, unit) }}</span>
-      <span class="text-[#6b6b6b]">{{ fiat(mempool) }}</span>
-    </div>
-    <div class="sp-field">
-      <span class="sp-label">UTXOs:</span>
-      <span>{{ rows.length }}</span>
+    <!-- The summary on the left, the largest UTXOs on the right. -->
+    <div class="grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-6">
+      <div>
+        <h2 class="sp-legend pb-2">UTXOs</h2>
+        <div class="sp-field">
+          <span class="sp-label">Balance:</span>
+          <span class="sp-mono min-w-[150px]">{{
+            withUnit(balance, unit)
+          }}</span>
+          <span class="text-[#6b6b6b]">{{ fiat(balance) }}</span>
+        </div>
+        <div class="sp-field">
+          <span class="sp-label">Mempool:</span>
+          <span class="sp-mono min-w-[150px]">{{
+            withUnit(mempool, unit)
+          }}</span>
+          <span class="text-[#6b6b6b]">{{ fiat(mempool) }}</span>
+        </div>
+        <div class="sp-field">
+          <span class="sp-label">UTXOs:</span>
+          <span>{{ rows.length }}</span>
+        </div>
+      </div>
+      <SparrowUtxosChart class="h-[96px] min-w-0" :bars="bars" :unit="unit" />
     </div>
 
     <ContextMenuRoot :modal="false">
@@ -21,22 +31,23 @@
         <div class="sp-table-box mt-2 min-h-[160px] flex-1">
           <table
             class="sp-table"
+            role="grid"
             aria-label="UTXOs"
             aria-multiselectable="true"
           >
             <colgroup>
-              <col class="w-[150px]" />
+              <col class="w-[130px]" />
+              <col class="w-[130px]" />
               <col />
               <col class="w-[22%]" />
               <col class="w-[130px]" />
-              <col class="w-[140px]" />
             </colgroup>
             <thead>
               <tr>
+                <th scope="col">Date</th>
                 <th scope="col">Output</th>
                 <th scope="col">Address</th>
                 <th scope="col">Label</th>
-                <th scope="col">Date</th>
                 <th scope="col">Value</th>
               </tr>
             </thead>
@@ -47,12 +58,23 @@
                 :aria-selected="picked.has(row.outpoint)"
                 :tabindex="position === cursor ? 0 : -1"
                 :data-outpoint="row.outpoint"
-                class="outline-none"
                 :class="row.coin.frozen && 'text-[#8a8a8a]'"
                 @click="click($event, position)"
                 @contextmenu="contextPick(position)"
                 @keydown="onKey($event, position)"
               >
+                <td>
+                  <span v-if="row.coin.confirmations === 0" class="italic"
+                    >Unconfirmed</span
+                  >
+                  <span
+                    v-else-if="row.coin.immature"
+                    title="Coinbase output, not yet spendable"
+                  >
+                    Immature
+                  </span>
+                  <template v-else>{{ date(row.time) }}</template>
+                </td>
                 <td class="sp-mono">
                   <span class="flex items-center gap-1">
                     <SparrowIcon
@@ -72,24 +94,12 @@
                   {{ row.coin.address }}
                 </td>
                 <td class="truncate" :title="row.label">{{ row.label }}</td>
-                <td>
-                  <span v-if="row.coin.confirmations === 0" class="italic"
-                    >Unconfirmed</span
-                  >
-                  <span
-                    v-else-if="row.coin.immature"
-                    title="Coinbase output, not yet spendable"
-                  >
-                    Immature
-                  </span>
-                  <template v-else>{{ date(row.time) }}</template>
-                </td>
                 <td class="sp-mono text-right">
                   {{ amount(row.coin.value, unit) }}
                 </td>
               </tr>
               <tr v-if="rows.length === 0">
-                <td colspan="5" class="h-24 text-center text-(--sp-muted)">
+                <td colspan="5" class="h-24 text-center text-[#767676]">
                   {{ wallet.loaded.value ? "No UTXOs" : "Loading UTXOs..." }}
                 </td>
               </tr>
@@ -124,12 +134,6 @@
         </ContextMenuContent>
       </ContextMenuPortal>
     </ContextMenuRoot>
-
-    <SparrowUtxosChart
-      class="mt-3 h-[110px] shrink-0"
-      :bars="bars"
-      :unit="unit"
-    />
 
     <div class="flex items-center gap-2.5 pt-4">
       <button
@@ -333,7 +337,7 @@ function sendSelected() {
   if (!canSend.value) {
     return;
   }
-  const form = sparrow.sendForm(props.wallet.id);
+  const form = sparrow.sendForm(props.wallet.id, unit.value);
   form.required = pickedRows.value.map((row) => row.outpoint);
   form.replacing = null;
   sparrow.showFunction(props.wallet.id, "send");

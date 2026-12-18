@@ -83,7 +83,7 @@
                 id="window-sparrow"
                 app="sparrow"
                 :name="t('apps.sparrow.name')"
-                title="Sparrow 2.3.1"
+                title="Sparrow"
                 class="flex-1"
                 @close="closeApp('sparrow')"
               >
@@ -300,7 +300,7 @@ const layout = computed(() => {
       return "minmax(420px, 1fr)";
     }
     if (first === "sparrow") {
-      return "minmax(1000px, 1.4fr)";
+      return "minmax(860px, 1.4fr)";
     }
     return isOpen("mempool")
       ? "clamp(320px, 26vw, 380px)"
