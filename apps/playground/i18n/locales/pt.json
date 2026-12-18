@@ -8,6 +8,14 @@
       "name": "Sparrow",
       "description": "A carteira de computador de código aberto. Palavras-semente, UTXOs, controlo de moedas e PSBTs."
     },
+    "blockstream": {
+      "name": "Blockstream",
+      "description": "A carteira da Blockstream, no telemóvel ou no computador. Só de leitura com o Jade."
+    },
+    "jade": {
+      "name": "Jade Plus",
+      "description": "Uma carteira de hardware: as chaves ficam no dispositivo, que assina por USB, Bluetooth ou QR."
+    },
     "mempool": {
       "name": "mempool",
       "description": "O explorador de blocos de código aberto. Siga transações até aos blocos."

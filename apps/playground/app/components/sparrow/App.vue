@@ -102,7 +102,14 @@
       v-if="dialogs.name.current.value"
       :rename="dialogs.name.current.value.props.rename"
     />
-    <SparrowKeystoreDialog v-if="dialogs.keystore.current.value" />
+    <SparrowKeystoreDialog
+      v-if="dialogs.keystore.current.value"
+      :initial="dialogs.keystore.current.value.props.source"
+    />
+    <SparrowDeviceDialog
+      v-if="dialogs.device.current.value"
+      :task="dialogs.device.current.value.props"
+    />
     <SparrowSeedDialog
       v-if="dialogs.seed.current.value"
       v-bind="dialogs.seed.current.value.props"

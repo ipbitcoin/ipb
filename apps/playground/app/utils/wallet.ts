@@ -4,7 +4,10 @@ import {
   estimateVsize,
 } from "@ipb/playground-backend/shared/address";
 import type { ScriptKind } from "@ipb/playground-backend/shared/address";
-import { INCREMENTAL_RELAY_FEE_RATE } from "@ipb/playground-backend/shared/policy";
+import {
+  INCREMENTAL_RELAY_FEE_RATE,
+  MIN_RELAY_FEE_RATE,
+} from "@ipb/playground-backend/shared/policy";
 import { HDKey } from "@scure/bip32";
 import {
   generateMnemonic,
@@ -13,6 +16,9 @@ import {
 } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import { NETWORK, p2wpkh, Transaction } from "@scure/btc-signer";
+
+import { HARDENED } from "./ur";
+import type { AccountKey } from "./ur";
 
 /**
  * Wallet internals, all in the browser: BIP39 seeds, BIP84 native segwit
@@ -96,6 +102,38 @@ export function zpubOf(account: HDKey): string {
   return account.publicExtendedKey;
 }
 
+/** The m/84'/0'/0' account as a hardware wallet exports it, with its origin. */
+export function accountKeyOf(master: HDKey): AccountKey {
+  const account = master.derive(ACCOUNT_PATH);
+  if (!account.publicKey || !account.chainCode) {
+    throw new Error("No account key");
+  }
+  return {
+    chainCode: account.chainCode,
+    fingerprint: master.fingerprint.toString(16).padStart(8, "0"),
+    parentFingerprint: account.parentFingerprint,
+    path: [84 + HARDENED, HARDENED, HARDENED],
+    publicKey: account.publicKey,
+  };
+}
+
+/** An exported account key as a zpub, the way wallets here keep it. */
+export function zpubOfKey(key: AccountKey): string {
+  return new HDKey({
+    chainCode: key.chainCode,
+    depth: key.path.length,
+    index: key.path.at(-1) ?? 0,
+    parentFingerprint: key.parentFingerprint,
+    publicKey: key.publicKey,
+    versions: BIP84_VERSIONS,
+  }).publicExtendedKey;
+}
+
+/** An address in groups of four characters, for checking it by eye. */
+export function addressGroups(address: string): string[] {
+  return address.match(/.{1,4}/g) ?? [];
+}
+
 export function nodeAt(account: HDKey, chain: Chain, index: number): HDKey {
   return account.deriveChild(chain).deriveChild(index);
 }
@@ -141,10 +179,126 @@ export type PlanError = "insufficient" | "dust" | "invalid-address";
 
 const CHANGE_KIND: ScriptKind = "wpkh";
 
+export interface Payment {
+  address: string;
+  amount: number | "max";
+}
+
 /**
- * Picks coins to pay `amount` (or everything, for "max") to `to` at
- * `feeRate`: confirmed coins first, largest first. Change below dust
- * goes to the fee instead.
+ * Picks coins for `payments` at `feeRate`. `required` coins are always
+ * spent (coins picked in UTXOs, or a replaced transaction's inputs); more
+ * come from `coins`, confirmed first, then largest. Change below dust goes
+ * to the fee. `fee` fixes the fee instead of the rate, never below the
+ * relay minimum. `replaced` is what a replaced transaction paid: a
+ * replacement must pay more in total and per vbyte, as the node requires.
+ */
+export function planSpend(options: {
+  coins: Coin[];
+  required?: Coin[];
+  payments: Payment[];
+  feeRate: number;
+  fee?: number | null;
+  changeAddress: string;
+  replaced?: { fee: number; feeRate: number } | null;
+}): Plan | PlanError {
+  const { feeRate, payments, replaced } = options;
+  const kinds: ScriptKind[] = [];
+  for (const payment of payments) {
+    const kind = addressKind(payment.address);
+    if (!kind) {
+      return "invalid-address";
+    }
+    kinds.push(kind);
+    if (payment.amount !== "max" && payment.amount < dustLimit(kind)) {
+      return "dust";
+    }
+  }
+  if (payments.length === 0) {
+    return "invalid-address";
+  }
+  // vsize is an upper bound, so a fee that clears these on it clears
+  // them on the signed transaction too.
+  const feeFor = (vsize: number) =>
+    Math.max(
+      options.fee ?? Math.ceil(vsize * feeRate),
+      Math.ceil(vsize * MIN_RELAY_FEE_RATE),
+      replaced
+        ? Math.max(
+            replaced.fee + Math.ceil(vsize * INCREMENTAL_RELAY_FEE_RATE) + 1,
+            Math.floor(replaced.feeRate * vsize) + 1
+          )
+        : 0
+    );
+  const fixed = payments.reduce(
+    (sum, payment) => sum + (payment.amount === "max" ? 0 : payment.amount),
+    0
+  );
+  const required = options.required ?? [];
+  const taken = new Set(required.map((coin) => `${coin.txid}:${coin.vout}`));
+  const extras = options.coins
+    .filter((coin) => !taken.has(`${coin.txid}:${coin.vout}`))
+    .toSorted(
+      (a, b) =>
+        Number(b.confirmations > 0) - Number(a.confirmations > 0) ||
+        b.value - a.value
+    );
+
+  const maxIndex = payments.findIndex((payment) => payment.amount === "max");
+  if (maxIndex !== -1) {
+    // With coins picked, "Max" spends just those, as in coin control.
+    const inputs = required.length > 0 ? required : extras;
+    const total = inputs.reduce((sum, coin) => sum + coin.value, 0);
+    const vsize = estimateVsize(inputs.length, kinds);
+    const fee = feeFor(vsize);
+    const rest = total - fixed - fee;
+    if (inputs.length === 0 || rest < dustLimit(kinds[maxIndex] ?? "wpkh")) {
+      return "insufficient";
+    }
+    return {
+      fee,
+      inputs,
+      outputs: payments.map((payment) => ({
+        address: payment.address,
+        value: payment.amount === "max" ? rest : payment.amount,
+      })),
+      vsize,
+    };
+  }
+
+  const outputs: Output[] = payments.map((payment) => ({
+    address: payment.address,
+    value: payment.amount === "max" ? 0 : payment.amount,
+  }));
+  for (let added = 0; added <= extras.length; added += 1) {
+    const inputs = [...required, ...extras.slice(0, added)];
+    if (inputs.length === 0) {
+      continue;
+    }
+    const total = inputs.reduce((sum, coin) => sum + coin.value, 0);
+    const withChange = estimateVsize(inputs.length, [...kinds, CHANGE_KIND]);
+    const change = total - fixed - feeFor(withChange);
+    if (change >= dustLimit(CHANGE_KIND)) {
+      return {
+        fee: total - fixed - change,
+        inputs,
+        outputs: [
+          ...outputs,
+          { address: options.changeAddress, value: change },
+        ],
+        vsize: withChange,
+      };
+    }
+    const alone = estimateVsize(inputs.length, kinds);
+    if (total - fixed >= feeFor(alone)) {
+      return { fee: total - fixed, inputs, outputs, vsize: alone };
+    }
+  }
+  return "insufficient";
+}
+
+/**
+ * Coin selection for one payment, as BlueWallet does it: `planSpend`
+ * with `coins` as the only candidates.
  */
 export function planPayment(options: {
   coins: Coin[];
@@ -153,72 +307,25 @@ export function planPayment(options: {
   feeRate: number;
   changeAddress: string;
 }): Plan | PlanError {
-  const kind = addressKind(options.to);
-  if (!kind) {
-    return "invalid-address";
-  }
-  const { coins, feeRate, to } = options;
-
-  if (options.amount === "max") {
-    const total = coins.reduce((sum, coin) => sum + coin.value, 0);
-    const vsize = estimateVsize(coins.length, [kind]);
-    const fee = Math.ceil(vsize * feeRate);
-    const value = total - fee;
-    if (coins.length === 0 || value < dustLimit(kind)) {
-      return "insufficient";
-    }
-    return { fee, inputs: coins, outputs: [{ address: to, value }], vsize };
-  }
-
-  const { amount } = options;
-  if (amount < dustLimit(kind)) {
-    return "dust";
-  }
-  const ordered = coins.toSorted(
-    (a, b) =>
-      Number(b.confirmations > 0) - Number(a.confirmations > 0) ||
-      b.value - a.value
-  );
-  const inputs: Coin[] = [];
-  let total = 0;
-  for (const coin of ordered) {
-    inputs.push(coin);
-    total += coin.value;
-    const withChange = estimateVsize(inputs.length, [kind, CHANGE_KIND]);
-    const change = total - amount - Math.ceil(withChange * feeRate);
-    if (change >= dustLimit(CHANGE_KIND)) {
-      return {
-        fee: total - amount - change,
-        inputs,
-        outputs: [
-          { address: to, value: amount },
-          { address: options.changeAddress, value: change },
-        ],
-        vsize: withChange,
-      };
-    }
-    const alone = estimateVsize(inputs.length, [kind]);
-    if (total - amount >= Math.ceil(alone * feeRate)) {
-      return {
-        fee: total - amount,
-        inputs,
-        outputs: [{ address: to, value: amount }],
-        vsize: alone,
-      };
-    }
-  }
-  return "insufficient";
+  return planSpend({
+    changeAddress: options.changeAddress,
+    coins: options.coins,
+    feeRate: options.feeRate,
+    payments: [{ address: options.to, amount: options.amount }],
+  });
 }
 
 /**
  * A replacement for an unconfirmed transaction of ours at `feeRate`.
  * "bump" keeps its payments and takes the extra fee from change (adding a
  * coin if needed); "cancel" sends everything back to `changeAddress`.
- * It pays at least the old fee plus its own relay, as full RBF requires.
+ * It pays more in total and per vbyte than the original, as full RBF
+ * requires.
  */
 export function planReplacement(options: {
   original: {
     fee: number;
+    feeRate: number;
     inputs: { txid: string; vout: number; value: number; address: string }[];
     outputs: Output[];
   };
@@ -228,7 +335,7 @@ export function planReplacement(options: {
   extraCoins: Coin[];
   changeAddress: string;
 }): Plan | PlanError {
-  const { original, feeRate, ownPath } = options;
+  const { original, ownPath } = options;
   const inputs: Coin[] = [];
   for (const input of original.inputs) {
     const path = ownPath(input.address);
@@ -243,59 +350,38 @@ export function planReplacement(options: {
       immature: false,
     });
   }
-  const minimumFee = (vsize: number) =>
-    Math.max(
-      Math.ceil(vsize * feeRate),
-      original.fee + Math.ceil(vsize * INCREMENTAL_RELAY_FEE_RATE) + 1
-    );
-
-  const payments =
-    options.mode === "cancel"
-      ? []
-      : original.outputs.filter(
-          (output) => ownPath(output.address)?.chain !== 1
-        );
-  const paymentKinds: ScriptKind[] = [];
-  for (const payment of payments) {
-    const kind = addressKind(payment.address);
-    if (!kind) {
-      return "invalid-address";
-    }
-    paymentKinds.push(kind);
+  const replaced = { fee: original.fee, feeRate: original.feeRate };
+  const payments: Payment[] = original.outputs
+    .filter((output) => ownPath(output.address)?.chain !== 1)
+    .map((output) => ({ address: output.address, amount: output.value }));
+  if (options.mode === "bump" && payments.length > 0) {
+    return planSpend({
+      changeAddress: options.changeAddress,
+      coins: options.extraCoins,
+      feeRate: options.feeRate,
+      payments,
+      replaced,
+      required: inputs,
+    });
   }
-  const paid = payments.reduce((sum, payment) => sum + payment.value, 0);
+  // Everything back to change: the original's coins, then more if they
+  // can't cover the higher fee.
   const extras = options.extraCoins.toSorted((a, b) => b.value - a.value);
-
+  let result: Plan | PlanError = "insufficient";
   for (let added = 0; added <= extras.length; added += 1) {
-    const spend = [...inputs, ...extras.slice(0, added)];
-    const total = spend.reduce((sum, coin) => sum + coin.value, 0);
-    const withChange = estimateVsize(spend.length, [
-      ...paymentKinds,
-      CHANGE_KIND,
-    ]);
-    const change = total - paid - minimumFee(withChange);
-    if (change >= dustLimit(CHANGE_KIND)) {
-      return {
-        fee: total - paid - change,
-        inputs: spend,
-        outputs: [
-          ...payments,
-          { address: options.changeAddress, value: change },
-        ],
-        vsize: withChange,
-      };
-    }
-    const alone = estimateVsize(spend.length, paymentKinds);
-    if (payments.length > 0 && total - paid >= minimumFee(alone)) {
-      return {
-        fee: total - paid,
-        inputs: spend,
-        outputs: payments,
-        vsize: alone,
-      };
+    result = planSpend({
+      changeAddress: options.changeAddress,
+      coins: [],
+      feeRate: options.feeRate,
+      payments: [{ address: options.changeAddress, amount: "max" }],
+      replaced,
+      required: [...inputs, ...extras.slice(0, added)],
+    });
+    if (result !== "insufficient") {
+      return result;
     }
   }
-  return "insufficient";
+  return result;
 }
 
 /** Signs a plan with the account's keys. Every input opts in to RBF. */

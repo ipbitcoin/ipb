@@ -97,9 +97,7 @@ For existing wallets, be sure to choose the type that matches the wallet you are
             <button
               type="button"
               class="sp-btn sp-btn-tall h-[130px] w-[200px] p-5"
-              aria-disabled="true"
-              :aria-description="t('sparrow.unavailable')"
-              :title="t('sparrow.unavailable')"
+              @click="chooseKeystore(walletId, 'usb')"
             >
               <SparrowIcon name="usb" class="text-[20px]" />
               Connected Hardware Wallet
@@ -107,9 +105,7 @@ For existing wallets, be sure to choose the type that matches the wallet you are
             <button
               type="button"
               class="sp-btn sp-btn-tall h-[130px] w-[200px] p-5"
-              aria-disabled="true"
-              :aria-description="t('sparrow.unavailable')"
-              :title="t('sparrow.unavailable')"
+              @click="chooseKeystore(walletId, 'airgapped')"
             >
               <SparrowIcon name="sd-card" class="text-[20px]" />
               Airgapped Hardware Wallet
@@ -117,7 +113,7 @@ For existing wallets, be sure to choose the type that matches the wallet you are
             <button
               type="button"
               class="sp-btn sp-btn-tall h-[130px] w-[200px] p-5"
-              @click="chooseSeed(walletId)"
+              @click="chooseKeystore(walletId, 'software')"
             >
               <SparrowIcon name="laptop" class="text-[20px]" />
               New or Imported Software Wallet
@@ -143,8 +139,8 @@ For existing wallets, be sure to choose the type that matches the wallet you are
                 alt=""
                 class="size-5"
               />
-              <SparrowIcon v-else name="eye" class="text-[14px]" />
-              {{ hasSeed ? "Software Wallet" : "Watch Only Wallet" }}
+              <SparrowIcon v-else :name="typeIcon" class="text-[14px]" />
+              {{ typeName }}
             </span>
             <button
               v-if="hasSeed && !draft"
@@ -161,10 +157,15 @@ For existing wallets, be sure to choose the type that matches the wallet you are
               type="button"
               class="sp-btn"
               :disabled="!draft"
+              :title="
+                keystore?.device
+                  ? 'Replace this keystore with another source'
+                  : 'Import a keystore from an external source'
+              "
               @click="restart"
             >
               <SparrowIcon name="undo" class="text-[12px]" />
-              Import...
+              {{ keystore?.device ? "Replace..." : "Import..." }}
             </button>
           </div>
           <div class="sp-field">
@@ -275,12 +276,9 @@ It is safe to use any valid value (00000000) for Watch Only Wallets."
 
 <script setup lang="ts">
 import type { SparrowWallet } from "~/composables/usePlaygroundStore";
-import {
-  DERIVATION,
-  sealSeed,
-  walletDescriptor,
-  watchAccount,
-} from "~/utils/sparrow";
+import { sealSeed } from "~/utils/seal";
+import { DERIVATION, walletDescriptor, watchAccount } from "~/utils/sparrow";
+import type { SparrowGlyph } from "~/utils/sparrowGlyphs";
 import { accountFromXpub } from "~/utils/wallet";
 
 const props = defineProps<{ walletId: string }>();
@@ -288,7 +286,7 @@ const { t, locale } = useI18n();
 const store = usePlaygroundStore();
 const sparrow = useSparrow();
 const { dialogs, drafts } = sparrow;
-const { chooseSeed, exportWallet, unlock } = useSparrowActions();
+const { chooseKeystore, exportWallet, unlock } = useSparrowActions();
 
 const draft = computed(
   () => drafts.value.find((entry) => entry.id === props.walletId) ?? null
@@ -306,6 +304,24 @@ const hasSeed = computed(() => {
     return false;
   }
   return value.seed !== null || ("sealed" in value && value.sealed !== null);
+});
+
+/** "Connected Wallet (Jade)", as Sparrow names a hardware keystore. */
+const typeName = computed(() => {
+  const device = keystore.value?.device;
+  if (device) {
+    return device.connection === "usb"
+      ? "Connected Wallet (Jade)"
+      : "Airgapped Wallet (Jade)";
+  }
+  return hasSeed.value ? "Software Wallet" : "Watch Only Wallet";
+});
+const typeIcon = computed<SparrowGlyph>(() => {
+  const device = keystore.value?.device;
+  if (device) {
+    return device.connection === "usb" ? "usb" : "sd-card";
+  }
+  return "eye";
 });
 
 const label = ref("");
@@ -423,6 +439,7 @@ async function saveDraft(current: NonNullable<typeof draft.value>) {
     id: current.id,
     keystore: {
       derivation: DERIVATION,
+      device: watching.value ? null : (current.keystore?.device ?? null),
       fingerprint: master,
       label: label.value.trim(),
       sealed,

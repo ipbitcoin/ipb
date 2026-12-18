@@ -8,6 +8,14 @@
       "name": "Sparrow",
       "description": "The open-source desktop wallet. Seed words, UTXOs, coin control and PSBTs."
     },
+    "blockstream": {
+      "name": "Blockstream",
+      "description": "Blockstream's wallet, on a phone or a computer. Watch-only with Jade."
+    },
+    "jade": {
+      "name": "Jade Plus",
+      "description": "A hardware wallet: keys stay on the device, which signs over USB, Bluetooth or QR."
+    },
     "mempool": {
       "name": "mempool",
       "description": "The open-source block explorer. Follow transactions into blocks."

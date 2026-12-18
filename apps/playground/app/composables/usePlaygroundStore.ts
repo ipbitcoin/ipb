@@ -1,15 +1,26 @@
 import type { Currency } from "~/utils/format";
+import { isSealedSeed } from "~/utils/seal";
+import type { SealedSeed } from "~/utils/seal";
 
 /**
  * Everything the playground keeps, in one versioned localStorage key.
  * Seeds live here in plain text: this is play money, and the apps say so.
  */
 
-export type AppId = "bluewallet" | "sparrow" | "mempool" | "faucet" | "miner";
+export type AppId =
+  | "bluewallet"
+  | "sparrow"
+  | "blockstream"
+  | "jade"
+  | "mempool"
+  | "faucet"
+  | "miner";
 
 export const APP_IDS: readonly AppId[] = [
   "bluewallet",
   "sparrow",
+  "blockstream",
+  "jade",
   "mempool",
   "faucet",
   "miner",
@@ -42,7 +53,15 @@ export interface SparrowKeystore {
   /** Seed words and passphrase, when the wallet has no password. */
   seed: { mnemonic: string; passphrase: string } | null;
   /** The same, encrypted with the wallet's password. */
-  sealed: { salt: string; iv: string; data: string } | null;
+  sealed: SealedSeed | null;
+  /** A hardware wallet holds the keys instead: no seed here at all. */
+  device: SparrowDevice | null;
+}
+
+/** A hardware keystore, as Sparrow's "Connected" or "Airgapped" wallet. */
+export interface SparrowDevice {
+  model: "jade";
+  connection: "usb" | "airgapped";
 }
 
 export interface SparrowWallet {
@@ -56,6 +75,104 @@ export interface SparrowWallet {
   /** Sparrow's private labels, by address, txid or "txid:vout". */
   labels: Record<string, string>;
 }
+
+/**
+ * The Jade Plus's aluminium cases since June 2026: Stealth Black, Lunar
+ * Silver, Genesis Grey, Sovereign Green and Rose Gold.
+ */
+export const JADE_COLOURS = [
+  "black",
+  "silver",
+  "grey",
+  "green",
+  "rose",
+] as const;
+export type JadeColour = (typeof JADE_COLOURS)[number];
+
+/** The hardware wallet: what it keeps in its flash, and its settings. */
+export interface JadeDevice {
+  /** Jade Plus; the Core (no camera, no battery) could come later. */
+  model: "plus";
+  colour: JadeColour;
+  /** Six hex digits: it calls itself "Jade" and these over Bluetooth. */
+  serial: string;
+  /**
+   * The wallet, sealed with the PIN and the PIN server's share of the
+   * key; null until it is set up, and again once it is wiped.
+   */
+  sealed: SealedSeed | null;
+  /** The PIN server's share, as Blockstream's server would keep it. */
+  serverKey: string;
+  /** Wrong PINs left before the wallet is erased: three, as on Jade. */
+  attempts: number;
+  /** How it meets its companion app, chosen at setup. */
+  connection: "usb" | "bluetooth" | "qr" | null;
+  /** Bluetooth on: chosen at setup, or in Settings. Off by default. */
+  bluetooth: boolean;
+  /** Ask for a BIP39 passphrase after the PIN. */
+  passphrase: boolean;
+  /** Minutes before it powers off when idle; 0 for never (10 by default). */
+  idleTimeout: number;
+  /** Screen brightness, 1 to 5. */
+  brightness: number;
+  /** Highlight colour: 0 Jade Green to 4 Open-Source Opal. */
+  theme: number;
+  /** Screen turned 180°, which swaps the two navigation buttons. */
+  flipped: boolean;
+  /** Animated QR codes: how much each frame holds, and how fast. */
+  qrDensity: JadeLevel;
+  qrSpeed: JadeLevel;
+}
+
+export type JadeLevel = "low" | "medium" | "high";
+
+function readLevel(value: unknown): JadeLevel {
+  return value === "low" || value === "high" ? value : "medium";
+}
+
+/** How a Blockstream App wallet holds its keys. */
+export interface BlockstreamDevice {
+  model: "jade";
+  /** The Jade's six hex digits, as in "Jade EE8F98". */
+  serial: string;
+  /** How it pairs: Bluetooth, USB (desktop) or QR (air-gapped). */
+  connection: "usb" | "bluetooth" | "qr";
+}
+
+/** A wallet in the Blockstream App: on this device, or watch-only for a Jade. */
+export interface BlockstreamWallet {
+  id: string;
+  name: string;
+  createdAt: number;
+  /** The master key's fingerprint, 8 hex digits. */
+  fingerprint: string;
+  /** The BIP84 account key as a zpub: enough to follow the wallet. */
+  xpub: string;
+  /** A mobile wallet's seed, sealed with the app PIN. */
+  sealed: SealedSeed | null;
+  /** A Jade wallet: no seed here, only the device's public key. */
+  device: BlockstreamDevice | null;
+  /** The recovery phrase was written down and checked. */
+  backedUp: boolean;
+  /** Wrong app PINs left: three, then the PIN is forgotten. */
+  attempts: number;
+  receiveUsed: number;
+  changeUsed: number;
+  /** Coins left out of automatic selection, as "txid:vout". */
+  frozen: string[];
+  /** Notes, by txid. */
+  memos: Record<string, string>;
+}
+
+/** The units the Blockstream App can show bitcoin in. */
+export const BLOCKSTREAM_UNITS = [
+  "btc",
+  "mbtc",
+  "ubtc",
+  "bits",
+  "sats",
+] as const;
+export type BlockstreamUnit = (typeof BLOCKSTREAM_UNITS)[number];
 
 export type SparrowUnit = "auto" | "btc" | "sats";
 export type SparrowUnitFormat = "dot" | "comma" | "space";
@@ -84,6 +201,18 @@ export interface PlaygroundState {
     /** The welcome dialog was seen. */
     introduced: boolean;
   };
+  blockstream: {
+    /** Phone or computer layout on a large screen; null until chosen. */
+    layout: "mobile" | "desktop" | null;
+    wallets: BlockstreamWallet[];
+    unit: BlockstreamUnit;
+    currency: Currency;
+    /** Amounts shown as asterisks, in every wallet. */
+    hideBalance: boolean;
+    /** The analytics question was answered (it changes nothing here). */
+    introduced: boolean;
+  };
+  jade: JadeDevice;
   minerAddress: string;
   open: AppId[];
 }
@@ -130,22 +259,24 @@ function readKeystore(value: unknown): SparrowKeystore | null {
   if (!isRecord(value) || typeof value.xpub !== "string") {
     return null;
   }
-  const { seed, sealed } = value;
+  const { device, seed, sealed } = value;
   return {
     derivation: text(value.derivation, "m/84'/0'/0'"),
+    device:
+      isRecord(device) &&
+      device.model === "jade" &&
+      (device.connection === "usb" || device.connection === "airgapped")
+        ? { connection: device.connection, model: "jade" }
+        : null,
     fingerprint:
       typeof value.fingerprint === "string" &&
       /^[0-9a-f]{8}$/.test(value.fingerprint)
         ? value.fingerprint
         : "00000000",
     label: text(value.label, "Keystore 1"),
-    sealed:
-      isRecord(sealed) &&
-      typeof sealed.salt === "string" &&
-      typeof sealed.iv === "string" &&
-      typeof sealed.data === "string"
-        ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
-        : null,
+    sealed: isSealedSeed(sealed)
+      ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
+      : null,
     seed:
       isRecord(seed) && typeof seed.mnemonic === "string"
         ? { mnemonic: seed.mnemonic, passphrase: text(seed.passphrase) }
@@ -204,6 +335,127 @@ function readSparrow(value: unknown): PlaygroundState["sparrow"] {
   };
 }
 
+function readBlockstreamWallet(value: unknown): BlockstreamWallet | null {
+  if (!isRecord(value) || typeof value.xpub !== "string") {
+    return null;
+  }
+  const { device, sealed } = value;
+  // A wallet saved without the count has all its attempts.
+  const attempts =
+    typeof value.attempts === "number" ? count(value.attempts) : 3;
+  return {
+    attempts: Math.min(attempts, 3),
+    backedUp: value.backedUp === true,
+    changeUsed: count(value.changeUsed),
+    createdAt: count(value.createdAt),
+    device:
+      isRecord(device) &&
+      device.model === "jade" &&
+      typeof device.serial === "string" &&
+      (device.connection === "usb" ||
+        device.connection === "bluetooth" ||
+        device.connection === "qr")
+        ? {
+            connection: device.connection,
+            model: "jade",
+            serial: device.serial,
+          }
+        : null,
+    fingerprint:
+      typeof value.fingerprint === "string" &&
+      /^[0-9a-f]{8}$/.test(value.fingerprint)
+        ? value.fingerprint
+        : "00000000",
+    frozen: texts(value.frozen),
+    id: text(value.id, crypto.randomUUID()),
+    memos: textRecord(value.memos),
+    name: text(value.name, "My Wallet"),
+    receiveUsed: count(value.receiveUsed),
+    sealed: isSealedSeed(sealed)
+      ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
+      : null,
+    xpub: value.xpub,
+  };
+}
+
+function readBlockstream(value: unknown): PlaygroundState["blockstream"] {
+  const blockstream = isRecord(value) ? value : {};
+  const seen = new Set<string>();
+  const wallets = (
+    Array.isArray(blockstream.wallets)
+      ? blockstream.wallets.flatMap(
+          (wallet) => readBlockstreamWallet(wallet) ?? []
+        )
+      : []
+  ).filter((wallet) => {
+    if (seen.has(wallet.id)) {
+      return false;
+    }
+    seen.add(wallet.id);
+    return true;
+  });
+  const { layout, unit } = blockstream;
+  return {
+    currency: blockstream.currency === "USD" ? "USD" : "EUR",
+    hideBalance: blockstream.hideBalance === true,
+    introduced: blockstream.introduced === true,
+    layout: layout === "mobile" || layout === "desktop" ? layout : null,
+    unit: BLOCKSTREAM_UNITS.find((entry) => entry === unit) ?? "btc",
+    wallets,
+  };
+}
+
+function randomHex(bytes: number): string {
+  return [...crypto.getRandomValues(new Uint8Array(bytes))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function readJade(value: unknown): JadeDevice {
+  const jade = isRecord(value) ? value : {};
+  const { colour, connection, sealed } = jade;
+  const attempts = typeof jade.attempts === "number" ? count(jade.attempts) : 3;
+  const brightness = count(jade.brightness);
+  const theme = count(jade.theme);
+  // No attempts left with a wallet still there: the page closed during
+  // the last PIN check, which was counted first. The wipe is still owed.
+  const owed = attempts === 0;
+  return {
+    attempts: attempts >= 1 && attempts <= 3 ? attempts : 3,
+    bluetooth: jade.bluetooth === true,
+    brightness: brightness >= 1 && brightness <= 5 ? brightness : 5,
+    colour: JADE_COLOURS.find((entry) => entry === colour) ?? "black",
+    connection:
+      !owed &&
+      (connection === "usb" ||
+        connection === "bluetooth" ||
+        connection === "qr")
+        ? connection
+        : null,
+    flipped: jade.flipped === true,
+    idleTimeout:
+      typeof jade.idleTimeout === "number" ? count(jade.idleTimeout) : 10,
+    model: "plus",
+    passphrase: !owed && jade.passphrase === true,
+    qrDensity: readLevel(jade.qrDensity),
+    qrSpeed: readLevel(jade.qrSpeed),
+    sealed:
+      !owed && isSealedSeed(sealed)
+        ? { data: sealed.data, iv: sealed.iv, salt: sealed.salt }
+        : null,
+    serial:
+      typeof jade.serial === "string" && /^[0-9A-F]{6}$/.test(jade.serial)
+        ? jade.serial
+        : randomHex(3).toUpperCase(),
+    serverKey:
+      typeof jade.serverKey === "string" &&
+      /^[0-9a-f]{64}$/.test(jade.serverKey)
+        ? jade.serverKey
+        : randomHex(32),
+    theme: theme <= 4 ? theme : 0,
+  };
+}
+
 function readWallet(value: unknown): StoredWallet | null {
   if (!isRecord(value) || typeof value.mnemonic !== "string") {
     return null;
@@ -222,9 +474,11 @@ function readWallet(value: unknown): StoredWallet | null {
 
 function initialState(): PlaygroundState {
   return {
+    blockstream: readBlockstream(null),
     bluewallet: { currency: "EUR", hidden: [], unit: "btc" },
     deviceId: crypto.randomUUID(),
     genesisHash: null,
+    jade: readJade(null),
     minerAddress: "",
     open: [],
     sparrow: readSparrow(null),
@@ -249,6 +503,7 @@ function readState(raw: string | null): PlaygroundState {
   const bluewallet = isRecord(parsed.bluewallet) ? parsed.bluewallet : {};
   const unit = bluewallet.unit;
   return {
+    blockstream: readBlockstream(parsed.blockstream),
     bluewallet: {
       currency: bluewallet.currency === "USD" ? "USD" : "EUR",
       hidden: texts(bluewallet.hidden),
@@ -257,6 +512,7 @@ function readState(raw: string | null): PlaygroundState {
     deviceId: text(parsed.deviceId, state.deviceId),
     genesisHash:
       typeof parsed.genesisHash === "string" ? parsed.genesisHash : null,
+    jade: readJade(parsed.jade),
     minerAddress: text(parsed.minerAddress),
     open: Array.isArray(parsed.open) ? parsed.open.filter(isAppId) : [],
     sparrow: readSparrow(parsed.sparrow),

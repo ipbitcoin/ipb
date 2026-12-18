@@ -1,12 +1,11 @@
 import { base64, hex } from "@scure/base";
 import { Transaction } from "@scure/btc-signer";
 
-import {
-  openSeed,
-  psbtFingerprints,
-  seedKeystore,
-  walletDescriptor,
-} from "~/utils/sparrow";
+import { psbtFingerprints } from "~/utils/psbt";
+import { openSeed } from "~/utils/seal";
+import { DERIVATION, seedKeystore, walletDescriptor } from "~/utils/sparrow";
+
+import type { KeystoreSource } from "./useSparrow";
 
 /** The tab in front, resolved to what it holds. */
 export type SparrowTab =
@@ -91,22 +90,44 @@ export function useSparrowActions() {
     return id;
   }
 
-  /** Fills a new wallet's keystore from seed words, new or typed in. */
-  async function chooseSeed(draftId: string) {
-    const seed = await dialogs.keystore.open(null);
+  /**
+   * Fills a new wallet's keystore from `source`: seed words, new or typed
+   * in, or a hardware wallet's key over USB or by QR.
+   */
+  async function chooseKeystore(draftId: string, source: KeystoreSource) {
+    const result = await dialogs.keystore.open({ source });
     const draft = drafts.value.find((entry) => entry.id === draftId);
-    if (!seed || !draft) {
+    if (!result || !draft) {
       return;
     }
-    draft.keystore = { ...seedKeystore(seed.mnemonic, seed.passphrase), seed };
-    draft.source = "seed";
+    if (result.kind === "seed") {
+      const seed = {
+        mnemonic: result.mnemonic,
+        passphrase: result.passphrase,
+      };
+      draft.keystore = {
+        ...seedKeystore(seed.mnemonic, seed.passphrase),
+        seed,
+      };
+      draft.source = "seed";
+      return;
+    }
+    draft.keystore = {
+      derivation: DERIVATION,
+      device: result.device,
+      fingerprint: result.fingerprint,
+      label: "Jade",
+      seed: null,
+      xpub: result.xpub,
+    };
+    draft.source = "device";
   }
 
   /** A new wallet straight into the seed words dialog. */
   async function importWallet() {
     const id = await newWallet();
     if (id) {
-      await chooseSeed(id);
+      await chooseKeystore(id, "software");
     }
   }
 
@@ -374,7 +395,7 @@ export function useSparrowActions() {
   }
 
   return {
-    chooseSeed,
+    chooseKeystore,
     closeTab,
     current,
     currentWallet,

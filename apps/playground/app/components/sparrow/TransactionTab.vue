@@ -211,12 +211,7 @@
                 <button
                   type="button"
                   class="sp-btn"
-                  :disabled="!tab.psbt || tab.psbt.length > 2000"
-                  :title="
-                    tab.psbt && tab.psbt.length > 2000
-                      ? 'Too large for one QR code'
-                      : undefined
-                  "
+                  :disabled="!tab.psbt"
                   @click="showQr"
                 >
                   <SparrowIcon name="qrcode" class="text-[11px]" />
@@ -234,13 +229,17 @@
                   <SparrowIcon name="export" class="text-[11px]" />
                   Load Transaction
                 </button>
+                <!-- An airgapped Jade signs by QR only: Sign stays off. -->
                 <button
                   type="button"
                   class="sp-btn sp-btn-default"
-                  :disabled="!signingId || signing"
+                  :disabled="!signingId || signing || airgapped"
                   @click="sign"
                 >
-                  <SparrowIcon name="sign" class="text-[11px]" />
+                  <SparrowIcon
+                    :name="usb ? 'usb' : 'sign'"
+                    class="text-[11px]"
+                  />
                   Sign
                 </button>
               </template>
@@ -424,18 +423,22 @@ import { Transaction } from "@scure/btc-signer";
 import english from "~~/i18n/locales/en.json";
 
 import {
-  DERIVATION,
   finalizePsbt,
-  hexSegments,
   mergePsbt,
   psbtFingerprints,
   readPsbt,
+  signPsbt,
+} from "~/utils/psbt";
+import { readScanned } from "~/utils/scan";
+import {
+  DERIVATION,
+  hexSegments,
   scriptOf,
   signingAccount,
-  signPsbt,
 } from "~/utils/sparrow";
 import type { HexSegment } from "~/utils/sparrow";
 import type { SparrowGlyph } from "~/utils/sparrowGlyphs";
+import { psbtUr } from "~/utils/ur";
 
 const props = defineProps<{ tabId: string }>();
 const store = usePlaygroundStore();
@@ -495,6 +498,13 @@ watch(
 );
 const signingWallet = computed(() =>
   store.value.sparrow.wallets.find((wallet) => wallet.id === signingId.value)
+);
+/** A Jade over USB signs with Sign; an airgapped one only by QR. */
+const usb = computed(
+  () => signingWallet.value?.keystore.device?.connection === "usb"
+);
+const airgapped = computed(
+  () => signingWallet.value?.keystore.device?.connection === "airgapped"
 );
 
 const psbtView = computed(() => {
@@ -591,7 +601,7 @@ const view = computed(() => {
         (entry, index): ViewInput => ({
           ...entry,
           index,
-          path: entry.path ?? pathOf(entry.address),
+          path: pathOf(entry.address),
         })
       ),
       locktime: psbt.locktime,
@@ -600,7 +610,7 @@ const view = computed(() => {
           ...entry,
           index,
           label: labels[entry.address] ?? "",
-          path: entry.path ?? pathOf(entry.address),
+          path: pathOf(entry.address),
         })
       ),
       size: bytes.length,
@@ -794,9 +804,48 @@ const diagram = computed(() => {
 
 // The PSBT's way out: QR, file, and back in.
 
+// A PSBT leaves as an animated crypto-psbt UR, as Sparrow shows it.
+async function scanPsbt() {
+  const parts = await sparrow.dialogs.scan.open(null);
+  if (!parts) {
+    return;
+  }
+  const scanned = readScanned(parts);
+  if (scanned?.kind !== "psbt") {
+    await sparrow.dialogs.alert.open({
+      header: "Invalid QR Code",
+      kind: "error",
+      text: "Cannot parse QR code into a transaction or seed.",
+      title: "Invalid QR Code",
+    });
+    return;
+  }
+  const current = tab.value;
+  const merged = current?.psbt ? mergePsbt(current.psbt, scanned.psbt) : null;
+  if (!current || !merged) {
+    await sparrow.dialogs.alert.open({
+      header: "Mismatched Transaction",
+      kind: "error",
+      text: "The scanned transaction does not match the transaction in this or any other open tab.\n\nCheck that the correct transaction was signed and exported from the signing device.",
+      title: "Mismatched Transaction",
+    });
+    return;
+  }
+  current.psbt = merged;
+}
+
 async function showQr() {
-  if (tab.value?.psbt) {
-    await sparrow.dialogs.qr.open({ text: tab.value.psbt, title: "PSBT" });
+  const psbt = tab.value?.psbt;
+  if (!psbt) {
+    return;
+  }
+  const answer = await sparrow.dialogs.qr.open({
+    text: psbt,
+    title: "QR Code",
+    ur: psbtUr(base64.decode(psbt)),
+  });
+  if (answer === "scan") {
+    await scanPsbt();
   }
 }
 
@@ -875,16 +924,35 @@ async function loadPsbt() {
   );
 }
 
-async function scanPsbt() {
-  await takePsbt(await sparrow.dialogs.scan.open(null));
-}
-
 const signing = ref(false);
 
 async function sign() {
   const current = tab.value;
   const wallet = signingWallet.value;
   if (!current?.psbt || !wallet) {
+    return;
+  }
+  if (wallet.keystore.device?.connection === "usb") {
+    // The PSBT goes to Jade over USB; the signed one comes back.
+    const signed = await sparrow.dialogs.device.open({
+      kind: "sign",
+      psbt: current.psbt,
+      walletId: wallet.id,
+    });
+    const merged =
+      signed && current.psbt
+        ? mergePsbt(current.psbt, base64.decode(signed))
+        : null;
+    if (merged) {
+      current.psbt = merged;
+    } else if (signed) {
+      await sparrow.dialogs.alert.open({
+        header: "Invalid PSBT",
+        kind: "error",
+        text: "The signed transaction from the device does not match this one.",
+        title: "Invalid PSBT",
+      });
+    }
     return;
   }
   if (!wallet.keystore.seed && !wallet.keystore.sealed) {

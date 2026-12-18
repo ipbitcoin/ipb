@@ -1,0 +1,49 @@
+{
+  "jade": {
+    "desk": "Around the device",
+    "cable": "USB cable",
+    "unplugged": "Unplugged",
+    "off": "Jade is off. Press the power button on its bottom edge to turn it on; hold it to turn it off.",
+    "noLink": "Not connected to any app. Plug the cable into Sparrow, or pair from the Blockstream App.",
+    "usbLinked": "Plugged into {app} by USB.",
+    "bluetoothLinked": "Paired with {app} over Bluetooth.",
+    "more": "Case colour and licence",
+    "colour": "Case colour",
+    "colours": {
+      "black": "Stealth Black",
+      "silver": "Lunar Silver",
+      "grey": "Genesis Grey",
+      "green": "Sovereign Green",
+      "rose": "Rose Gold"
+    },
+    "keys": "With the device focused: ← and → are the two top buttons, Enter or Space is the front button.",
+    "touch": "Tap the left or right top button to move, and the big front button to select. Hold the bottom button to turn Jade off.",
+    "licence": "Jade's screens follow Blockstream's open-source firmware (MIT licence). Jade and Blockstream are trademarks of Blockstream; the playground is not affiliated with them.",
+    "licenceLink": "Licence text.",
+    "device": "Blockstream Jade Plus",
+    "buttons": {
+      "prev": "Top button A: previous",
+      "next": "Top button B: next",
+      "select": "Front button: select",
+      "power": "Power button"
+    },
+    "camera": {
+      "title": "Jade's camera points at",
+      "paper": "Paper",
+      "real": "This device's camera",
+      "nothing": "No QR code in view. Show one in another app, or use this device's camera.",
+      "unsupported": "No camera is available in this browser.",
+      "denied": "Camera access was denied. Allow it in the browser to scan."
+    },
+    "hints": {
+      "restore": "Never enter the words of a real wallet here: this site keeps them in your browser. Use playground words only.",
+      "seedqr": "A SeedQR is your seed as a picture. On a real Jade, draw it on paper and keep it as secret as the words: anyone who scans it owns the wallet.",
+      "wipedTitle": "Three wrong PINs: the wallet was erased",
+      "wiped": "Jade counts wrong PINs and, at the third, erases its wallet for good. Only the recovery phrase brings it back, which is why the backup matters more than the device.",
+      "dismiss": "Got it",
+      "paperTitle": "Your SeedQR, on paper",
+      "paper": "Jade's camera can scan it to unlock with QR Mode, without saving the seed. In real life this paper is as secret as the recovery phrase.",
+      "throwAway": "Throw away"
+    }
+  }
+}

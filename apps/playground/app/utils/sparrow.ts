@@ -1,18 +1,6 @@
-import {
-  addressKind,
-  dustLimit,
-  estimateVsize,
-  keyHash,
-  scriptAddress,
-} from "@ipb/playground-backend/shared/address";
-import type { ScriptKind } from "@ipb/playground-backend/shared/address";
-import {
-  INCREMENTAL_RELAY_FEE_RATE,
-  MIN_RELAY_FEE_RATE,
-} from "@ipb/playground-backend/shared/policy";
-import { base64, hex } from "@scure/base";
+import { keyHash } from "@ipb/playground-backend/shared/address";
+import { hex } from "@scure/base";
 import type { HDKey } from "@scure/bip32";
-import { NETWORK, p2wpkh, Transaction } from "@scure/btc-signer";
 
 import type {
   SparrowKeystore,
@@ -20,6 +8,7 @@ import type {
   SparrowUnitFormat,
 } from "~/composables/usePlaygroundStore";
 
+import { fingerprintHex } from "./psbt";
 import {
   ACCOUNT_PATH,
   accountFor,
@@ -28,21 +17,15 @@ import {
   nodeAt,
   xpubOf,
 } from "./wallet";
-import type { Chain, Coin, Output, Plan, PlanError } from "./wallet";
+import type { Chain } from "./wallet";
 
 /**
- * Sparrow's internals on top of the playground wallet: keystores and the
- * wallet password, descriptors, its multi-payment coin selection and the
- * PSBT flow (create, sign, finalize), all in the browser.
+ * Sparrow's internals on top of the playground wallet: keystores,
+ * descriptors and amounts as Sparrow prints them. Coin selection, PSBTs
+ * and the seed's encryption are shared with the other apps.
  */
 
 export const DERIVATION = "m/84'/0'/0'";
-
-const HARDENED = 0x80_00_00_00;
-
-export function fingerprintHex(value: number): string {
-  return value.toString(16).padStart(8, "0");
-}
 
 /** A keystore from BIP39 words, as Sparrow's "Mnemonic Words (BIP39)". */
 export function seedKeystore(
@@ -52,6 +35,7 @@ export function seedKeystore(
   const master = masterFor(mnemonic, passphrase);
   return {
     derivation: DERIVATION,
+    device: null,
     fingerprint: fingerprintHex(master.fingerprint),
     label: "BIP39",
     xpub: master.derive(ACCOUNT_PATH).publicExtendedKey,
@@ -69,77 +53,6 @@ export function signingAccount(seed: {
   passphrase: string;
 }): HDKey {
   return accountFor(seed.mnemonic, seed.passphrase);
-}
-
-// The wallet password: seed words are encrypted with a key stretched from
-// it, so a wallet with a password keeps no words in plain text.
-
-const PASSWORD_ROUNDS = 210_000;
-
-async function passwordKey(password: string, salt: Uint8Array<ArrayBuffer>) {
-  const base = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(password),
-    "PBKDF2",
-    false,
-    ["deriveKey"]
-  );
-  return await crypto.subtle.deriveKey(
-    { hash: "SHA-256", iterations: PASSWORD_ROUNDS, name: "PBKDF2", salt },
-    base,
-    { length: 256, name: "AES-GCM" },
-    false,
-    ["encrypt", "decrypt"]
-  );
-}
-
-function bytesOf(text: string): Uint8Array<ArrayBuffer> {
-  return new Uint8Array(base64.decode(text));
-}
-
-export async function sealSeed(
-  seed: { mnemonic: string; passphrase: string },
-  password: string
-): Promise<NonNullable<SparrowKeystore["sealed"]>> {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await passwordKey(password, salt);
-  const data = await crypto.subtle.encrypt(
-    { iv, name: "AES-GCM" },
-    key,
-    new TextEncoder().encode(JSON.stringify(seed))
-  );
-  return {
-    data: base64.encode(new Uint8Array(data)),
-    iv: base64.encode(iv),
-    salt: base64.encode(salt),
-  };
-}
-
-/** The seed words, or null when the password is wrong. */
-export async function openSeed(
-  sealed: NonNullable<SparrowKeystore["sealed"]>,
-  password: string
-): Promise<{ mnemonic: string; passphrase: string } | null> {
-  try {
-    const key = await passwordKey(password, bytesOf(sealed.salt));
-    const plain = await crypto.subtle.decrypt(
-      { iv: bytesOf(sealed.iv), name: "AES-GCM" },
-      key,
-      bytesOf(sealed.data)
-    );
-    const parsed: unknown = JSON.parse(new TextDecoder().decode(plain));
-    if (typeof parsed !== "object" || parsed === null) {
-      return null;
-    }
-    const mnemonic: unknown = Reflect.get(parsed, "mnemonic");
-    const passphrase: unknown = Reflect.get(parsed, "passphrase");
-    return typeof mnemonic === "string" && typeof passphrase === "string"
-      ? { mnemonic, passphrase }
-      : null;
-  } catch {
-    return null;
-  }
 }
 
 // Descriptors (BIP380), with their checksum.
@@ -350,348 +263,6 @@ export function targetFeeRate(
   }
   const full = target < projected.length || block.vsize >= maxBlockVsize * 0.95;
   return full ? Math.max(1, Math.ceil(block.feeMin + 0.01)) : 1;
-}
-
-// Coin selection for one or more payments, one of which may take the rest.
-
-export interface Payment {
-  address: string;
-  amount: number | "max";
-}
-
-const CHANGE_KIND: ScriptKind = "wpkh";
-
-/**
- * Picks coins for `payments` at `feeRate`. `required` coins are always
- * spent (coins picked in UTXOs, or a replaced transaction's inputs); more
- * come from `coins`, confirmed first, then largest. Change below dust goes
- * to the fee. `fee` fixes the fee instead of the rate, never below the
- * relay minimum. `replaced` is what a replaced transaction paid: a
- * replacement must pay more in total and per vbyte, as the node requires.
- */
-export function planSpend(options: {
-  coins: Coin[];
-  required?: Coin[];
-  payments: Payment[];
-  feeRate: number;
-  fee?: number | null;
-  changeAddress: string;
-  replaced?: { fee: number; feeRate: number } | null;
-}): Plan | PlanError {
-  const { feeRate, payments, replaced } = options;
-  const kinds: ScriptKind[] = [];
-  for (const payment of payments) {
-    const kind = addressKind(payment.address);
-    if (!kind) {
-      return "invalid-address";
-    }
-    kinds.push(kind);
-    if (payment.amount !== "max" && payment.amount < dustLimit(kind)) {
-      return "dust";
-    }
-  }
-  if (payments.length === 0) {
-    return "invalid-address";
-  }
-  // vsize is an upper bound, so a fee that clears these on it clears
-  // them on the signed transaction too.
-  const feeFor = (vsize: number) =>
-    Math.max(
-      options.fee ?? Math.ceil(vsize * feeRate),
-      Math.ceil(vsize * MIN_RELAY_FEE_RATE),
-      replaced
-        ? Math.max(
-            replaced.fee + Math.ceil(vsize * INCREMENTAL_RELAY_FEE_RATE) + 1,
-            Math.floor(replaced.feeRate * vsize) + 1
-          )
-        : 0
-    );
-  const fixed = payments.reduce(
-    (sum, payment) => sum + (payment.amount === "max" ? 0 : payment.amount),
-    0
-  );
-  const required = options.required ?? [];
-  const taken = new Set(required.map((coin) => `${coin.txid}:${coin.vout}`));
-  const extras = options.coins
-    .filter((coin) => !taken.has(`${coin.txid}:${coin.vout}`))
-    .toSorted(
-      (a, b) =>
-        Number(b.confirmations > 0) - Number(a.confirmations > 0) ||
-        b.value - a.value
-    );
-
-  const maxIndex = payments.findIndex((payment) => payment.amount === "max");
-  if (maxIndex !== -1) {
-    // With coins picked, "Max" spends just those, as in coin control.
-    const inputs = required.length > 0 ? required : extras;
-    const total = inputs.reduce((sum, coin) => sum + coin.value, 0);
-    const vsize = estimateVsize(inputs.length, kinds);
-    const fee = feeFor(vsize);
-    const rest = total - fixed - fee;
-    if (inputs.length === 0 || rest < dustLimit(kinds[maxIndex] ?? "wpkh")) {
-      return "insufficient";
-    }
-    return {
-      fee,
-      inputs,
-      outputs: payments.map((payment) => ({
-        address: payment.address,
-        value: payment.amount === "max" ? rest : payment.amount,
-      })),
-      vsize,
-    };
-  }
-
-  const outputs: Output[] = payments.map((payment) => ({
-    address: payment.address,
-    value: payment.amount === "max" ? 0 : payment.amount,
-  }));
-  for (let added = 0; added <= extras.length; added += 1) {
-    const inputs = [...required, ...extras.slice(0, added)];
-    if (inputs.length === 0) {
-      continue;
-    }
-    const total = inputs.reduce((sum, coin) => sum + coin.value, 0);
-    const withChange = estimateVsize(inputs.length, [...kinds, CHANGE_KIND]);
-    const change = total - fixed - feeFor(withChange);
-    if (change >= dustLimit(CHANGE_KIND)) {
-      return {
-        fee: total - fixed - change,
-        inputs,
-        outputs: [
-          ...outputs,
-          { address: options.changeAddress, value: change },
-        ],
-        vsize: withChange,
-      };
-    }
-    const alone = estimateVsize(inputs.length, kinds);
-    if (total - fixed >= feeFor(alone)) {
-      return { fee: total - fixed, inputs, outputs, vsize: alone };
-    }
-  }
-  return "insufficient";
-}
-
-// PSBTs (BIP174): built from a plan with the wallet's key origins, signed
-// with keys from the seed, finalized into the transaction to broadcast.
-
-function originPath(chain: Chain, index: number): number[] {
-  return [84 + HARDENED, HARDENED, HARDENED, chain, index];
-}
-
-export function createPsbt(
-  account: HDKey,
-  fingerprint: string,
-  plan: Plan,
-  ownPath: (address: string) => { chain: Chain; index: number } | undefined
-): string {
-  const master = Number.parseInt(fingerprint, 16);
-  const tx = new Transaction();
-  for (const coin of plan.inputs) {
-    const { publicKey } = nodeAt(account, coin.chain, coin.index);
-    if (!publicKey) {
-      throw new Error("Missing public key");
-    }
-    tx.addInput({
-      bip32Derivation: [
-        [
-          publicKey,
-          { fingerprint: master, path: originPath(coin.chain, coin.index) },
-        ],
-      ],
-      index: coin.vout,
-      sequence: 0xff_ff_ff_fd,
-      txid: coin.txid,
-      witnessUtxo: {
-        amount: BigInt(coin.value),
-        script: p2wpkh(publicKey, NETWORK).script,
-      },
-    });
-  }
-  for (const [index, output] of plan.outputs.entries()) {
-    tx.addOutputAddress(output.address, BigInt(output.value), NETWORK);
-    const path = ownPath(output.address);
-    const publicKey = path
-      ? nodeAt(account, path.chain, path.index).publicKey
-      : null;
-    if (path && publicKey) {
-      tx.updateOutput(index, {
-        bip32Derivation: [
-          [
-            publicKey,
-            { fingerprint: master, path: originPath(path.chain, path.index) },
-          ],
-        ],
-      });
-    }
-  }
-  return base64.encode(tx.toPSBT());
-}
-
-export interface PsbtInput {
-  txid: string;
-  vout: number;
-  value: number;
-  address: string;
-  sequence: number;
-  /** The wallet key that signs it: chain and index under the account. */
-  path: { chain: Chain; index: number } | null;
-  signed: boolean;
-}
-
-export interface PsbtOutput {
-  address: string;
-  value: number;
-  /** Ours, with the chain and index: change pays the wallet back. */
-  path: { chain: Chain; index: number } | null;
-}
-
-export interface PsbtView {
-  version: number;
-  locktime: number;
-  inputs: PsbtInput[];
-  outputs: PsbtOutput[];
-  fee: number;
-  /** Every input signed. */
-  signed: boolean;
-  /** The id the transaction will have: segwit signatures don't change it. */
-  txid: string;
-  /** The unsigned transaction, or the final one when finalized. */
-  bytes: Uint8Array;
-}
-
-/** A key's chain and index under this wallet's m/84'/0'/0', if it is one. */
-function ourPath(
-  derivations:
-    | [Uint8Array, { fingerprint: number; path: number[] }][]
-    | undefined,
-  fingerprint: string
-): { chain: Chain; index: number } | null {
-  const master = Number.parseInt(fingerprint, 16);
-  for (const [, origin] of derivations ?? []) {
-    const [purpose, coin, account, chain, index] = origin.path;
-    if (
-      origin.fingerprint === master &&
-      origin.path.length === 5 &&
-      purpose === 84 + HARDENED &&
-      coin === HARDENED &&
-      account === HARDENED &&
-      (chain === 0 || chain === 1) &&
-      index !== undefined
-    ) {
-      return { chain, index };
-    }
-  }
-  return null;
-}
-
-/** The master fingerprints a PSBT's inputs name; none if it won't parse. */
-export function psbtFingerprints(psbt: string): Set<string> {
-  const found = new Set<string>();
-  try {
-    const tx = Transaction.fromPSBT(base64.decode(psbt));
-    for (let index = 0; index < tx.inputsLength; index += 1) {
-      for (const [, origin] of tx.getInput(index).bip32Derivation ?? []) {
-        found.add(fingerprintHex(origin.fingerprint));
-      }
-    }
-  } catch {
-    found.clear();
-  }
-  return found;
-}
-
-/**
- * `incoming` merged into `current`, so signatures made elsewhere join the
- * ones here. Null when it is not a PSBT for the same transaction.
- */
-export function mergePsbt(
-  current: string,
-  incoming: Uint8Array
-): string | null {
-  try {
-    const known = Transaction.fromPSBT(base64.decode(current));
-    const other = Transaction.fromPSBT(incoming);
-    if (other.id !== known.id) {
-      return null;
-    }
-    return base64.encode(known.combine(other).toPSBT());
-  } catch {
-    return null;
-  }
-}
-
-export function readPsbt(psbt: string, fingerprint: string): PsbtView {
-  const tx = Transaction.fromPSBT(base64.decode(psbt));
-  const inputs: PsbtInput[] = [];
-  for (let index = 0; index < tx.inputsLength; index += 1) {
-    const input = tx.getInput(index);
-    const script = input.witnessUtxo?.script;
-    inputs.push({
-      address: script ? (scriptAddress(script)?.address ?? "") : "",
-      path: ourPath(input.bip32Derivation, fingerprint),
-      sequence: input.sequence ?? 0xff_ff_ff_ff,
-      signed:
-        (input.partialSig?.length ?? 0) > 0 ||
-        input.finalScriptWitness !== undefined,
-      txid: input.txid ? hex.encode(input.txid) : "",
-      value: Number(input.witnessUtxo?.amount ?? 0n),
-      vout: input.index ?? 0,
-    });
-  }
-  const outputs: PsbtOutput[] = [];
-  for (let index = 0; index < tx.outputsLength; index += 1) {
-    const output = tx.getOutput(index);
-    outputs.push({
-      address: output.script
-        ? (scriptAddress(output.script)?.address ?? "")
-        : "",
-      path: ourPath(output.bip32Derivation, fingerprint),
-      value: Number(output.amount ?? 0n),
-    });
-  }
-  return {
-    bytes: tx.toBytes(true, false),
-    fee: Number(tx.fee),
-    inputs,
-    locktime: tx.lockTime,
-    outputs,
-    signed: inputs.length > 0 && inputs.every((input) => input.signed),
-    txid: tx.id,
-    version: tx.version,
-  };
-}
-
-/** Signs every input the account holds the key for. */
-export function signPsbt(
-  psbt: string,
-  account: HDKey,
-  fingerprint: string
-): string {
-  const tx = Transaction.fromPSBT(base64.decode(psbt));
-  for (let index = 0; index < tx.inputsLength; index += 1) {
-    const path = ourPath(tx.getInput(index).bip32Derivation, fingerprint);
-    const key = path
-      ? nodeAt(account, path.chain, path.index).privateKey
-      : null;
-    if (key) {
-      tx.signIdx(key, index);
-    }
-  }
-  return base64.encode(tx.toPSBT());
-}
-
-/** The final transaction from a fully signed PSBT. */
-export function finalizePsbt(psbt: string): {
-  hex: string;
-  txid: string;
-  vsize: number;
-  bytes: Uint8Array;
-} {
-  const tx = Transaction.fromPSBT(base64.decode(psbt));
-  tx.finalize();
-  return { bytes: tx.extract(), hex: tx.hex, txid: tx.id, vsize: tx.vsize };
 }
 
 // The raw transaction's fields, for the hex view's colours.

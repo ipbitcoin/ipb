@@ -16,11 +16,13 @@
       }"
     >
       <div
-        class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[38px] bg-white"
+        class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[38px]"
+        :class="dark ? 'bg-[#101115]' : 'bg-white'"
       >
         <!-- Status bar and dynamic island, for the phone illusion only. -->
         <div
-          class="relative flex h-11 shrink-0 items-center justify-between px-7 font-system text-[14px] font-semibold text-neutral-950"
+          class="relative flex h-11 shrink-0 items-center justify-between px-7 font-system text-[14px] font-semibold"
+          :class="dark ? 'text-white' : 'text-neutral-950'"
           aria-hidden="true"
         >
           <span class="tabular-nums">{{ clock }}</span>
@@ -68,7 +70,10 @@
           class="flex h-6 shrink-0 items-center justify-center"
           aria-hidden="true"
         >
-          <span class="h-[5px] w-[134px] rounded-full bg-neutral-950" />
+          <span
+            class="h-[5px] w-[134px] rounded-full"
+            :class="dark ? 'bg-white' : 'bg-neutral-950'"
+          />
         </div>
       </div>
     </div>
@@ -80,9 +85,14 @@
 const FRAME_WIDTH = 412;
 const FRAME_HEIGHT = 866;
 
-const props = withDefaults(defineProps<{ height?: number }>(), {
-  height: FRAME_HEIGHT,
-});
+const props = withDefaults(
+  defineProps<{
+    height?: number;
+    /** A dark app: dark bars, white status glyphs and home indicator. */
+    dark?: boolean;
+  }>(),
+  { dark: false, height: FRAME_HEIGHT }
+);
 const scale = computed(() => props.height / FRAME_HEIGHT);
 const now = useNow();
 const clock = computed(() => {

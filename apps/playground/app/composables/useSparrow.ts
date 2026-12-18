@@ -1,4 +1,7 @@
-import type { SparrowKeystore } from "./usePlaygroundStore";
+import { encodeUr } from "~/utils/ur";
+import type { Ur } from "~/utils/ur";
+
+import type { SparrowDevice, SparrowKeystore } from "./usePlaygroundStore";
 
 /** The six views down the left of a wallet tab. */
 export type SparrowFunction =
@@ -66,8 +69,11 @@ export interface DraftWallet {
   id: string;
   name: string;
   keystore: Omit<SparrowKeystore, "sealed"> | null;
-  /** "watch": the xpub fields are open for an xpub to be pasted. */
-  source: "seed" | "watch" | null;
+  /**
+   * "watch": the xpub fields are open for an xpub to be pasted. "device":
+   * a hardware wallet gave its key.
+   */
+  source: "seed" | "watch" | "device" | null;
 }
 
 export interface Notice {
@@ -108,6 +114,28 @@ function createPrompt<Props, Result>() {
 
 export type PasswordMode = "load" | "new" | "sign";
 
+/** Where Add Keystore looks for keys: its three sources. */
+export type KeystoreSource = "usb" | "airgapped" | "software";
+
+/** What Add Keystore returns: seed words, or a hardware wallet's key. */
+export type KeystoreResult =
+  | { kind: "seed"; mnemonic: string; passphrase: string }
+  | {
+      kind: "device";
+      fingerprint: string;
+      xpub: string;
+      device: SparrowDevice;
+    };
+
+/** What a connected device is asked to do from a transaction or Receive. */
+export type DeviceTask =
+  | { kind: "sign"; walletId: string; psbt: string }
+  | { kind: "address"; walletId: string; chain: 0 | 1; index: number };
+
+/** UR fragment sizes for Sparrow's QR density, in bytes. */
+const DENSITY = { high: 1000, low: 80, medium: 400 } as const;
+export type QrDensity = keyof typeof DENSITY;
+
 export interface AlertProps {
   title: string;
   header: string;
@@ -136,13 +164,14 @@ function create() {
   const dialogs = {
     about: createPrompt<null, true>(),
     alert: createPrompt<AlertProps, true>(),
-    keystore: createPrompt<null, { mnemonic: string; passphrase: string }>(),
+    device: createPrompt<DeviceTask, string>(),
+    keystore: createPrompt<{ source: KeystoreSource }, KeystoreResult>(),
     name: createPrompt<{ rename: string | null }, string>(),
     open: createPrompt<null, string>(),
     password: createPrompt<{ mode: PasswordMode; wallet: string }, string>(),
     preferences: createPrompt<null, true>(),
-    qr: createPrompt<{ title: string; text: string }, true>(),
-    scan: createPrompt<null, string>(),
+    qr: createPrompt<{ title: string; text: string; ur?: Ur | null }, "scan">(),
+    scan: createPrompt<null, string[]>(),
     seed: createPrompt<
       { mnemonic: string; passphrase: string; wallet: string },
       true
@@ -211,6 +240,26 @@ function create() {
     return functions.value[walletId] ?? "transactions";
   }
 
+  /** View > QR density, for animated PSBTs. */
+  const qrDensity = ref<QrDensity>("medium");
+  function qrParts(ur: Ur): string[] {
+    return encodeUr(ur, DENSITY[qrDensity.value]);
+  }
+
+  // A QR code Sparrow shows is in view of the playground's cameras, even
+  // while another app has the screen on a phone.
+  useShownQr(() => {
+    const props = dialogs.qr.current.value?.props;
+    if (!props) {
+      return null;
+    }
+    return {
+      app: "sparrow",
+      label: props.ur ? "PSBT" : props.title,
+      parts: props.ur ? qrParts(props.ur) : [props.text],
+    };
+  });
+
   function notify(title: string, text: string) {
     nextId += 1;
     const id = nextId;
@@ -228,6 +277,8 @@ function create() {
     functionOf,
     notices,
     notify,
+    qrDensity,
+    qrParts,
     receiveIndex,
     resetSession,
     selected,

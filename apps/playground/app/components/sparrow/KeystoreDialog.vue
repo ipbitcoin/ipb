@@ -2,6 +2,8 @@
   <SparrowDialog
     title="Add Keystore"
     :width="820"
+    :modal="false"
+    :inert="Boolean(dialogs.scan.current.value)"
     @close="dialogs.keystore.close(null)"
   >
     <div class="flex min-h-[460px]">
@@ -11,42 +13,48 @@
         aria-orientation="vertical"
       >
         <button
+          v-for="tab in TABS"
+          :id="`${titleId}-${tab.id}`"
+          :key="tab.id"
           type="button"
           role="tab"
           class="sp-list-item max-h-32 px-5"
-          aria-selected="false"
-          aria-disabled="true"
-          :aria-description="t('sparrow.unavailable')"
-          :title="t('sparrow.unavailable')"
+          :aria-selected="source === tab.id"
+          :aria-controls="`${titleId}-panel`"
+          :tabindex="source === tab.id ? 0 : -1"
+          @click="source = tab.id"
+          @keydown.down.prevent="step(1)"
+          @keydown.up.prevent="step(-1)"
         >
-          <SparrowIcon name="usb" class="text-[20px]" />
-          Connected Hardware Wallet
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="sp-list-item max-h-32 px-5"
-          aria-selected="false"
-          aria-disabled="true"
-          :aria-description="t('sparrow.unavailable')"
-          :title="t('sparrow.unavailable')"
-        >
-          <SparrowIcon name="sd-card" class="text-[20px]" />
-          Airgapped Hardware Wallet
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="sp-list-item max-h-32 px-5"
-          aria-selected="true"
-        >
-          <SparrowIcon name="laptop" class="text-[20px]" />
-          Software Wallet
+          <SparrowIcon :name="tab.icon" class="text-[20px]" />
+          {{ tab.label }}
         </button>
         <div class="flex-1" />
       </div>
 
-      <div class="min-w-0 flex-1 overflow-y-auto bg-(--sp-bg)" role="tabpanel">
+      <SparrowUsbKeystore
+        v-if="source === 'usb'"
+        :id="`${titleId}-panel`"
+        role="tabpanel"
+        :aria-labelledby="`${titleId}-usb`"
+        class="min-w-0 flex-1"
+        @done="dialogs.keystore.close($event)"
+      />
+      <SparrowAirgappedKeystore
+        v-else-if="source === 'airgapped'"
+        :id="`${titleId}-panel`"
+        role="tabpanel"
+        :aria-labelledby="`${titleId}-airgapped`"
+        class="min-w-0 flex-1"
+        @done="dialogs.keystore.close($event)"
+      />
+      <div
+        v-else
+        :id="`${titleId}-panel`"
+        class="min-w-0 flex-1 overflow-y-auto bg-(--sp-bg)"
+        role="tabpanel"
+        :aria-labelledby="`${titleId}-software`"
+      >
         <section class="border border-[#e5e5e6] bg-white">
           <div class="flex items-center gap-2.5 py-2.5 pr-5 pl-2.5">
             <img src="/sparrow/seed.svg" alt="" class="size-[50px]" />
@@ -272,11 +280,34 @@
 import { generateMnemonic, validateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 
+import type { KeystoreSource } from "~/composables/useSparrow";
 import { DERIVATION } from "~/utils/sparrow";
+import type { SparrowGlyph } from "~/utils/sparrowGlyphs";
 
+const props = defineProps<{ initial: KeystoreSource }>();
 const { t, locale } = useI18n();
 const { dialogs } = useSparrow();
 const titleId = useId();
+
+const TABS: { id: KeystoreSource; label: string; icon: SparrowGlyph }[] = [
+  { icon: "usb", id: "usb", label: "Connected Hardware Wallet" },
+  { icon: "sd-card", id: "airgapped", label: "Airgapped Hardware Wallet" },
+  { icon: "laptop", id: "software", label: "Software Wallet" },
+];
+const source = ref<KeystoreSource>(props.initial);
+
+function step(by: number) {
+  const index = TABS.findIndex((tab) => tab.id === source.value);
+  const next = TABS[(index + by + TABS.length) % TABS.length];
+  if (next) {
+    source.value = next.id;
+    nextTick(() =>
+      document
+        .querySelector<HTMLElement>(`#${CSS.escape(`${titleId}-${next.id}`)}`)
+        ?.focus()
+    );
+  }
+}
 
 const SIZES = [12, 15, 18, 21, 24] as const;
 
@@ -347,6 +378,7 @@ function checkBackup() {
 
 function finish() {
   dialogs.keystore.close({
+    kind: "seed",
     mnemonic: phrase.value,
     passphrase: usePassphrase.value ? passphrase.value : "",
   });
