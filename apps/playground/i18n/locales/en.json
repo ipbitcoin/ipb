@@ -4,6 +4,10 @@
       "name": "BlueWallet",
       "description": "The open-source mobile wallet. Create wallets, receive, send, bump fees."
     },
+    "sparrow": {
+      "name": "Sparrow",
+      "description": "The open-source desktop wallet. Seed words, UTXOs, coin control and PSBTs."
+    },
     "mempool": {
       "name": "mempool",
       "description": "The open-source block explorer. Follow transactions into blocks."

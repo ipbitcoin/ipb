@@ -3,7 +3,7 @@
     class="relative flex h-full flex-col overflow-hidden bg-white font-system text-bw-navy"
   >
     <div
-      v-if="resetNotice"
+      v-if="reset.notice.value"
       class="z-10 flex items-start gap-2 bg-bw-change-bg px-4 py-2.5 text-[13px] leading-snug text-[#8a4b16]"
       role="status"
     >
@@ -12,7 +12,7 @@
       <button
         type="button"
         class="cursor-pointer rounded font-semibold focus-visible:outline-2 focus-visible:outline-bw-link"
-        @click="resetNotice = false"
+        @click="reset.dismiss()"
       >
         {{ t("bw.common.close") }}
       </button>
@@ -83,9 +83,7 @@
 <script setup lang="ts">
 const { t } = useI18n();
 const { current, direction, stack } = useBlueWallet();
-const store = usePlaygroundStore();
-const status = useChainStatus();
-const resetNotice = ref(false);
+const reset = useChainReset("bluewallet");
 
 /** A new screen each time the stack grows or shrinks, even to the same name. */
 const screenKey = computed(() => `${stack.value.length}:${current.value.name}`);
@@ -94,25 +92,6 @@ const screenKey = computed(() => `${stack.value.length}:${current.value.name}`);
 function focusTitle(element: Element) {
   element.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
 }
-
-// An admin reset starts a new chain: wallets keep their seeds, not their coins.
-watch(
-  () => status.value?.genesisHash,
-  (genesis) => {
-    if (!genesis) {
-      return;
-    }
-    if (store.value.genesisHash && store.value.genesisHash !== genesis) {
-      resetNotice.value = true;
-      for (const wallet of store.value.wallets) {
-        wallet.frozen = [];
-        wallet.memos = {};
-      }
-    }
-    store.value.genesisHash = genesis;
-  },
-  { immediate: true }
-);
 </script>
 
 <style>

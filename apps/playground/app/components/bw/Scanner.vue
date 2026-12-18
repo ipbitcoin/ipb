@@ -48,68 +48,15 @@
 <script setup lang="ts">
 const emit = defineEmits<{ close: []; result: [text: string] }>();
 const { t } = useI18n();
-const video = useTemplateRef("video");
+const video = useTemplateRef<HTMLVideoElement>("video");
 const closeButton = useTemplateRef("closeButton");
-const problem = ref("");
-let stream: MediaStream | undefined;
-let frame = 0;
-let stopped = false;
-
-function stop() {
-  stopped = true;
-  cancelAnimationFrame(frame);
-  for (const track of stream?.getTracks() ?? []) {
-    track.stop();
+const scanner = useQrScanner(video, (text) => emit("result", text));
+const problem = computed(() => {
+  if (scanner.problem.value === "unsupported") {
+    return t("bw.scan.unsupported");
   }
-}
-
-onMounted(async () => {
-  closeButton.value?.focus();
-  if (!navigator.mediaDevices?.getUserMedia) {
-    problem.value = t("bw.scan.unsupported");
-    return;
-  }
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: "environment" },
-    });
-  } catch {
-    problem.value = t("bw.scan.denied");
-    return;
-  }
-  if (stopped || !video.value) {
-    stop();
-    return;
-  }
-  video.value.srcObject = stream;
-  await video.value.play();
-  const { default: jsQR } = await import("jsqr");
-  const canvas = document.createElement("canvas");
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-
-  const scan = () => {
-    const element = video.value;
-    if (stopped || !element || !context) {
-      return;
-    }
-    if (element.videoWidth > 0) {
-      const scale = Math.min(1, 480 / element.videoWidth);
-      canvas.width = Math.round(element.videoWidth * scale);
-      canvas.height = Math.round(element.videoHeight * scale);
-      context.drawImage(element, 0, 0, canvas.width, canvas.height);
-      const image = context.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(image.data, image.width, image.height);
-      if (code?.data) {
-        stop();
-        emit("result", code.data);
-        return;
-      }
-    }
-    frame = requestAnimationFrame(scan);
-  };
-  frame = requestAnimationFrame(scan);
+  return scanner.problem.value === "denied" ? t("bw.scan.denied") : "";
 });
 
-onBeforeUnmount(stop);
+onMounted(() => closeButton.value?.focus());
 </script>

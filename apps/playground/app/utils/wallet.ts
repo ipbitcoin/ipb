@@ -43,17 +43,60 @@ export function isValidMnemonic(input: string): boolean {
   );
 }
 
+/** The seed's master key. Stretching the seed takes a moment: cache it. */
+export function masterFor(mnemonic: string, passphrase = ""): HDKey {
+  const seed = mnemonicToSeedSync(normalizeMnemonic(mnemonic), passphrase);
+  return HDKey.fromMasterSeed(seed, BIP84_VERSIONS);
+}
+
 /** The m/84'/0'/0' account. Stretching the seed takes a moment: cache it. */
-export function accountFor(mnemonic: string): HDKey {
-  const seed = mnemonicToSeedSync(normalizeMnemonic(mnemonic));
-  return HDKey.fromMasterSeed(seed, BIP84_VERSIONS).derive(ACCOUNT_PATH);
+export function accountFor(mnemonic: string, passphrase = ""): HDKey {
+  return masterFor(mnemonic, passphrase).derive(ACCOUNT_PATH);
+}
+
+/**
+ * An account from its extended public key, as a zpub or an xpub. Null when
+ * it isn't one, or isn't an account key (depth 3).
+ */
+export function accountFromXpub(input: string): HDKey | null {
+  const text = input.trim();
+  for (const versions of [BIP84_VERSIONS, undefined]) {
+    try {
+      const key = HDKey.fromExtendedKey(text, versions);
+      if (key.depth !== 3 || key.privateKey || !key.publicKey) {
+        return null;
+      }
+      return new HDKey({
+        chainCode: key.chainCode ?? undefined,
+        depth: key.depth,
+        index: key.index,
+        parentFingerprint: key.parentFingerprint,
+        publicKey: key.publicKey,
+        versions: BIP84_VERSIONS,
+      });
+    } catch {
+      // Not this header: try the next.
+    }
+  }
+  return null;
+}
+
+/** The account's public key with the standard xpub header, for descriptors. */
+export function xpubOf(account: HDKey): string {
+  return new HDKey({
+    chainCode: account.chainCode ?? undefined,
+    depth: account.depth,
+    index: account.index,
+    parentFingerprint: account.parentFingerprint,
+    publicKey: account.publicKey ?? undefined,
+  }).publicExtendedKey;
 }
 
 export function zpubOf(account: HDKey): string {
   return account.publicExtendedKey;
 }
 
-function nodeAt(account: HDKey, chain: Chain, index: number): HDKey {
+export function nodeAt(account: HDKey, chain: Chain, index: number): HDKey {
   return account.deriveChild(chain).deriveChild(index);
 }
 

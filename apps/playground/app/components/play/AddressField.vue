@@ -43,7 +43,7 @@
         :aria-pressed="model === option.address"
         @click="model = option.address"
       >
-        <PlayAppIcon app="bluewallet" class="size-5" />
+        <PlayAppIcon :app="option.app" class="size-5" />
         <span class="max-w-40 truncate">{{ option.label }}</span>
       </button>
     </div>
@@ -60,13 +60,24 @@ const { t } = useI18n();
 const inputId = useId();
 const errorId = useId();
 const { list } = useWallets();
+const sparrow = useSparrowWallets();
 
-/** Each BlueWallet wallet's next receive address, one tap away. */
-const wallets = computed(() =>
-  list.value.flatMap((wallet) => {
+/** Each wallet's next receive address, one tap away: BlueWallet's, then
+ * the wallets open in Sparrow. */
+const wallets = computed(() => [
+  ...list.value.flatMap((wallet) => {
     const address = wallet.receiveAddress.value;
     const label = wallet.stored.value?.label;
-    return address && label ? [{ address, id: wallet.id, label }] : [];
-  })
-);
+    return address && label
+      ? [{ address, app: "bluewallet" as const, id: wallet.id, label }]
+      : [];
+  }),
+  ...sparrow.list.value.flatMap((wallet) => {
+    const address = wallet.receiveAddress.value;
+    const label = wallet.stored.value?.name;
+    return address && label
+      ? [{ address, app: "sparrow" as const, id: wallet.id, label }]
+      : [];
+  }),
+]);
 </script>

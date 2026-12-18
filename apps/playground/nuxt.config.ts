@@ -61,6 +61,8 @@ export default defineNuxtConfig({
   googleFonts: {
     display: "swap",
     families: {
+      // Sparrow's fixed-width font, for addresses, amounts and hex.
+      "Fragment Mono": [400],
       "Geist Mono": [400, 500],
       Inter: [400, 500, 600, 700],
     },
@@ -71,13 +73,23 @@ export default defineNuxtConfig({
     locales: [
       {
         code: "pt",
-        files: ["pt.json", "bluewallet.pt.json", "mempool.pt.json"],
+        files: [
+          "pt.json",
+          "bluewallet.pt.json",
+          "mempool.pt.json",
+          "sparrow.pt.json",
+        ],
         language: "pt-PT",
         name: "Português",
       },
       {
         code: "en",
-        files: ["en.json", "bluewallet.en.json", "mempool.en.json"],
+        files: [
+          "en.json",
+          "bluewallet.en.json",
+          "mempool.en.json",
+          "sparrow.en.json",
+        ],
         language: "en-US",
         name: "English",
       },
