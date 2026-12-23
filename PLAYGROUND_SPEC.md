@@ -212,12 +212,14 @@ apps/admin                    + Playground section
 | `blocks` | Height, hash, previous hash, time, tx count, vsize, fees, reward split |
 | `transactions` | txid, hex, vsize, fee, fee rate, status (mempool / confirmed / replaced / expired), block height, first seen, replaced by, coinbase and bot flags |
 | `outputs` | `txid:vout`, address, value, created height, coinbase flag, spent by (mempool or confirmed) |
+| `balances` | Unspent sats at each of the server's own addresses, kept as they move |
 | `addressTxs` | Address ↔ txid index, for history |
 | `shares` | Tip hash, payout address, nonce, time |
 | `faucetClaims` | Address, device id, time |
 | `prices` | Currency, value, fetched at |
 | `priceCharts` | One document per range: start, step and closing prices |
 | `bankAccounts` | Hash of the account's token, deposit address, play euros, wallets proven, check under way |
+| `bankDeposits` | Payments to Bevolut's accounts: booked when they arrive, credited when they confirm (a coinbase, when it matures) |
 | `bankEntries` | Bevolut's books: top-ups, trades and withdrawals (refunded or not), in cents and sats |
 
 Live queries read small precomputed documents (mempool summary, projected blocks, fee estimates) that broadcasts and blocks keep up to date, not full table scans, so many subscribers stay cheap.
@@ -320,10 +322,10 @@ A parody of a bank app that sells bitcoin, in a phone frame. The lesson: a balan
 - **Guardrails:** parody name, own logo and icons, no copied assets, no login, card or document fields, "Banco a brincar" always on screen, noindex, and an IBAN whose checksum fails on purpose.
 - **Account:** opened with one tap and a little proof of work. A random token in the browser is the only way in; the backend keeps its hash.
 - **Money:** play euros up to a daily limit (€10,000 by default). Buy and sell at the live price.
-- **Costs:** 1.49% a trade, at least €1.49, as Revolut's free plan publishes; the 0.5% spread and the €0.99 withdrawal fee are the playground's own. The review shows market price, Bevolut's price, fee and the total cost.
-- **Bitcoin in:** each account has its own address, whose key the bank holds. A deposit counts after one confirmation.
+- **Costs:** 1.49% a trade, at least €1.49, as Revolut's free plan publishes; the 0.5% spread and the €0.99 withdrawal fee are the playground's own. The review shows market price, Bevolut's price, spread, fee and the total cost.
+- **Bitcoin in:** each account has its own address, whose key the bank holds. A deposit shows as pending when it arrives and joins the balance after one confirmation, or when it matures if it was mined.
 - **Bitcoin out:** a real playground transaction from the bank's wallet, which the faucet fills. If it is ever dropped from the mempool, the account is refunded.
-- **Ownership check:** above €1,000, as EU rules ask, the user first pays a small exact amount from the wallet they are withdrawing to.
+- **Ownership check:** above €1,000, as EU rules ask, the user first pays a small exact amount to their Bevolut address. The amount alone passes the check, from whichever wallet; the app says that a real bank also looks at the address it comes from.
 - **Frozen withdrawals:** an admin switch. Buying and selling still work, withdrawing does not, and the app explains what that means.
 - **Chain reset** wipes the accounts; the app opens a new one and says so.
 
