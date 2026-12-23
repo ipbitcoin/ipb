@@ -203,6 +203,8 @@ async function makeRoom(
 }
 
 export interface Accepted {
+  /** The address of its first input. */
+  from: string;
   txid: string;
   fee: number;
   vsize: number;
@@ -419,7 +421,7 @@ export async function acceptTx(
     fees: totals.fees + fee,
     vsize: totals.vsize + vsize,
   });
-  return { fee, txid, vsize };
+  return { fee, from: inputs[0]?.address ?? "", txid, vsize };
 }
 
 export interface ProjectedBlock {

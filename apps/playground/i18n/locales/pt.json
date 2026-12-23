@@ -104,6 +104,7 @@
     "nonstandard": "A rede não retransmite este tipo de transação.",
     "not-ready": "A rede está a arrancar. Tente daqui a pouco.",
     "pow": "A prova de trabalho ficou desatualizada com um novo bloco. Tente de novo.",
+    "rate-limited": "Demasiadas transações seguidas. Espere um pouco e tente de novo.",
     "rbf-fee": "Uma substituição tem de pagar uma taxa e uma taxa por vbyte maiores do que a transação que substitui.",
     "spent": "Gasta uma moeda que já foi gasta.",
     "too-large": "A transação é demasiado grande.",

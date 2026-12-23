@@ -104,6 +104,7 @@
     "nonstandard": "The network doesn't relay this kind of transaction.",
     "not-ready": "The network is starting. Try again in a moment.",
     "pow": "The proof of work went stale with a new block. Try again.",
+    "rate-limited": "Too many transactions in a row. Wait a moment and try again.",
     "rbf-fee": "A replacement must pay a higher fee and fee rate than what it replaces.",
     "spent": "It spends a coin that's already spent.",
     "too-large": "The transaction is too large.",

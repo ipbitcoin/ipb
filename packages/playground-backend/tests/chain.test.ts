@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { register } from "@convex-dev/rate-limiter/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -28,7 +29,9 @@ function solve(challenge: string): number {
 }
 
 function newTest() {
-  return convexTest(schema, modules);
+  const t = convexTest(schema, modules);
+  register(t);
+  return t;
 }
 
 type Test = ReturnType<typeof newTest>;
@@ -361,6 +364,25 @@ describe("mempool totals", () => {
     });
     const old = await t.query(api.explorer.tx, { txid: replaced.txid });
     expect(old?.status).toBe("replaced");
+  });
+
+  test("one address can only relay so many a minute", async () => {
+    const t = await start();
+    const coin = await botCoin(t);
+    const [bot] = botKeys();
+    const relay = async (feeRate: number) =>
+      await t.mutation(api.txs.broadcast, {
+        hex: (bot && signPayment(bot, coin, ALICE, 100_000, feeRate)) ?? "",
+      });
+    // Each replaces the last at a higher fee rate.
+    for (let feeRate = 2; feeRate < 42; feeRate += 1) {
+      await relay(feeRate);
+    }
+
+    await expect(relay(50)).rejects.toThrow("rate-limited");
+
+    vi.setSystemTime(Date.now() + 60_000);
+    expect((await relay(50)).txid).toHaveLength(64);
   });
 
   test("expiry takes two-week-old transactions out", async () => {

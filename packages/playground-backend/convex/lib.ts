@@ -40,6 +40,7 @@ export type RejectCode =
   | "nonstandard"
   | "not-ready"
   | "pow"
+  | "rate-limited"
   | "rbf-fee"
   | "spent"
   | "too-large"
