@@ -3,6 +3,7 @@ import { Transaction } from "@scure/btc-signer";
 
 import { addressKind, dustLimit, scriptAddress } from "../shared/address";
 import {
+  blockRoom,
   COINBASE_MATURITY,
   INCREMENTAL_RELAY_FEE_RATE,
   MAX_ANCESTORS,
@@ -416,6 +417,8 @@ export interface ProjectedBlock {
   feeMin: number;
   feeMedian: number;
   feeMax: number;
+  /** No room left: getting in takes outbidding its cheapest transaction. */
+  full: boolean;
 }
 
 export interface FeeEstimates {
@@ -434,8 +437,8 @@ const PROJECTED_BLOCKS = 8;
 
 /**
  * The mempool as the next blocks would take it: highest fee rate first,
- * packed into blocks of the current maximum size. The last block also
- * holds whatever doesn't fit in the others.
+ * packed into the room each block has beside its coinbase. The last block
+ * also holds whatever doesn't fit in the others.
  */
 export async function projectBlocks(
   ctx: QueryCtx,
@@ -452,12 +455,12 @@ export async function projectBlocks(
     rates: number[];
     vsize: number;
   }
+  const room = blockRoom(settings);
   const blocks: Draft[] = [];
   let current: Draft = { fees: 0, rates: [], vsize: 0 };
   for (const tx of txs) {
     const full =
-      current.vsize + tx.vsize > settings.maxBlockVsize ||
-      current.rates.length >= settings.maxBlockTxs;
+      current.vsize + tx.vsize > room.vsize || current.rates.length >= room.txs;
     if (full && blocks.length < PROJECTED_BLOCKS - 1) {
       blocks.push(current);
       current = { fees: 0, rates: [], vsize: 0 };
@@ -470,13 +473,17 @@ export async function projectBlocks(
     blocks.push(current);
   }
 
-  return blocks.map((block) => {
+  return blocks.map((block, index) => {
     const ascending = block.rates.toSorted((a, b) => a - b);
     return {
       feeMax: ascending.at(-1) ?? 0,
       feeMedian: ascending[Math.floor(ascending.length / 2)] ?? 0,
       feeMin: ascending[0] ?? 0,
       fees: block.fees,
+      full:
+        index < blocks.length - 1 ||
+        block.vsize >= room.vsize * 0.95 ||
+        block.rates.length >= room.txs,
       txCount: block.rates.length,
       vsize: block.vsize,
     };
@@ -487,17 +494,10 @@ export async function projectBlocks(
  * The rate that gets into projected block `index`: above its cheapest
  * transaction if it's full, the relay minimum otherwise.
  */
-export function feeEstimates(
-  blocks: ProjectedBlock[],
-  settings: Settings
-): FeeEstimates {
+export function feeEstimates(blocks: ProjectedBlock[]): FeeEstimates {
   const needed = (index: number) => {
     const block = blocks[index];
-    const full =
-      block !== undefined &&
-      (block.vsize >= settings.maxBlockVsize * 0.95 ||
-        block.txCount >= settings.maxBlockTxs);
-    return full ? Math.ceil(block.feeMin + 0.01) : MIN_RELAY_FEE_RATE;
+    return block?.full ? Math.ceil(block.feeMin + 0.01) : MIN_RELAY_FEE_RATE;
   };
   const low = needed(5);
   const medium = Math.max(needed(2), low);

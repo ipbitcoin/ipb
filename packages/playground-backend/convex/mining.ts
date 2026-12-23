@@ -4,7 +4,12 @@ import { v } from "convex/values";
 import { addressKind, dustLimit } from "../shared/address";
 import { blockHash, buildCoinbase, merkleRoot } from "../shared/block";
 import type { CoinbaseOutput } from "../shared/block";
-import { blockSubsidy, MAX_PAYOUTS, SATS_PER_BTC } from "../shared/policy";
+import {
+  blockRoom,
+  blockSubsidy,
+  MAX_PAYOUTS,
+  SATS_PER_BTC,
+} from "../shared/policy";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
@@ -22,9 +27,6 @@ import type { Settings } from "./settings";
 import { botKeys, faucetKey } from "./wallets";
 
 const ZERO_HASH = "0".repeat(64);
-
-/** Room left in every block for the coinbase, up to MAX_PAYOUTS outputs. */
-const COINBASE_RESERVE_VSIZE = 10_000;
 
 /**
  * The faucet starts with 1,000 BTC in 200 coins, so 200 claims can go out
@@ -181,7 +183,8 @@ async function buildTemplate(
   const waiting = new Set(candidates.map((tx) => tx.txid));
   const outsideStatus = new Map<string, string | undefined>();
   const included: Doc<"txs">[] = [];
-  let vsize = COINBASE_RESERVE_VSIZE;
+  const room = blockRoom(settings);
+  let vsize = 0;
   let progress = true;
 
   while (progress) {
@@ -190,10 +193,10 @@ async function buildTemplate(
       if (!waiting.has(tx.txid)) {
         continue;
       }
-      if (included.length >= settings.maxBlockTxs - 1) {
+      if (included.length >= room.txs) {
         return included;
       }
-      if (vsize + tx.vsize > settings.maxBlockVsize) {
+      if (vsize + tx.vsize > room.vsize) {
         continue;
       }
       let ready = true;

@@ -146,10 +146,7 @@ export const claim = mutation({
       reject("faucet-busy", oldest.time + HOUR_MS);
     }
 
-    const estimates = feeEstimates(
-      await projectBlocks(ctx, settings),
-      settings
-    );
+    const estimates = feeEstimates(await projectBlocks(ctx, settings));
     const key = faucetKey();
     // Enough for the payment and a fee at the medium rate, generously sized.
     const needed = settings.faucetAmount + estimates.medium * 250;

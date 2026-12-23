@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 
 import { addressKind, normalizeAddress } from "../shared/address";
+import { blockRoom } from "../shared/policy";
 import type { Doc } from "./_generated/dataModel";
 import { query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
@@ -43,7 +44,7 @@ export const overview = query({
       .take(8);
     return {
       blocks: blocks.map(blockSummary),
-      fees: feeEstimates(projected, settings),
+      fees: feeEstimates(projected),
       maxBlockVsize: settings.maxBlockVsize,
       meanIntervalSec: settings.meanIntervalSec,
       mempool: {
@@ -212,7 +213,7 @@ export const tx = query({
         )
         .take(4000);
       const vsizeAhead = ahead.reduce((sum, other) => sum + other.vsize, 0);
-      blocksAhead = Math.floor(vsizeAhead / settings.maxBlockVsize);
+      blocksAhead = Math.floor(vsizeAhead / blockRoom(settings).vsize);
       nextBlockAt = (await getRound(ctx))?.nextBlockAt ?? null;
     }
 

@@ -207,6 +207,43 @@ describe("explorer.latest", () => {
   });
 });
 
+describe("fee projection", () => {
+  test("promises the next block only what fits beside the coinbase", async () => {
+    const t = await start();
+    // 20,000 vB of room: four of these five fit.
+    await t.run(async (ctx) => {
+      const settings = await ctx.db.query("settings").first();
+      const premine = await ctx.db.query("txs").first();
+      if (!settings || !premine) {
+        throw new Error("No genesis");
+      }
+      await ctx.db.patch(settings._id, { maxBlockVsize: 30_000 });
+      for (const feeRate of [10, 8, 6, 4, 2]) {
+        await ctx.db.insert("txs", {
+          fee: feeRate * 5000,
+          feeRate,
+          hex: "",
+          inputs: [{ address: ALICE, txid: premine.txid, value: 1, vout: 0 }],
+          kind: "user",
+          outputs: [],
+          status: "mempool",
+          time: Date.now(),
+          txid: feeRate.toString(16).padStart(64, "0"),
+          vsize: 5000,
+        });
+      }
+    });
+
+    const { estimates, projected } = await t.query(api.chain.fees, {});
+    expect(projected.map((block) => block.txCount)).toEqual([4, 1]);
+    expect(estimates.high).toBe(5);
+
+    await t.mutation(internal.mining.mine, { force: true });
+    const block = await t.query(api.explorer.block, { id: "1" });
+    expect(block?.txCount).toBe(1 + 4);
+  });
+});
+
 describe("mempool totals", () => {
   test("a replacement swaps the transaction it replaces", async () => {
     const t = await start();

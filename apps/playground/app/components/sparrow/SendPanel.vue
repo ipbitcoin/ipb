@@ -476,11 +476,7 @@ const projected = computed(() => fees.value?.projected ?? []);
 const targetRates = computed(() =>
   TARGET_BLOCKS.map((target) => ({
     label: String(target),
-    rate: targetFeeRate(
-      projected.value,
-      fees.value?.maxBlockVsize ?? 1,
-      target
-    ),
+    rate: targetFeeRate(projected.value, target),
   }))
 );
 
