@@ -46,6 +46,20 @@ export const MAX_ROUND_SHARES = 3000;
 /** Miners paid in one coinbase; smaller contributors' slices go to the faucet. */
 export const MAX_PAYOUTS = 250;
 
+/** Room left in every block for the coinbase, up to MAX_PAYOUTS outputs. */
+export const COINBASE_RESERVE_VSIZE = 10_000;
+
+/** What a block holds besides its coinbase. */
+export function blockRoom(settings: {
+  maxBlockTxs: number;
+  maxBlockVsize: number;
+}): { txs: number; vsize: number } {
+  return {
+    txs: settings.maxBlockTxs - 1,
+    vsize: settings.maxBlockVsize - COINBASE_RESERVE_VSIZE,
+  };
+}
+
 /** Unused addresses a wallet looks ahead on each chain (BIP44). */
 export const GAP_LIMIT = 20;
 

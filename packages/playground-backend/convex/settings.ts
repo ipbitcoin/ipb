@@ -27,6 +27,10 @@ export const settingsFields = {
   faucetHourlyCap: v.number(),
   /** Percent of each block reward kept by the faucet when miners share it. */
   faucetCutPct: v.number(),
+  /** Bevolut refuses withdrawals, as an exchange in trouble would. */
+  bankFrozen: v.boolean(),
+  /** Play euros a Bevolut account may add a day. */
+  bankTopUpLimit: v.number(),
   trafficEnabled: v.boolean(),
   trafficTxPerMin: v.number(),
   trafficMinFeeRate: v.number(),
@@ -40,6 +44,8 @@ export const settingsObject = v.object(settingsFields);
 export type Settings = Infer<typeof settingsObject>;
 
 export const DEFAULT_SETTINGS: Settings = {
+  bankFrozen: false,
+  bankTopUpLimit: 10_000,
   faucetAddressCooldownSec: 60 * 60,
   faucetAmount: 100_000,
   faucetBits: 18,

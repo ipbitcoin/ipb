@@ -17,7 +17,7 @@ Think signet, but centralized: one Convex backend holds the chain, mempool and U
 
 ### Not in v1
 
-- Desktop and hardware wallets, banks, exchanges, Lightning, missions or tutorials (see [§13](#13-later)). Sparrow, Jade Plus and the Blockstream App came after v1 ([§15](#15-built-after-v1)).
+- Desktop and hardware wallets, banks, exchanges, Lightning, missions or tutorials (see [§13](#13-later)). Sparrow, Jade Plus, the Blockstream App and Bevolut came after v1 ([§15](#15-built-after-v1)).
 - Accounts or sync beyond restoring a seed.
 - A real bitcoin network: no P2P, no real proof-of-work, no scripts beyond P2WPKH spends.
 
@@ -28,7 +28,7 @@ Think signet, but centralized: one Convex backend holds the chain, mempool and U
 | v1 apps | BlueWallet clone, mempool.space clone, IPB-styled faucet and miner, IPB-styled launcher |
 | Chain model | Real BIP39/BIP84 keys and real segwit transactions in the browser; chain, mempool and UTXO set simulated in Convex |
 | Identity | None. Seeds and app state in localStorage |
-| Branding | Open-source apps keep their real name and look. Proprietary apps (later) keep their UI with a parody name (Revolut → Bevolut) |
+| Branding | Open-source apps keep their real name and look. Proprietary apps get a look-alike UI drawn from scratch and a parody name (Revolut → Bevolut) |
 | Blocks | Server auto-mines at random intervals, mean ~2 min; browser proof-of-work pulls the next block in |
 | Rewards | Pooled: browser miners share subsidy + fees, 100-block coinbase maturity |
 | Fees | Real fee market (block size limit, fee-rate ordering, RBF). Real users only by default; admins can turn on synthetic traffic |
@@ -38,9 +38,9 @@ Think signet, but centralized: one Convex backend holds the chain, mempool and U
 | Layout | Launcher + phone frame + browser windows |
 | Languages | PT + EN |
 | BlueWallet extras | Multiple wallets, bump fee / cancel (RBF), coin control, camera QR scan |
-| Fiat | Real live BTC/EUR and BTC/USD price, display only |
+| Fiat | Real live BTC/EUR and BTC/USD price. Display only, except for the play euros in Bevolut ([§15](#bevolut)) |
 | Missions | None in v1 |
-| After v1 | Sparrow (desktop), Blockstream Jade Plus simulator, Blockstream App (one app, mobile and desktop layouts); see [§15](#15-built-after-v1) |
+| After v1 | Sparrow (desktop), Blockstream Jade Plus simulator, Blockstream App (one app, mobile and desktop layouts), Bevolut (parody bank app); see [§15](#15-built-after-v1) |
 
 ## 3. Branding and licenses
 
@@ -135,7 +135,7 @@ Not in v1: mining pool pages, Lightning, graphs, accelerator, docs and API pages
 
 - Own chain from height 0. Headers use the real 80-byte format; block hashes are `sha256d(header)`, with no real proof-of-work.
 - **Schedule:** after each block the server draws the next block time from an exponential distribution (mean 120 s, admin setting). Shares bring it forward ([§7](#miner)). `mining.mineBlock` is scheduled for that time and does nothing if it is not due or mining is paused, so rescheduling stays safe.
-- **Template:** mempool txs by fee rate, a child only after its parents, up to the max block vsize (default 1,000,000 vB) and max txs per block (default 1,000, to stay inside Convex's per-mutation write limits). Admins can shrink the vsize limit (e.g. 20,000 vB) so congestion shows up in a class with few users.
+- **Template:** mempool txs by fee rate, a child only after its parents, up to the max block vsize (default 1,000,000 vB) and max txs per block (default 1,000, to stay inside Convex's per-mutation write limits). Admins can shrink the vsize limit (down to 30,000 vB) so congestion shows up in a class with few users.
 - **Subsidy:** 3.125 BTC (the current mainnet era), halving every 210,000 blocks.
 
 ### Rewards
@@ -197,9 +197,11 @@ apps/admin                    + Playground section
 | Mutation | `txs.broadcast({ hex })` | Validate, add to the mempool, handle RBF; returns the txid or a policy error |
 | Mutation | `faucet.claim({ address, deviceId, nonce })` | Check PoW and cooldowns, send coins |
 | Mutation | `miner.submitShare({ tipHash, payoutAddress, nonce })` | Check the share, pull the next block in |
+| Query | `bank.account({ token })`, `price.chart({ range })` | Bevolut's balances, entries and limits; the price over a day, week, month or year |
+| Mutation | `bank.open`, `bank.topUp`, `bank.trade`, `bank.startCheck`, `bank.withdraw` | Bevolut: open an account with PoW, add play euros, buy and sell, prove a wallet, pay out |
 | Internal | `mining.mineBlock` | Scheduled; build the template, coinbase, confirm txs |
 | Internal | `traffic.tick` | Scheduled while synthetic traffic is on |
-| Internal | `price.refresh`, `mempool.expire` | Crons |
+| Internal | `price.refresh`, `price.refreshCharts`, `mempool.expire` | Crons |
 | Admin | `admin.stats`, `admin.updateSettings`, `admin.mineNow`, `admin.setPaused`, `admin.resetChain` | Behind `PLAYGROUND_SERVICE_KEY` |
 
 ### Data model (sketch)
@@ -210,10 +212,15 @@ apps/admin                    + Playground section
 | `blocks` | Height, hash, previous hash, time, tx count, vsize, fees, reward split |
 | `transactions` | txid, hex, vsize, fee, fee rate, status (mempool / confirmed / replaced / expired), block height, first seen, replaced by, coinbase and bot flags |
 | `outputs` | `txid:vout`, address, value, created height, coinbase flag, spent by (mempool or confirmed) |
+| `balances` | Unspent sats at each of the server's own addresses, kept as they move |
 | `addressTxs` | Address ↔ txid index, for history |
 | `shares` | Tip hash, payout address, nonce, time |
 | `faucetClaims` | Address, device id, time |
 | `prices` | Currency, value, fetched at |
+| `priceCharts` | One document per range: start, step and closing prices |
+| `bankAccounts` | Hash of the account's token, deposit address, play euros, wallets proven, check under way |
+| `bankDeposits` | Payments to Bevolut's accounts: booked when they arrive, credited when they confirm (a coinbase, when it matures) |
+| `bankEntries` | Bevolut's books: top-ups, trades and withdrawals (refunded or not), in cents and sats |
 
 Live queries read small precomputed documents (mempool summary, projected blocks, fee estimates) that broadcasts and blocks keep up to date, not full table scans, so many subscribers stay cheap.
 
@@ -225,6 +232,7 @@ One versioned key, `ipb-playground:v1`:
 - BlueWallet settings: unit, currency, hidden balances
 - Locale
 - Device id: random, used only for faucet and miner limits
+- Bevolut: the account's token (the only way back into it), hidden balances
 - Miner payout address
 - Last seen genesis id, to detect a chain reset
 
@@ -237,7 +245,7 @@ Seeds are stored in plaintext. BlueWallet's optional storage encryption is later
 - **Real-seed warning** on every restore screen: BlueWallet's import, Sparrow's keystore, Jade's Restore Wallet (beside the device, since Jade's own screen stays English) and the Blockstream App's restore.
 - **Always-visible playground marker:** outside the phone and browser frames on desktop, a slim strip on mobile. mempool.space shows the Playground network.
 - **App routes:** strict CSP and no third-party scripts, since an XSS could read seeds from localStorage.
-- **Abuse limits:** PoW on faucet claims and shares, cooldowns per address and per device, a Convex rate limiter on broadcasts, tx size and ancestor limits, bot traffic caps.
+- **Abuse limits:** PoW on faucet claims and shares, cooldowns per address and per device, a Convex rate limiter on broadcasts and on Bevolut, tx size and ancestor limits, bot traffic caps.
 - **Chain reset** (admin only) creates a new genesis. Wallets notice the new genesis id and show "A rede foi reiniciada": balances drop to zero, seeds stay valid.
 
 ## 11. Admin: `apps/admin` → Playground
@@ -246,6 +254,7 @@ Seeds are stored in plaintext. BlueWallet's optional storage encryption is later
 - **Mining:** pause and resume, mine a block now, mean interval, min interval, share bonus, share target, max block vsize and txs.
 - **Faucet:** on or off, amount, cooldowns, faucet cut of the block reward.
 - **Synthetic traffic:** on or off, txs a minute, fee-rate range.
+- **Bevolut:** freeze withdrawals, play euros a day.
 - **Danger zone:** reset chain, with typed confirmation.
 - **Env:** `PLAYGROUND_CONVEX_URL`, `PLAYGROUND_SERVICE_KEY`.
 
@@ -262,7 +271,8 @@ Seeds are stored in plaintext. BlueWallet's optional storage encryption is later
 
 ## 13. Later
 
-- **Fiat loop:** fictional bank, Bevolut, a parody exchange. Deposit play EUR, buy BTC on a custodial exchange, withdraw to self-custody ("not your keys"). Guardrails before building any of it: no real-looking login or credential fields (accounts are created automatically), a permanent playground banner, noindex, parody names, no copied logos or assets.
+- **A parody exchange:** an order book instead of Bevolut's fixed price, with a play SEPA transfer in. Same guardrails as [Bevolut](#bevolut).
+- **Bevolut features shown but left out:** transfers, cards, stocks and points. Each tab says so.
 - **Lightning wallets** (e.g. Phoenix, Apache-2.0).
 - **More Jade models** (Jade Classic, Jade Core): the device body and buttons are separate from the screens, so another model is a new body and a button map.
 - **Jade features shown but disabled:** Liquid, Genuine Check, Duress PIN, firmware update, multisig registration, BIP85, JadeLink. **Blockstream App:** Liquid, Lightning, swaps, 2FA and multisig, buy, biometrics, Tor, custom node.
@@ -304,6 +314,20 @@ A desktop window: create or restore a BIP84 wallet, or add a hardware keystore (
 - One app id, two layouts over the same state: mobile (phone frame) and desktop (window). The user picks on first open and can switch; phones always get mobile.
 - Single-sig BIP84 only. Onboarding (create with backup and check, restore with the real-seed warning), a 6-digit app PIN that seals the seed, home, receive, send, transaction details, coin control and settings (unit, currency, hide balance, show recovery phrase, change PIN).
 - Jade: Bluetooth on mobile, USB on desktop, or QR. Pairing makes a watch-only wallet that signs on the device.
+
+### Bevolut
+
+A parody of a bank app that sells bitcoin, in a phone frame. The lesson: a balance is not bitcoin until it is withdrawn.
+
+- **Guardrails:** parody name, own logo and icons, no copied assets, no login, card or document fields, "Banco a brincar" always on screen, noindex, and an IBAN whose checksum fails on purpose.
+- **Account:** opened with one tap and a little proof of work. A random token in the browser is the only way in; the backend keeps its hash.
+- **Money:** play euros up to a daily limit (€10,000 by default). Buy and sell at the live price.
+- **Costs:** 1.49% a trade, at least €1.49, as Revolut's free plan publishes; the 0.5% spread and the €0.99 withdrawal fee are the playground's own. The review shows market price, Bevolut's price, spread, fee and the total cost.
+- **Bitcoin in:** each account has its own address, whose key the bank holds. A deposit shows as pending when it arrives and joins the balance after one confirmation, or when it matures if it was mined.
+- **Bitcoin out:** a real playground transaction from the bank's wallet, which the faucet fills. If it is ever dropped from the mempool, the account is refunded.
+- **Ownership check:** above €1,000, as EU rules ask, the user first pays a small exact amount to their Bevolut address. The amount alone passes the check, from whichever wallet; the app says that a real bank also looks at the address it comes from.
+- **Frozen withdrawals:** an admin switch. Buying and selling still work, withdrawing does not, and the app explains what that means.
+- **Chain reset** wipes the accounts; the app opens a new one and says so.
 
 ### Pairing within one page
 

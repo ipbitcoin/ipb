@@ -6,6 +6,7 @@ import { settingsPatch } from "./settings";
 export const txKind = v.union(
   v.literal("user"),
   v.literal("faucet"),
+  v.literal("bank"),
   v.literal("bot"),
   v.literal("coinbase")
 );
@@ -15,6 +16,13 @@ export const txStatus = v.union(
   v.literal("confirmed"),
   v.literal("replaced"),
   v.literal("expired")
+);
+
+export const chartRange = v.union(
+  v.literal("1D"),
+  v.literal("1W"),
+  v.literal("1M"),
+  v.literal("1Y")
 );
 
 export default defineSchema({
@@ -93,6 +101,8 @@ export default defineSchema({
     /** Position in its block; the coinbase is 0. */
     blockIndex: v.optional(v.number()),
     replacedBy: v.optional(v.string()),
+    /** How many Bevolut accounts it pays, if any. */
+    deposits: v.optional(v.number()),
     inputs: v.array(
       v.object({
         address: v.string(),
@@ -125,7 +135,15 @@ export default defineSchema({
     spentBy: v.optional(v.string()),
   })
     .index("by_outpoint", ["txid", "vout"])
-    .index("by_address_spent", ["address", "spentBy"]),
+    .index("by_address", ["address"])
+    .index("by_address_spent", ["address", "spentBy"])
+    .index("by_address_spent_value", ["address", "spentBy", "value"]),
+
+  /** Unspent sats at each of the server's own addresses, kept as they move. */
+  balances: defineTable({
+    address: v.string(),
+    value: v.number(),
+  }).index("by_address", ["address"]),
 
   shares: defineTable({
     tipHash: v.string(),
@@ -143,6 +161,76 @@ export default defineSchema({
     .index("by_address", ["address", "time"])
     .index("by_device", ["deviceId", "time"])
     .index("by_time", ["time"]),
+
+  /** Bevolut accounts, and what the bank's books say each one has. */
+  bankAccounts: defineTable({
+    tokenHash: v.string(),
+    /** Where the account receives bitcoin: one of the bank's addresses. */
+    address: v.string(),
+    cents: v.number(),
+    sats: v.number(),
+    /** Play euros added since `topUpDay`, for the daily limit. */
+    topUpDay: v.number(),
+    topUpTotal: v.number(),
+    /** Addresses that passed the ownership check. */
+    verified: v.array(v.string()),
+    /** The check under way: this exact amount stands for that wallet. */
+    check: v.optional(
+      v.object({ address: v.string(), sats: v.number(), time: v.number() })
+    ),
+  })
+    .index("by_token", ["tokenHash"])
+    .index("by_address", ["address"]),
+
+  /** Bitcoin sent to accounts: one row per transaction and account. */
+  bankDeposits: defineTable({
+    account: v.id("bankAccounts"),
+    txid: v.string(),
+    sats: v.number(),
+    time: v.number(),
+    /** Confirmed, and mature if it was mined: part of the balance. */
+    credited: v.boolean(),
+    /** On mined coins, the height that makes them spendable. */
+    matures: v.optional(v.number()),
+  })
+    .index("by_account", ["account"])
+    .index("by_account_credited", ["account", "credited"])
+    .index("by_credited_matures", ["credited", "matures"])
+    .index("by_txid", ["txid"]),
+
+  /** What each account did. Signed amounts, fees included. */
+  bankEntries: defineTable({
+    account: v.id("bankAccounts"),
+    kind: v.union(
+      v.literal("topUp"),
+      v.literal("buy"),
+      v.literal("sell"),
+      v.literal("withdrawal")
+    ),
+    time: v.number(),
+    cents: v.number(),
+    sats: v.number(),
+    /** Cents on a trade, sats on a withdrawal. */
+    fee: v.number(),
+    /** Euros per bitcoin, on a trade. */
+    rate: v.optional(v.number()),
+    address: v.optional(v.string()),
+    txid: v.optional(v.string()),
+    /** The withdrawal left the mempool unconfirmed and was given back. */
+    failed: v.optional(v.boolean()),
+  })
+    .index("by_account", ["account", "time"])
+    .index("by_txid", ["txid"]),
+
+  /** The BTC/EUR price over time, one row per range shown on charts. */
+  priceCharts: defineTable({
+    range: chartRange,
+    /** Closing prices, oldest first. */
+    points: v.array(v.number()),
+    /** When the first point is, and the gap between two, ms. */
+    start: v.number(),
+    step: v.number(),
+  }).index("by_range", ["range"]),
 
   prices: defineTable({
     currency: v.union(v.literal("EUR"), v.literal("USD")),

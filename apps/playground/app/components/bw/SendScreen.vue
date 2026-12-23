@@ -291,6 +291,17 @@ function applyRequest(text: string) {
   }
 }
 
+// A "bitcoin:" link pasted straight into the field reads as the paste
+// button and the scanner read it.
+watch(to, (value) => {
+  if (
+    /^bitcoin:/i.test(value.trim()) &&
+    addressKind(parsePaymentRequest(value).address)
+  ) {
+    applyRequest(value);
+  }
+});
+
 async function paste() {
   try {
     applyRequest(await navigator.clipboard.readText());

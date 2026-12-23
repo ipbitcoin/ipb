@@ -1,59 +1,18 @@
-import { ConvexError, v } from "convex/values";
+import { v } from "convex/values";
 
 import { addressKind, normalizeAddress } from "../shared/address";
-import { COINBASE_MATURITY } from "../shared/policy";
 import { faucetChallenge, meetsTarget } from "../shared/pow";
-import type { Doc } from "./_generated/dataModel";
 import { internalMutation, mutation, query } from "./_generated/server";
-import type { MutationCtx, QueryCtx } from "./_generated/server";
+import type { QueryCtx } from "./_generated/server";
 import { reject } from "./lib";
-import { acceptTx, feeEstimates, projectBlocks } from "./mempool";
+import { feeEstimates, projectBlocks } from "./mempool";
 import { ensureChain } from "./mining";
+import { payFrom } from "./payments";
 import { getSettings } from "./settings";
 import type { Settings } from "./settings";
-import { faucetKey, signPayment } from "./wallets";
+import { faucetKey } from "./wallets";
 
-/** Coins tried per claim: each try signs and verifies a transaction. */
-const MAX_TRIES = 10;
 const HOUR_MS = 60 * 60 * 1000;
-
-/** Whether a refusal only concerns the coin tried, so another may work. */
-function coinProblem(error: unknown): boolean {
-  if (!(error instanceof ConvexError)) {
-    return false;
-  }
-  const data: unknown = error.data;
-  const code =
-    typeof data === "object" && data !== null ? Reflect.get(data, "code") : "";
-  return code === "too-long-chain" || code === "spent" || code === "immature";
-}
-
-/** The faucet's spendable coins, confirmed ones first. */
-async function spendableCoins(ctx: MutationCtx, tipHeight: number) {
-  const { address } = faucetKey();
-  const coins = await ctx.db
-    .query("outputs")
-    .withIndex("by_address_spent", (q) =>
-      // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
-      q.eq("address", address).eq("spentBy", undefined)
-    )
-    .take(100);
-  const mature = coins.filter(
-    (coin) =>
-      coin.coinbaseHeight === undefined ||
-      tipHeight + 1 - coin.coinbaseHeight >= COINBASE_MATURITY
-  );
-  const confirmed: Doc<"outputs">[] = [];
-  const pending: Doc<"outputs">[] = [];
-  for (const coin of mature) {
-    const tx = await ctx.db
-      .query("txs")
-      .withIndex("by_txid", (q) => q.eq("txid", coin.txid))
-      .unique();
-    (tx?.status === "confirmed" ? confirmed : pending).push(coin);
-  }
-  return [...confirmed, ...pending];
-}
 
 /** When the address and the device may both claim again (0: already). */
 async function readyTime(
@@ -146,39 +105,20 @@ export const claim = mutation({
       reject("faucet-busy", oldest.time + HOUR_MS);
     }
 
-    const estimates = feeEstimates(
-      await projectBlocks(ctx, settings),
-      settings
-    );
-    const key = faucetKey();
-    // Enough for the payment and a fee at the medium rate, generously sized.
-    const needed = settings.faucetAmount + estimates.medium * 250;
-    const coins = (await spendableCoins(ctx, chain.tipHeight)).filter(
-      (coin) => coin.value >= needed
-    );
-    for (const coin of coins.slice(0, MAX_TRIES)) {
-      const hex = signPayment(
-        key,
-        coin,
-        address,
-        settings.faucetAmount,
-        estimates.medium
-      );
-      if (!hex) {
-        continue;
-      }
-      try {
-        const { txid } = await acceptTx(ctx, hex, "faucet");
-        await ctx.db.insert("faucetClaims", { address, deviceId, time: now });
-        return { amount: settings.faucetAmount, txid };
-      } catch (error) {
-        // Its unconfirmed chain may be too long: try the next coin.
-        if (!coinProblem(error)) {
-          throw error;
-        }
-      }
+    const estimates = feeEstimates(await projectBlocks(ctx, settings));
+    const paid = await payFrom(ctx, {
+      amount: settings.faucetAmount,
+      feeRate: estimates.medium,
+      key: faucetKey(),
+      kind: "faucet",
+      tipHeight: chain.tipHeight,
+      to: address,
+    });
+    if (!paid) {
+      reject("faucet-empty");
     }
-    return reject("faucet-empty");
+    await ctx.db.insert("faucetClaims", { address, deviceId, time: now });
+    return { amount: settings.faucetAmount, txid: paid.txid };
   },
 });
 

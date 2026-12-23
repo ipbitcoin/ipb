@@ -3,6 +3,7 @@ import { Transaction } from "@scure/btc-signer";
 
 import { addressKind, dustLimit, scriptAddress } from "../shared/address";
 import {
+  blockRoom,
   COINBASE_MATURITY,
   INCREMENTAL_RELAY_FEE_RATE,
   MAX_ANCESTORS,
@@ -16,6 +17,9 @@ import { verifyP2wpkhInput } from "../shared/verify";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { addMove, applyMoves } from "./balances";
+import type { BalanceMoves } from "./balances";
+import { bookDeposits, dropDeposits, refundWithdrawal } from "./bankLedger";
 import {
   getMempoolTotals,
   reject,
@@ -109,24 +113,36 @@ export async function evict(
   let count = 0;
   let vsize = 0;
   let fees = 0;
+  const moves: BalanceMoves = new Map();
   for (const tx of txs) {
     await ctx.db.patch(tx._id, { replacedBy, status });
     for (const input of tx.inputs) {
       const spent = await outputAt(ctx, input.txid, input.vout);
       if (spent?.spentBy === tx.txid) {
         await ctx.db.patch(spent._id, { spentBy: undefined });
+        addMove(moves, spent.address, spent.value);
       }
     }
     for (let vout = 0; vout < tx.outputs.length; vout += 1) {
       const output = await outputAt(ctx, tx.txid, vout);
       if (output) {
         await ctx.db.delete(output._id);
+        if (!output.spentBy) {
+          addMove(moves, output.address, -output.value);
+        }
       }
+    }
+    if (tx.kind === "bank") {
+      await refundWithdrawal(ctx, tx.txid);
+    }
+    if (tx.deposits) {
+      await dropDeposits(ctx, tx.txid);
     }
     count += 1;
     vsize += tx.vsize;
     fees += tx.fee;
   }
+  await applyMoves(ctx, moves);
   const totals = await getMempoolTotals(ctx);
   if (totals && count > 0) {
     await ctx.db.patch(totals._id, {
@@ -194,6 +210,8 @@ async function makeRoom(
 }
 
 export interface Accepted {
+  /** The address of its first input. */
+  from: string;
   txid: string;
   fee: number;
   vsize: number;
@@ -238,6 +256,11 @@ export async function acceptTx(
     existing &&
     (existing.status === "mempool" || existing.status === "confirmed")
   ) {
+    reject("already-known");
+  }
+  // Bevolut gave this one back to its customer. Only the bank may send it
+  // again, or anyone could have it pay twice.
+  if (existing?.kind === "bank" && kind !== "bank") {
     reject("already-known");
   }
 
@@ -376,8 +399,10 @@ export async function acceptTx(
   if (trimmed.size > 0) {
     await evict(ctx, trimmed.values(), "expired");
   }
+  const deposits = await bookDeposits(ctx, { kind, outputs, txid });
   const now = Date.now();
   await ctx.db.insert("txs", {
+    deposits: deposits || undefined,
     fee,
     feeRate,
     hex: rawHex.toLowerCase(),
@@ -389,6 +414,7 @@ export async function acceptTx(
     txid,
     vsize,
   });
+  const moves: BalanceMoves = new Map();
   for (const [vout, output] of outputs.entries()) {
     await ctx.db.insert("outputs", {
       address: output.address,
@@ -396,17 +422,20 @@ export async function acceptTx(
       value: output.value,
       vout,
     });
+    addMove(moves, output.address, output.value);
   }
   for (const coin of spentOutputs) {
     await ctx.db.patch(coin._id, { spentBy: txid });
+    addMove(moves, coin.address, -coin.value);
   }
+  await applyMoves(ctx, moves);
   const totals = await requireMempoolTotals(ctx);
   await ctx.db.patch(totals._id, {
     count: totals.count + 1,
     fees: totals.fees + fee,
     vsize: totals.vsize + vsize,
   });
-  return { fee, txid, vsize };
+  return { fee, from: inputs[0]?.address ?? "", txid, vsize };
 }
 
 export interface ProjectedBlock {
@@ -416,6 +445,8 @@ export interface ProjectedBlock {
   feeMin: number;
   feeMedian: number;
   feeMax: number;
+  /** No room left: getting in takes outbidding its cheapest transaction. */
+  full: boolean;
 }
 
 export interface FeeEstimates {
@@ -434,8 +465,8 @@ const PROJECTED_BLOCKS = 8;
 
 /**
  * The mempool as the next blocks would take it: highest fee rate first,
- * packed into blocks of the current maximum size. The last block also
- * holds whatever doesn't fit in the others.
+ * packed into the room each block has beside its coinbase. The last block
+ * also holds whatever doesn't fit in the others.
  */
 export async function projectBlocks(
   ctx: QueryCtx,
@@ -452,12 +483,12 @@ export async function projectBlocks(
     rates: number[];
     vsize: number;
   }
+  const room = blockRoom(settings);
   const blocks: Draft[] = [];
   let current: Draft = { fees: 0, rates: [], vsize: 0 };
   for (const tx of txs) {
     const full =
-      current.vsize + tx.vsize > settings.maxBlockVsize ||
-      current.rates.length >= settings.maxBlockTxs;
+      current.vsize + tx.vsize > room.vsize || current.rates.length >= room.txs;
     if (full && blocks.length < PROJECTED_BLOCKS - 1) {
       blocks.push(current);
       current = { fees: 0, rates: [], vsize: 0 };
@@ -470,13 +501,17 @@ export async function projectBlocks(
     blocks.push(current);
   }
 
-  return blocks.map((block) => {
+  return blocks.map((block, index) => {
     const ascending = block.rates.toSorted((a, b) => a - b);
     return {
       feeMax: ascending.at(-1) ?? 0,
       feeMedian: ascending[Math.floor(ascending.length / 2)] ?? 0,
       feeMin: ascending[0] ?? 0,
       fees: block.fees,
+      full:
+        index < blocks.length - 1 ||
+        block.vsize >= room.vsize * 0.95 ||
+        block.rates.length >= room.txs,
       txCount: block.rates.length,
       vsize: block.vsize,
     };
@@ -487,17 +522,10 @@ export async function projectBlocks(
  * The rate that gets into projected block `index`: above its cheapest
  * transaction if it's full, the relay minimum otherwise.
  */
-export function feeEstimates(
-  blocks: ProjectedBlock[],
-  settings: Settings
-): FeeEstimates {
+export function feeEstimates(blocks: ProjectedBlock[]): FeeEstimates {
   const needed = (index: number) => {
     const block = blocks[index];
-    const full =
-      block !== undefined &&
-      (block.vsize >= settings.maxBlockVsize * 0.95 ||
-        block.txCount >= settings.maxBlockTxs);
-    return full ? Math.ceil(block.feeMin + 0.01) : MIN_RELAY_FEE_RATE;
+    return block?.full ? Math.ceil(block.feeMin + 0.01) : MIN_RELAY_FEE_RATE;
   };
   const low = needed(5);
   const medium = Math.max(needed(2), low);

@@ -19,6 +19,21 @@
             {{ confirmState.options.description }}
           </AlertDialogDescription>
         </div>
+        <AdminField
+          v-if="confirmState.options.typed"
+          :label="`Escreva “${confirmState.options.typed}” para confirmar`"
+          html-for="confirm-typed"
+        >
+          <input
+            id="confirm-typed"
+            v-model="typed"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            class="field-input"
+            @keydown.enter="submit"
+          />
+        </AdminField>
         <!-- Plain buttons: Reka's Action/Cancel close the dialog before their
              child's click runs, which settled every confirm as a cancel. -->
         <div class="flex items-center justify-end gap-3">
@@ -28,7 +43,8 @@
           <UiButton
             type="button"
             :variant="confirmState.options.danger ? 'danger' : 'primary'"
-            @click="accept"
+            :disabled="!unlocked"
+            @click="submit"
           >
             {{ confirmState.options.confirmLabel ?? "Confirmar" }}
           </UiButton>
@@ -42,6 +58,25 @@
 import { confirmState, useConfirm } from "~/composables/useConfirm";
 
 const { accept, cancel } = useConfirm();
+
+const typed = ref("");
+const unlocked = computed(() => {
+  const word = confirmState.options.typed;
+  return !word || typed.value.trim().toLowerCase() === word.toLowerCase();
+});
+
+watch(
+  () => confirmState.options,
+  () => {
+    typed.value = "";
+  }
+);
+
+function submit() {
+  if (unlocked.value) {
+    accept();
+  }
+}
 
 // Escape / outside interaction closes → treat as cancel.
 function onOpenChange(isOpen: boolean) {

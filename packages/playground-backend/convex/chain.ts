@@ -71,7 +71,7 @@ export const fees = query({
     const settings = await getSettings(ctx);
     const projected = await projectBlocks(ctx, settings);
     return {
-      estimates: feeEstimates(projected, settings),
+      estimates: feeEstimates(projected),
       maxBlockVsize: settings.maxBlockVsize,
       meanIntervalSec: settings.meanIntervalSec,
       projected,

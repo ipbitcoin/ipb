@@ -4,11 +4,20 @@ import { v } from "convex/values";
 import { addressKind, dustLimit } from "../shared/address";
 import { blockHash, buildCoinbase, merkleRoot } from "../shared/block";
 import type { CoinbaseOutput } from "../shared/block";
-import { blockSubsidy, MAX_PAYOUTS, SATS_PER_BTC } from "../shared/policy";
+import {
+  blockRoom,
+  blockSubsidy,
+  COINBASE_MATURITY,
+  MAX_PAYOUTS,
+  SATS_PER_BTC,
+} from "../shared/policy";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { addMove, applyMoves, trackServerBalances } from "./balances";
+import type { BalanceMoves } from "./balances";
+import { bookDeposits, creditDeposits } from "./bankLedger";
 import {
   cancelJob,
   drawInterval,
@@ -23,8 +32,11 @@ import { botKeys, faucetKey } from "./wallets";
 
 const ZERO_HASH = "0".repeat(64);
 
-/** Room left in every block for the coinbase, up to MAX_PAYOUTS outputs. */
-const COINBASE_RESERVE_VSIZE = 10_000;
+/**
+ * Bevolut accounts one block may pay, as each is a write. More than any one
+ * transaction can (MAX_TX_VSIZE holds about 640 outputs), so none is stuck.
+ */
+const MAX_BLOCK_DEPOSITS = 1000;
 
 /**
  * The faucet starts with 1,000 BTC in 200 coins, so 200 claims can go out
@@ -114,6 +126,7 @@ export async function createGenesis(ctx: MutationCtx): Promise<void> {
   for (const [vout, output] of outputs.entries()) {
     await ctx.db.insert("outputs", { ...output, txid: coinbase.txid, vout });
   }
+  await trackServerBalances(ctx);
   await ctx.db.insert("chain", {
     genesisHash: hash,
     paused: false,
@@ -181,7 +194,9 @@ async function buildTemplate(
   const waiting = new Set(candidates.map((tx) => tx.txid));
   const outsideStatus = new Map<string, string | undefined>();
   const included: Doc<"txs">[] = [];
-  let vsize = COINBASE_RESERVE_VSIZE;
+  const room = blockRoom(settings);
+  let vsize = 0;
+  let deposits = 0;
   let progress = true;
 
   while (progress) {
@@ -190,10 +205,14 @@ async function buildTemplate(
       if (!waiting.has(tx.txid)) {
         continue;
       }
-      if (included.length >= settings.maxBlockTxs - 1) {
+      if (included.length >= room.txs) {
         return included;
       }
-      if (vsize + tx.vsize > settings.maxBlockVsize) {
+      const paid = tx.deposits ?? 0;
+      if (
+        vsize + tx.vsize > room.vsize ||
+        deposits + paid > MAX_BLOCK_DEPOSITS
+      ) {
         continue;
       }
       let ready = true;
@@ -222,6 +241,7 @@ async function buildTemplate(
         included.push(tx);
         waiting.delete(tx.txid);
         vsize += tx.vsize;
+        deposits += paid;
         progress = true;
       }
     }
@@ -332,6 +352,7 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
     txid: coinbase.txid,
     vsize: coinbase.vsize,
   });
+  const moves: BalanceMoves = new Map();
   for (const [vout, output] of outputs.entries()) {
     await ctx.db.insert("outputs", {
       ...output,
@@ -339,7 +360,9 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
       txid: coinbase.txid,
       vout,
     });
+    addMove(moves, output.address, output.value);
   }
+  await applyMoves(ctx, moves);
   for (const [index, tx] of included.entries()) {
     await ctx.db.patch(tx._id, {
       blockIndex: index + 1,
@@ -347,6 +370,18 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
       status: "confirmed",
     });
   }
+  await bookDeposits(ctx, {
+    kind: "coinbase",
+    // Spendable by the block after this one.
+    matures: height + COINBASE_MATURITY - 1,
+    outputs,
+    txid: coinbase.txid,
+  });
+  await creditDeposits(
+    ctx,
+    included.filter((tx) => tx.deposits).map((tx) => tx.txid),
+    height
+  );
   for (const share of shares) {
     await ctx.db.delete(share._id);
   }
@@ -393,7 +428,8 @@ export const mine = internalMutation({
 
 /**
  * Every minute: creates the chain if there is none, mines a block whose
- * job went missing, and puts the schedule back.
+ * job went missing, and puts the schedule back. Also starts tracking the
+ * server balances a chain from before them lacks.
  */
 export const watchdog = internalMutation({
   args: {},
@@ -403,7 +439,11 @@ export const watchdog = internalMutation({
       await createGenesis(ctx);
       return;
     }
-    if (chain.paused || chain.resetting) {
+    if (chain.resetting) {
+      return;
+    }
+    await trackServerBalances(ctx);
+    if (chain.paused) {
       return;
     }
     const round = await requireRound(ctx);

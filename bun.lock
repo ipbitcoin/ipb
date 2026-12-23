@@ -131,6 +131,7 @@
       "name": "@ipb/playground-backend",
       "version": "0.0.1",
       "dependencies": {
+        "@convex-dev/rate-limiter": "0.3.2",
         "@noble/curves": "2.5.0",
         "@noble/hashes": "2.5.0",
         "@scure/base": "2.5.1",

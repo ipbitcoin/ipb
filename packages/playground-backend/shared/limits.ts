@@ -3,6 +3,7 @@
  * them, and the admin form uses them for its inputs.
  */
 export const SETTING_LIMITS = {
+  bankTopUpLimit: { max: 1_000_000, min: 0 },
   faucetAddressCooldownSec: { max: 604_800, min: 0 },
   faucetAmount: { max: 100_000_000, min: 1000 },
   faucetBits: { max: 26, min: 0 },

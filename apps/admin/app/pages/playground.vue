@@ -171,7 +171,7 @@ interface Group {
   key: string;
   title: string;
   description: string;
-  toggle?: "faucetEnabled" | "trafficEnabled";
+  toggle?: "bankFrozen" | "faucetEnabled" | "trafficEnabled";
   toggleLabel?: string;
   fields: { key: NumericSetting; label: string; unit?: string }[];
 }
@@ -245,6 +245,17 @@ const GROUPS: Group[] = [
     title: "Tráfego sintético",
     toggle: "trafficEnabled",
     toggleLabel: "Ativo",
+  },
+  {
+    description:
+      "O banco a brincar. Congelar os levantamentos mostra o que é ter bitcoin à guarda de outros.",
+    fields: [
+      { key: "bankTopUpLimit", label: "Euros a brincar", unit: "€ por dia" },
+    ],
+    key: "bank",
+    title: "Bevolut",
+    toggle: "bankFrozen",
+    toggleLabel: "Congelar levantamentos",
   },
 ];
 
@@ -347,6 +358,7 @@ async function reset() {
     description:
       "Apaga todos os blocos, transações e moedas e começa uma cadeia nova. As carteiras dos utilizadores ficam com saldo zero. As definições mantêm-se.",
     title: "Reiniciar a cadeia do playground?",
+    typed: "reiniciar",
   });
   if (confirmed) {
     await run("reset");

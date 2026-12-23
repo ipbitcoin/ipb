@@ -253,16 +253,14 @@ export function parseUriAmount(input: string): number | null {
 export const TARGET_BLOCKS = [1, 2, 3, 4, 5, 6, 8, 10, 25, 50];
 
 export function targetFeeRate(
-  projected: { feeMin: number; vsize: number }[],
-  maxBlockVsize: number,
+  projected: { feeMin: number; full: boolean }[],
   target: number
 ): number {
   const block = projected[target - 1];
   if (!block) {
     return 1;
   }
-  const full = target < projected.length || block.vsize >= maxBlockVsize * 0.95;
-  return full ? Math.max(1, Math.ceil(block.feeMin + 0.01)) : 1;
+  return block.full ? Math.max(1, Math.ceil(block.feeMin + 0.01)) : 1;
 }
 
 // The raw transaction's fields, for the hex view's colours.

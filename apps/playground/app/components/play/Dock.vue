@@ -1,13 +1,13 @@
 <template>
   <nav
     :aria-label="t('shell.apps')"
-    class="flex w-[88px] shrink-0 flex-col items-center gap-1 border-r border-black/6 bg-white py-3"
+    class="flex w-[88px] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-black/6 bg-white py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
   >
     <button
       v-for="app in APP_IDS"
       :key="app"
       type="button"
-      class="group relative flex w-[76px] cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1 py-2 transition-colors duration-150 ease-out hover:bg-black/4 focus-visible:outline-2 focus-visible:outline-brand"
+      class="group relative flex w-[76px] shrink-0 cursor-pointer flex-col items-center gap-1.5 rounded-xl px-1 py-2 transition-colors duration-150 ease-out hover:bg-black/4 focus-visible:outline-2 focus-visible:outline-brand"
       :aria-pressed="isOpen(app)"
       @click="emit('pick', app)"
     >

@@ -110,6 +110,12 @@ const uri = computed(() =>
     : (wallet.value?.receiveAddress.value ?? "")
 );
 
+useShownQr(() =>
+  uri.value
+    ? { app: "bluewallet", label: t("bw.receive.title"), parts: [uri.value] }
+    : null
+);
+
 const qr = computed(() =>
   renderSVG(uri.value, { border: 0, ecc: "Q", blackColor: "#0c2550" })
 );

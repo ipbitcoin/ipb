@@ -1,0 +1,266 @@
+{
+  "bevolut": {
+    "banner": "Pretend bank · nothing here is real money",
+    "reset": "The playground network started over, and so did Bevolut: we opened you a new account.",
+    "common": {
+      "loading": "Loading",
+      "back": "Back",
+      "close": "Close",
+      "continue": "Continue",
+      "copied": "Copied",
+      "copy": "Copy",
+      "copyFailed": "Couldn't copy",
+      "fell": "Down",
+      "hidden": "Balance hidden",
+      "hide": "Hide balances",
+      "max": "Max",
+      "rose": "Up",
+      "search": "Search",
+      "show": "Show balances",
+      "offline": "No answer. Trying again…"
+    },
+    "date": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "intro": {
+      "title": "Buy bitcoin at a pretend bank",
+      "lead": "Bevolut is a parody of a banking app, for learning to buy, sell and withdraw.",
+      "opening": "Opening your account. Your browser does a few seconds of proof of work.",
+      "retry": "Try again",
+      "start": "Open account",
+      "parody": {
+        "title": "Not a bank",
+        "text": "It has no link to Revolut or to any bank. It never asks for passwords, cards or documents."
+      },
+      "real": {
+        "title": "Real price, play euros",
+        "text": "You buy and sell around bitcoin's current price, with the bank's spread and fee. Withdrawals are transactions on the playground network."
+      },
+      "keys": {
+        "title": "The bank holds the keys",
+        "text": "Just like a real banking app. The bitcoin is only yours once you withdraw it to your own wallet."
+      }
+    },
+    "tabs": {
+      "label": "Bevolut tabs",
+      "home": "Home",
+      "invest": "Invest",
+      "payments": "Payments",
+      "crypto": "Crypto",
+      "points": "BevPoints"
+    },
+    "other": {
+      "action": "Go to Crypto",
+      "invest": "Stocks and funds were left out: the playground only has bitcoin.",
+      "payments": "Transfers and cards were left out: these euros never leave Bevolut.",
+      "points": "Points were left out: the playground doesn't reward spending."
+    },
+    "home": {
+      "accounts": "Accounts",
+      "addMoney": "Add money",
+      "cash": "Cash",
+      "crypto": "Crypto",
+      "details": "Details",
+      "empty": "No transactions yet",
+      "emptyHint": "Add some play euros and buy bitcoin for the first time.",
+      "exchange": "Exchange",
+      "more": "More",
+      "personal": "Personal",
+      "seeAll": "See all",
+      "wealth": "Total wealth"
+    },
+    "crypto": {
+      "pending": "{amount} arriving, waiting to confirm",
+      "receive": "Receive",
+      "receiveHint": "Your Bevolut account's address",
+      "receiveTitle": "Receive Bitcoin",
+      "risk": "Capital at risk",
+      "send": "Send",
+      "sendHint": "To a wallet of yours or someone else's",
+      "sendTitle": "Send Bitcoin",
+      "trade": "Trade"
+    },
+    "keys": {
+      "action": "Withdraw to my wallet",
+      "text": "What you see here is a balance, not bitcoin: the bank has the keys. Withdraw to your own wallet to really have it.",
+      "title": "This bitcoin isn't yours yet"
+    },
+    "frozen": {
+      "title": "Withdrawals paused",
+      "text": "Your funds are safe. We are working to restore the service.",
+      "why": "What does this mean?",
+      "lesson": "Whoever holds the keys decides when you may withdraw. In 2022, Celsius and FTX paused withdrawals shortly before filing for bankruptcy. Not your keys, not your bitcoin."
+    },
+    "asset": {
+      "buy": "Buy",
+      "chart": "Chart of bitcoin's price in euros",
+      "holding": "Your Bitcoin",
+      "open": "Bitcoin price",
+      "past": {
+        "1D": "Past day",
+        "1W": "Past week",
+        "1M": "Past month",
+        "1Y": "Past year"
+      },
+      "range": "Period",
+      "ranges": {
+        "1D": "1D",
+        "1W": "1W",
+        "1M": "1M",
+        "1Y": "1Y"
+      },
+      "risk": "Bitcoin's real price, in euros. It can fall as fast as it rises.",
+      "sell": "Sell"
+    },
+    "exchange": {
+      "balance": "Balance: {amount}",
+      "buy": "Buy Bitcoin",
+      "cost": "Total cost",
+      "fee": "Fee",
+      "feeLine": "Includes a {amount} fee",
+      "market": "Market price",
+      "min": "The minimum is {amount}.",
+      "ours": "Bevolut's price",
+      "pay": "How much to exchange",
+      "rate": "1 BTC = {price}",
+      "review": "Review your trade",
+      "sell": "Sell Bitcoin",
+      "swap": "Switch between buying and selling",
+      "youGet": "You get",
+      "youPay": "You pay",
+      "spread": "Spread ({rate})",
+      "youSell": "You sell"
+    },
+    "topUp": {
+      "action": "Add",
+      "amount": "Amount in euros",
+      "free": "No fees",
+      "hint": "Play euros, right away",
+      "left": "You can add {amount} more in play euros today.",
+      "limit": "You've added the most a day allows. Come back at {time}.",
+      "min": "The minimum is {amount}.",
+      "title": "Add money",
+      "tooMuch": "That's more than you can still add today."
+    },
+    "details": {
+      "holder": "Beneficiary",
+      "invented": "This IBAN is made up and fails the checksum on purpose: no bank will take it.",
+      "lead": "Your euro account's details.",
+      "title": "Account details"
+    },
+    "receive": {
+      "address": "Bitcoin address",
+      "faucet": "Ask the faucet",
+      "lead": "Send from a playground wallet to this account.",
+      "note": "It joins your balance after 1 confirmation. The address is Bevolut's, not yours: the bank has the key.",
+      "qr": "QR code of the Bitcoin address"
+    },
+    "scan": {
+      "camera": "This device's camera",
+      "denied": "The browser didn't allow the camera. Allow it to scan the code.",
+      "nothing": "Show a QR code in another playground app, or use the camera.",
+      "pointAt": "Point the camera at",
+      "unsupported": "This browser has no camera available."
+    },
+    "send": {
+      "address": "Bitcoin address",
+      "amount": "Amount to send",
+      "funds": "Your balance doesn't cover the amount and the fees.",
+      "lead": "Choose where it goes. A confirmed transaction can't be undone.",
+      "min": "The minimum is {amount}.",
+      "most": "The most per withdrawal is {amount}.",
+      "network": "Network fee",
+      "noWallet": "You have no wallet in the playground yet. Create one to withdraw to.",
+      "openWallet": "Open BlueWallet",
+      "own": "Your wallets",
+      "recent": "Recent",
+      "scan": "Scan QR code",
+      "self": "That's this account's address. Choose a wallet outside Bevolut.",
+      "service": "Bevolut's fee",
+      "switchUnit": "Switch between bitcoin and euros",
+      "to": "To {name}"
+    },
+    "check": {
+      "amount": "Exact amount",
+      "from": "From",
+      "lead": "Above {amount}, European rules require confirming that the wallet is yours. Send this small amount from it to Bevolut: it stays in your balance.",
+      "note": "This only covers this address. In the playground the exact amount is enough; a real bank also checks which address it comes from.",
+      "passed": "Wallet confirmed",
+      "qr": "Confirmation request",
+      "title": "Is this wallet yours?",
+      "to": "To your Bevolut account",
+      "waiting": "Waiting for the payment",
+      "copy": "Copy request",
+      "open": "Copy and open {name}"
+    },
+    "review": {
+      "action": "Send",
+      "final": "Check the address. Nobody, not even Bevolut, can reverse a bitcoin transaction.",
+      "title": "Review and send",
+      "to": "To",
+      "total": "Total"
+    },
+    "done": {
+      "action": "Done",
+      "explorer": "View in mempool",
+      "topUp": "{amount} in your account",
+      "topUpText": "These are play euros. You can buy bitcoin now.",
+      "buy": "You bought {amount}",
+      "buyText": "It's in your Bevolut balance. To make it really yours, withdraw it to a wallet.",
+      "sell": "You sold for {amount}",
+      "sellText": "The euros are already in your account.",
+      "withdrawal": "{amount} on its way",
+      "withdrawalText": "The transaction is in the mempool and confirms with one of the next blocks."
+    },
+    "transactions": {
+      "empty": "Your transactions show up here.",
+      "none": "Nothing matches your search.",
+      "title": "Transactions"
+    },
+    "transaction": {
+      "fees": "Fees",
+      "id": "Transaction ID",
+      "returned": "The transaction left the mempool unconfirmed. The amount and the fees went back to your balance.",
+      "sent": "Sent",
+      "state": "Status",
+      "paid": "You paid",
+      "sold": "You sold",
+      "got": "You got"
+    },
+    "kinds": {
+      "buy": "BTC bought",
+      "deposit": "BTC received",
+      "sell": "BTC sold",
+      "topUp": "Money added",
+      "withdrawal": "BTC sent"
+    },
+    "states": {
+      "done": "Completed",
+      "failed": "Returned",
+      "pending": "Pending"
+    },
+    "profile": {
+      "device": "The account is kept in this browser. Clear the site's data and you lose access to it.",
+      "name": "Playground account",
+      "plan": "Standard plan",
+      "title": "Profile"
+    },
+    "fees": {
+      "checkAbove": "Confirm the wallet above",
+      "daily": "Play euros a day",
+      "free": "Free",
+      "lead": "What you pay Bevolut, and when.",
+      "limits": "Limits",
+      "most": "Most per withdrawal",
+      "note": "The trading fee follows the real app's free plan. The spread and the withdrawal fee are our own figures, for learning.",
+      "spread": "Spread on the price",
+      "title": "Fees and limits",
+      "topUp": "Adding money",
+      "trade": "Buying and selling",
+      "tradeValue": "{rate}, at least {min}",
+      "withdrawal": "Withdrawing bitcoin",
+      "withdrawalValue": "{amount} + network fee"
+    }
+  }
+}

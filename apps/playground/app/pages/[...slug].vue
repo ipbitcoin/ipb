@@ -37,7 +37,7 @@
               :data-window="app"
               class="relative flex min-h-0 min-w-0 flex-col rounded-2xl transition-[opacity,outline-color] duration-150"
               :class="[
-                app === 'bluewallet' || phoneLayout(app) ? 'self-start' : '',
+                phoneLayout(app) ? 'self-start' : '',
                 PANELS.has(app) ? 'max-h-full self-start' : '',
                 drag.dragged.value === app ? 'opacity-50' : '',
                 drag.over.value === app
@@ -55,6 +55,18 @@
                 @close="closeApp('bluewallet')"
               >
                 <BwApp />
+              </PlayPhoneWindow>
+              <PlayPhoneWindow
+                v-else-if="app === 'bevolut'"
+                id="window-bevolut"
+                app="bevolut"
+                :title="t('apps.bevolut.name')"
+                :height="phoneHeight"
+                dark
+                immersive
+                @close="closeApp('bevolut')"
+              >
+                <BevolutApp />
               </PlayPhoneWindow>
               <PlayPhoneWindow
                 v-else-if="
@@ -201,6 +213,12 @@
         >
           <BwApp />
         </div>
+        <div
+          v-else-if="routeApp === 'bevolut'"
+          class="mx-auto h-full max-w-[430px]"
+        >
+          <BevolutApp />
+        </div>
         <!-- A phone always gets the mobile app. -->
         <div
           v-else-if="routeApp === 'blockstream'"
@@ -331,7 +349,11 @@ const blockstreamStatusLight = useBlockstreamStatusLight();
 
 /** Apps that sit in a phone frame, as tall as their content. */
 function phoneLayout(app: AppId): boolean {
-  return app === "blockstream" && blockstreamLayout.value === "mobile";
+  return (
+    app === "bluewallet" ||
+    app === "bevolut" ||
+    (app === "blockstream" && blockstreamLayout.value === "mobile")
+  );
 }
 
 /**
@@ -362,7 +384,7 @@ const layout = computed(() => {
       };
     }
     const first = group[0];
-    if (first === "bluewallet" || (first && phoneLayout(first))) {
+    if (first && phoneLayout(first)) {
       return "max-content";
     }
     if (first === "blockstream") {

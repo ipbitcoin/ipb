@@ -11,6 +11,11 @@ crons.interval(
 );
 crons.interval("refresh the BTC price", { minutes: 5 }, internal.price.refresh);
 crons.interval(
+  "refresh the price charts",
+  { minutes: 15 },
+  internal.price.refreshCharts
+);
+crons.interval(
   "expire two-week-old mempool transactions",
   { minutes: 10 },
   internal.mempool.expire

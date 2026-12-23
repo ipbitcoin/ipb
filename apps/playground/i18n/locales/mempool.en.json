@@ -172,6 +172,7 @@
       "received": "Total received",
       "sent": "Total sent",
       "txCount": "Transactions",
+      "tooMany": "This address has too many coins to add up its totals. The lists show only the newest.",
       "type": "Type",
       "qr": "Address QR code",
       "txs": "Transactions",

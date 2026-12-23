@@ -1,6 +1,6 @@
 import { addressKind } from "@ipb/playground-backend/shared/address";
 
-type WalletApp = "bluewallet" | "sparrow" | "blockstream";
+type WalletApp = "bevolut" | "bluewallet" | "sparrow" | "blockstream";
 
 function create() {
   const store = usePlaygroundStore();
@@ -17,7 +17,7 @@ function create() {
         return;
       }
       if (store.value.genesisHash && store.value.genesisHash !== genesis) {
-        pending.value = ["bluewallet", "sparrow", "blockstream"];
+        pending.value = ["bevolut", "bluewallet", "sparrow", "blockstream"];
         for (const wallet of store.value.wallets) {
           wallet.frozen = [];
           wallet.memos = {};

@@ -16,6 +16,10 @@
       "name": "Jade Plus",
       "description": "A hardware wallet: keys stay on the device, which signs over USB, Bluetooth or QR."
     },
+    "bevolut": {
+      "name": "Bevolut",
+      "description": "A pretend bank. Buy bitcoin with play euros and withdraw it to your wallet."
+    },
     "mempool": {
       "name": "mempool",
       "description": "The open-source block explorer. Follow transactions into blocks."
@@ -87,6 +91,16 @@
     "maturity": "Mined coins can be spent after 100 confirmations, as on bitcoin. With a block every ~2 minutes, that's about 3 hours."
   },
   "errors": {
+    "bank-account": "This account is gone. Open Bevolut again.",
+    "bank-amount": "That amount isn't possible.",
+    "bank-check": "First confirm that this wallet is yours.",
+    "bank-empty": "Bevolut has no bitcoin to pay with right now. Try again after the next block.",
+    "bank-fee": "The fees went up meanwhile. Check them and confirm again.",
+    "bank-frozen": "Withdrawals are paused.",
+    "bank-funds": "Your balance isn't enough.",
+    "bank-no-price": "No bitcoin price right now. Try again in a moment.",
+    "bank-price": "The price moved meanwhile. Check it and confirm again.",
+    "bank-top-up-limit": "You've added the most a day allows.",
     "already-known": "This transaction is already in the mempool.",
     "bad-signature": "A signature doesn't check out.",
     "cooldown": "Too soon. Try again later.",
@@ -104,6 +118,7 @@
     "nonstandard": "The network doesn't relay this kind of transaction.",
     "not-ready": "The network is starting. Try again in a moment.",
     "pow": "The proof of work went stale with a new block. Try again.",
+    "rate-limited": "Too many transactions in a row. Wait a moment and try again.",
     "rbf-fee": "A replacement must pay a higher fee and fee rate than what it replaces.",
     "spent": "It spends a coin that's already spent.",
     "too-large": "The transaction is too large.",

@@ -235,7 +235,17 @@ const projected = computed(() => {
   const blocks: typeof current.projected =
     current.projected.length > 0
       ? current.projected
-      : [{ feeMax: 0, feeMedian: 0, feeMin: 0, fees: 0, txCount: 0, vsize: 0 }];
+      : [
+          {
+            feeMax: 0,
+            feeMedian: 0,
+            feeMin: 0,
+            fees: 0,
+            full: false,
+            txCount: 0,
+            vsize: 0,
+          },
+        ];
   return blocks
     .map((block, index) => {
       const ratio = block.vsize / current.maxBlockVsize;

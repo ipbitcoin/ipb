@@ -17,7 +17,7 @@ const securityHeaders = {
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
     "media-src 'self' blob:",
     `connect-src 'self' ${convexOrigin} ${convexOrigin.replace(/^http/, "ws")}`,
@@ -75,6 +75,7 @@ export default defineNuxtConfig({
         code: "pt",
         files: [
           "pt.json",
+          "bevolut.pt.json",
           "blockstream.pt.json",
           "bluewallet.pt.json",
           "jade.pt.json",
@@ -88,6 +89,7 @@ export default defineNuxtConfig({
         code: "en",
         files: [
           "en.json",
+          "bevolut.en.json",
           "blockstream.en.json",
           "bluewallet.en.json",
           "jade.en.json",
@@ -103,6 +105,9 @@ export default defineNuxtConfig({
   modules: ["reka-ui/nuxt", "@nuxtjs/google-fonts", "@nuxtjs/i18n"],
   routeRules: {
     "/**": { headers: securityHeaders },
+    // A parody of a bank: search engines shouldn't offer it as one.
+    "/bevolut": { headers: { "X-Robots-Tag": "noindex" } },
+    "/en/bevolut": { headers: { "X-Robots-Tag": "noindex" } },
     // The apps once lived under /play.
     "/en/play": { redirect: "/en" },
     "/en/play/**": { redirect: "/en/**" },

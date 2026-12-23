@@ -1,9 +1,11 @@
 import { v } from "convex/values";
 
 import { addressKind, normalizeAddress } from "../shared/address";
+import { blockRoom } from "../shared/policy";
 import type { Doc } from "./_generated/dataModel";
 import { query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
+import { trackedBalance } from "./balances";
 import { latestPrices } from "./chain";
 import { getChain, getMempoolTotals, getRound, txSummary } from "./lib";
 import type { TxSummary } from "./lib";
@@ -43,7 +45,7 @@ export const overview = query({
       .take(8);
     return {
       blocks: blocks.map(blockSummary),
-      fees: feeEstimates(projected, settings),
+      fees: feeEstimates(projected),
       maxBlockVsize: settings.maxBlockVsize,
       meanIntervalSec: settings.meanIntervalSec,
       mempool: {
@@ -62,7 +64,7 @@ export const overview = query({
 });
 
 /** Transaction kinds the dashboard lists: all but coinbases. */
-const LISTED_KINDS = ["user", "faucet", "bot"] as const;
+const LISTED_KINDS = ["user", "faucet", "bank", "bot"] as const;
 const LATEST_COUNT = 6;
 
 /** Latest transactions and replacements, for the dashboard tables. */
@@ -212,7 +214,7 @@ export const tx = query({
         )
         .take(4000);
       const vsizeAhead = ahead.reduce((sum, other) => sum + other.vsize, 0);
-      blocksAhead = Math.floor(vsizeAhead / settings.maxBlockVsize);
+      blocksAhead = Math.floor(vsizeAhead / blockRoom(settings).vsize);
       nextBlockAt = (await getRound(ctx))?.nextBlockAt ?? null;
     }
 
@@ -236,7 +238,14 @@ export const tx = query({
   },
 });
 
-/** An address: balance, totals, coins and latest transactions. */
+/** Coins added up for one address; the faucet has far more. */
+const MAX_ADDRESS_COINS = 1000;
+
+/**
+ * An address: balance, totals, coins and latest transactions. With more
+ * coins than can be added up, only its newest are read: `totals` is null,
+ * and so is the balance unless the server keeps it.
+ */
 export const address = query({
   args: { address: v.string() },
   handler: async (ctx, args) => {
@@ -248,8 +257,10 @@ export const address = query({
     }
     const outputs = await ctx.db
       .query("outputs")
-      .withIndex("by_address_spent", (q) => q.eq("address", target))
-      .take(1000);
+      .withIndex("by_address", (q) => q.eq("address", target))
+      .order("desc")
+      .take(MAX_ADDRESS_COINS + 1);
+    const partial = outputs.length > MAX_ADDRESS_COINS;
 
     const txids = new Set<string>();
     let received = 0;
@@ -290,12 +301,14 @@ export const address = query({
 
     return {
       address: target,
-      balance: received - sent,
+      balance: partial
+        ? ((await trackedBalance(ctx, target))?.value ?? null)
+        : received - sent,
       kind,
-      received,
-      sent,
       tipHeight: chain.tipHeight,
-      txCount: txs.length,
+      totals: partial
+        ? null
+        : { received, sent, txCount: txs.length, utxoCount: utxos.length },
       txs: txs.slice(0, 50),
       utxos: utxos.slice(0, 100),
     };

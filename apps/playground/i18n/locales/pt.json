@@ -16,6 +16,10 @@
       "name": "Jade Plus",
       "description": "Uma carteira de hardware: as chaves ficam no dispositivo, que assina por USB, Bluetooth ou QR."
     },
+    "bevolut": {
+      "name": "Bevolut",
+      "description": "Um banco a brincar. Compre bitcoin com euros a fingir e levante-o para a sua carteira."
+    },
     "mempool": {
       "name": "mempool",
       "description": "O explorador de blocos de código aberto. Siga transações até aos blocos."
@@ -89,6 +93,16 @@
   "errors": {
     "already-known": "Esta transação já está na mempool.",
     "bad-signature": "Uma assinatura não é válida.",
+    "bank-account": "Esta conta já não existe. Reabra o Bevolut.",
+    "bank-amount": "Este montante não é possível.",
+    "bank-check": "Primeiro confirme que esta carteira é sua.",
+    "bank-empty": "O Bevolut está sem bitcoin para pagar agora. Tente de novo após o próximo bloco.",
+    "bank-fee": "As comissões subiram entretanto. Confira e confirme outra vez.",
+    "bank-frozen": "Os levantamentos estão suspensos.",
+    "bank-funds": "O saldo não chega.",
+    "bank-no-price": "Sem preço do bitcoin por agora. Tente daqui a pouco.",
+    "bank-price": "O preço mudou entretanto. Confira e confirme outra vez.",
+    "bank-top-up-limit": "Já adicionou o máximo por dia.",
     "cooldown": "Ainda é cedo. Tente mais tarde.",
     "dust": "Uma saída está abaixo do limite de poeira (dust).",
     "faucet-empty": "A faucet ficou sem moedas. Tente de novo após o próximo bloco.",
@@ -104,6 +118,7 @@
     "nonstandard": "A rede não retransmite este tipo de transação.",
     "not-ready": "A rede está a arrancar. Tente daqui a pouco.",
     "pow": "A prova de trabalho ficou desatualizada com um novo bloco. Tente de novo.",
+    "rate-limited": "Demasiadas transações seguidas. Espere um pouco e tente de novo.",
     "rbf-fee": "Uma substituição tem de pagar uma taxa e uma taxa por vbyte maiores do que a transação que substitui.",
     "spent": "Gasta uma moeda que já foi gasta.",
     "too-large": "A transação é demasiado grande.",

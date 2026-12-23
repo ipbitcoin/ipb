@@ -1,3 +1,5 @@
+import { TOKEN_PATTERN } from "@ipb/playground-backend/shared/bank";
+
 import type { Currency } from "~/utils/format";
 import { isSealedSeed } from "~/utils/seal";
 import type { SealedSeed } from "~/utils/seal";
@@ -12,6 +14,7 @@ export type AppId =
   | "sparrow"
   | "blockstream"
   | "jade"
+  | "bevolut"
   | "mempool"
   | "faucet"
   | "miner";
@@ -21,6 +24,7 @@ export const APP_IDS: readonly AppId[] = [
   "sparrow",
   "blockstream",
   "jade",
+  "bevolut",
   "mempool",
   "faucet",
   "miner",
@@ -178,6 +182,13 @@ export type SparrowUnit = "auto" | "btc" | "sats";
 export type SparrowUnitFormat = "dot" | "comma" | "space";
 
 export interface PlaygroundState {
+  bevolut: {
+    /** 64 hex digits that name the account: whoever has them has it. */
+    token: string;
+    /** The parody notice was read and an account asked for. */
+    introduced: boolean;
+    hideBalance: boolean;
+  };
   deviceId: string;
   /** The chain the wallets last saw; a new one means an admin reset it. */
   genesisHash: string | null;
@@ -411,6 +422,19 @@ function randomHex(bytes: number): string {
     .join("");
 }
 
+function readBevolut(value: unknown): PlaygroundState["bevolut"] {
+  const bevolut = isRecord(value) ? value : {};
+  const { token } = bevolut;
+  return {
+    hideBalance: bevolut.hideBalance === true,
+    introduced: bevolut.introduced === true,
+    token:
+      typeof token === "string" && TOKEN_PATTERN.test(token)
+        ? token
+        : randomHex(32),
+  };
+}
+
 function readJade(value: unknown): JadeDevice {
   const jade = isRecord(value) ? value : {};
   const { colour, connection, sealed } = jade;
@@ -474,6 +498,7 @@ function readWallet(value: unknown): StoredWallet | null {
 
 function initialState(): PlaygroundState {
   return {
+    bevolut: readBevolut(null),
     blockstream: readBlockstream(null),
     bluewallet: { currency: "EUR", hidden: [], unit: "btc" },
     deviceId: crypto.randomUUID(),
@@ -503,6 +528,7 @@ function readState(raw: string | null): PlaygroundState {
   const bluewallet = isRecord(parsed.bluewallet) ? parsed.bluewallet : {};
   const unit = bluewallet.unit;
   return {
+    bevolut: readBevolut(parsed.bevolut),
     blockstream: readBlockstream(parsed.blockstream),
     bluewallet: {
       currency: bluewallet.currency === "USD" ? "USD" : "EUR",

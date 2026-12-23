@@ -24,7 +24,7 @@
         <IconClose class="size-3.5" />
       </button>
     </div>
-    <PlayPhoneFrame :height="height" :dark="dark">
+    <PlayPhoneFrame :height="height" :dark="dark" :immersive="immersive">
       <slot />
     </PlayPhoneFrame>
   </section>
@@ -34,8 +34,14 @@
 import type { AppId } from "~/composables/usePlaygroundStore";
 
 withDefaults(
-  defineProps<{ app: AppId; title: string; height: number; dark?: boolean }>(),
-  { dark: false }
+  defineProps<{
+    app: AppId;
+    title: string;
+    height: number;
+    dark?: boolean;
+    immersive?: boolean;
+  }>(),
+  { dark: false, immersive: false }
 );
 const emit = defineEmits<{ close: [] }>();
 const { t } = useI18n();
