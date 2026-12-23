@@ -1,24 +1,31 @@
 import { describe, expect, test, vi } from "vitest";
 
 import { api, internal } from "../convex/_generated/api";
-import { bankKey } from "../convex/wallets";
+import { bankKey, botKeys, signTransfer } from "../convex/wallets";
 import { addressKind } from "../shared/address";
 import {
   bankChallenge,
   ibanOf,
   MIN_TRADE,
   MIN_TRADE_FEE,
+  PRICE_MAX_AGE_MS,
   quoteTrade,
   TOP_UP_DAY_MS,
   withdrawalFees,
 } from "../shared/bank";
-import { MEMPOOL_EXPIRY_MS, SATS_PER_BTC } from "../shared/policy";
+import {
+  COINBASE_MATURITY,
+  MEMPOOL_EXPIRY_MS,
+  SATS_PER_BTC,
+} from "../shared/policy";
 import {
   ALICE,
   BOB,
+  botCoin,
   claim,
   frozenClockAndSecrets,
   SERVICE_KEY,
+  share,
   solve,
   start,
   status,
@@ -81,6 +88,14 @@ async function withdraw(t: Test, sats: number, address = ALICE) {
     sats,
     token: TOKEN,
   });
+}
+
+/** Pays `values` to an address in one transaction from someone's wallet. */
+async function send(t: Test, address: string, ...values: number[]) {
+  const [wallet] = botKeys();
+  const outputs = values.map((value) => ({ address, value }));
+  const hex = wallet && signTransfer(wallet, [await botCoin(t)], outputs, 2);
+  return await t.mutation(api.txs.broadcast, { hex: hex ?? "" });
 }
 
 /** What the hot wallet's coins add up to. */
@@ -218,6 +233,9 @@ describe("trades", () => {
     await setPrice(t, PRICE * 1.004);
     await buy(t, 1000);
     expect((await account(t)).cents).toBe(0);
+
+    vi.setSystemTime(Date.now() + PRICE_MAX_AGE_MS + 1);
+    await expect(buy(t, 1000)).rejects.toThrow("bank-no-price");
   });
 });
 
@@ -319,26 +337,13 @@ describe("withdrawals", () => {
     const { address, check } = await account(t);
     await t.mutation(api.bank.startCheck, { address: ALICE, token: TOKEN });
     expect((await account(t)).check).toEqual(check);
-    const pay = async (value: number, txid: string) =>
-      await t.run(async (ctx) => {
-        await ctx.db.insert("outputs", { address, txid, value, vout: 0 });
-        await ctx.db.insert("txs", {
-          fee: 200,
-          feeRate: 1,
-          hex: "",
-          inputs: [],
-          kind: "user",
-          outputs: [{ address, value }],
-          status: "mempool",
-          time: Date.now(),
-          txid,
-          vsize: 200,
-        });
-      });
-    await pay((check?.sats ?? 0) + 1, "1".repeat(64));
+    const asked = check?.sats ?? 0;
+    // Neither another amount nor the bank's own payment proves anything.
+    await send(t, address, asked + 1);
+    await withdraw(t, asked, address);
     await expect(withdraw(t, large)).rejects.toThrow("bank-check");
 
-    await pay(check?.sats ?? 0, "2".repeat(64));
+    await send(t, address, asked);
 
     expect((await account(t)).verified).toEqual([ALICE]);
     await expect(withdraw(t, large, BOB)).rejects.toThrow("bank-check");
@@ -367,6 +372,50 @@ describe("deposits", () => {
       kind: "deposit",
       pending: false,
       sats: pending.pendingSats,
+    });
+  });
+
+  test("are one row a transaction, however many outputs", async () => {
+    const t = await startBank();
+    const { address, sats: before } = await account(t);
+    await send(t, address, ...Array.from({ length: 600 }, () => 300));
+    await mine(t);
+    const { entries, sats } = await account(t);
+    expect(sats).toBe(before + 600 * 300);
+    expect(entries.filter((entry) => entry.kind === "deposit")).toHaveLength(1);
+  });
+
+  test("go when their transaction does", async () => {
+    const t = await startBank();
+    const { address, sats: before } = await account(t);
+    await send(t, address, 50_000);
+    expect((await account(t)).pendingSats).toBe(50_000);
+
+    vi.setSystemTime(Date.now() + MEMPOOL_EXPIRY_MS + 1000);
+    await t.mutation(internal.mempool.expire, {});
+    await mine(t);
+
+    const { entries, pendingSats, sats } = await account(t);
+    expect({ pendingSats, sats }).toEqual({ pendingSats: 0, sats: before });
+    expect(entries.some((entry) => entry.kind === "deposit")).toBe(false);
+  });
+
+  test("of mined coins count once they mature", async () => {
+    const t = await startBank();
+    const { address, sats: before } = await account(t);
+    await share(t, address);
+    await mine(t);
+    const { pendingSats } = await account(t);
+    expect(pendingSats).toBeGreaterThan(SATS_PER_BTC);
+
+    for (let block = 2; block < COINBASE_MATURITY; block += 1) {
+      await mine(t);
+    }
+    expect((await account(t)).sats).toBe(before);
+    await mine(t);
+    expect(await account(t)).toMatchObject({
+      pendingSats: 0,
+      sats: before + pendingSats,
     });
   });
 });

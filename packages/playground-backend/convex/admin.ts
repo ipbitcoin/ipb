@@ -171,6 +171,7 @@ const WIPED_TABLES = [
   "shares",
   "faucetClaims",
   // Its bitcoin went with the chain, so the bank starts over too.
+  "bankDeposits",
   "bankEntries",
   "bankAccounts",
 ] as const;

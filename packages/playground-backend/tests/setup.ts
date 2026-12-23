@@ -4,9 +4,11 @@ import { convexTest } from "convex-test";
 import { afterEach, beforeEach, vi } from "vitest";
 
 import { api, internal } from "../convex/_generated/api";
+import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
 import { DEFAULT_SETTINGS } from "../convex/settings";
-import { faucetChallenge, meetsTarget } from "../shared/pow";
+import { botKeys } from "../convex/wallets";
+import { faucetChallenge, meetsTarget, minerChallenge } from "../shared/pow";
 
 const modules = import.meta.glob("../convex/**/*.*s");
 
@@ -62,6 +64,35 @@ export async function claim(t: Test, address: string, deviceId: string) {
     nonce: solve(faucetChallenge(tipHash, address)),
     tipHash,
   });
+}
+
+export async function share(t: Test, address: string) {
+  const { tipHash } = await status(t);
+  return await t.mutation(api.miner.submitShare, {
+    address,
+    nonce: solve(minerChallenge(tipHash, address)),
+    tipHash,
+  });
+}
+
+/** One of the traffic bot's premined coins, spendable from block 0. */
+export async function botCoin(t: Test): Promise<Doc<"outputs">> {
+  const [bot] = botKeys();
+  const coin = await t.run(async (ctx) =>
+    bot
+      ? await ctx.db
+          .query("outputs")
+          .withIndex("by_address_spent", (q) =>
+            // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
+            q.eq("address", bot.address).eq("spentBy", undefined)
+          )
+          .first()
+      : null
+  );
+  if (!coin) {
+    throw new Error("No bot coin");
+  }
+  return coin;
 }
 
 /** What every test here runs under. */

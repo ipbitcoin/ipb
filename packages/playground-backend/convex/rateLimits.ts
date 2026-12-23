@@ -16,10 +16,27 @@ const limiter = new RateLimiter(components.rateLimiter, {
     period: MINUTE,
     rate: 20,
   },
-  /** Bevolut accounts opened, everyone together. */
-  bankOpen: { capacity: 200, kind: "token bucket", period: MINUTE, rate: 60 },
-  /** Transactions relayed, everyone together: a full class with room. */
-  broadcast: { capacity: 600, kind: "token bucket", period: MINUTE, rate: 300 },
+  /**
+   * Bevolut accounts opened, everyone together. About what the work asked
+   * for lets a fast computer open on its own, or one could shut the rest out.
+   */
+  bankOpen: {
+    capacity: 2000,
+    kind: "token bucket",
+    period: MINUTE,
+    rate: 1000,
+  },
+  /**
+   * Transactions relayed, everyone together: a backstop, at twice what
+   * blocks confirm. This limit ignores fees, so it must not be what holds
+   * people up: a mempool that fills lets in whoever pays more.
+   */
+  broadcast: {
+    capacity: 2000,
+    kind: "token bucket",
+    period: MINUTE,
+    rate: 1000,
+  },
   /** Transactions relayed from one address. */
   broadcastFrom: {
     capacity: 40,

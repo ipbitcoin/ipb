@@ -4,14 +4,14 @@ import { api, internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 import { botKeys, faucetKey, signPayment } from "../convex/wallets";
 import { MEMPOOL_EXPIRY_MS, SATS_PER_BTC } from "../shared/policy";
-import { minerChallenge } from "../shared/pow";
 import {
   ALICE,
   BOB,
+  botCoin,
   claim,
   frozenClockAndSecrets,
   SERVICE_KEY,
-  solve,
+  share,
   start,
   status,
 } from "./setup";
@@ -21,35 +21,6 @@ frozenClockAndSecrets();
 
 async function chainRow(t: Test) {
   return await t.run(async (ctx) => await ctx.db.query("chain").first());
-}
-
-async function share(t: Test, address: string) {
-  const { tipHash } = await status(t);
-  return await t.mutation(api.miner.submitShare, {
-    address,
-    nonce: solve(minerChallenge(tipHash, address)),
-    tipHash,
-  });
-}
-
-/** One of the traffic bot's premined coins, spendable from block 0. */
-async function botCoin(t: Test): Promise<Doc<"outputs">> {
-  const [bot] = botKeys();
-  const coin = await t.run(async (ctx) =>
-    bot
-      ? await ctx.db
-          .query("outputs")
-          .withIndex("by_address_spent", (q) =>
-            // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
-            q.eq("address", bot.address).eq("spentBy", undefined)
-          )
-          .first()
-      : null
-  );
-  if (!coin) {
-    throw new Error("No bot coin");
-  }
-  return coin;
 }
 
 /** The bot paying Alice from `coin` at `feeRate` sat/vB. */

@@ -101,6 +101,8 @@ export default defineSchema({
     /** Position in its block; the coinbase is 0. */
     blockIndex: v.optional(v.number()),
     replacedBy: v.optional(v.string()),
+    /** How many Bevolut accounts it pays, if any. */
+    deposits: v.optional(v.number()),
     inputs: v.array(
       v.object({
         address: v.string(),
@@ -160,11 +162,7 @@ export default defineSchema({
     .index("by_device", ["deviceId", "time"])
     .index("by_time", ["time"]),
 
-  /**
-   * Bevolut accounts. `sats` is the balance on the bank's books; deposits
-   * are read from the chain, so an account that sold or withdrew them has
-   * negative books.
-   */
+  /** Bevolut accounts, and what the bank's books say each one has. */
   bankAccounts: defineTable({
     tokenHash: v.string(),
     /** Where the account receives bitcoin: one of the bank's addresses. */
@@ -176,11 +174,29 @@ export default defineSchema({
     topUpTotal: v.number(),
     /** Addresses that passed the ownership check. */
     verified: v.array(v.string()),
-    /** The check under way: this exact amount, from that wallet. */
+    /** The check under way: this exact amount stands for that wallet. */
     check: v.optional(
       v.object({ address: v.string(), sats: v.number(), time: v.number() })
     ),
-  }).index("by_token", ["tokenHash"]),
+  })
+    .index("by_token", ["tokenHash"])
+    .index("by_address", ["address"]),
+
+  /** Bitcoin sent to accounts: one row per transaction and account. */
+  bankDeposits: defineTable({
+    account: v.id("bankAccounts"),
+    txid: v.string(),
+    sats: v.number(),
+    time: v.number(),
+    /** Confirmed, and mature if it was mined: part of the balance. */
+    credited: v.boolean(),
+    /** On mined coins, the height that makes them spendable. */
+    matures: v.optional(v.number()),
+  })
+    .index("by_account", ["account"])
+    .index("by_account_credited", ["account", "credited"])
+    .index("by_credited_matures", ["credited", "matures"])
+    .index("by_txid", ["txid"]),
 
   /** What each account did. Signed amounts, fees included. */
   bankEntries: defineTable({

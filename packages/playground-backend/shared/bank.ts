@@ -22,6 +22,12 @@ export const MIN_TRADE = 200;
 /** How far the price may move between a preview and its order. */
 export const PRICE_TOLERANCE = 0.005;
 
+/**
+ * Trading stops on an older price, in case its sources go down: whoever
+ * looks the real one up would know which way to trade.
+ */
+export const PRICE_MAX_AGE_MS = 30 * 60 * 1000;
+
 /** Cents the bank keeps on each withdrawal, besides the network fee. */
 export const WITHDRAWAL_SERVICE_FEE = 99;
 

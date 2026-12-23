@@ -19,7 +19,7 @@ import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { addMove, applyMoves } from "./balances";
 import type { BalanceMoves } from "./balances";
-import { refundWithdrawal } from "./bankLedger";
+import { bookDeposits, dropDeposits, refundWithdrawal } from "./bankLedger";
 import {
   getMempoolTotals,
   reject,
@@ -134,6 +134,9 @@ export async function evict(
     }
     if (tx.kind === "bank") {
       await refundWithdrawal(ctx, tx.txid);
+    }
+    if (tx.deposits) {
+      await dropDeposits(ctx, tx.txid);
     }
     count += 1;
     vsize += tx.vsize;
@@ -396,8 +399,10 @@ export async function acceptTx(
   if (trimmed.size > 0) {
     await evict(ctx, trimmed.values(), "expired");
   }
+  const deposits = await bookDeposits(ctx, { kind, outputs, txid });
   const now = Date.now();
   await ctx.db.insert("txs", {
+    deposits: deposits || undefined,
     fee,
     feeRate,
     hex: rawHex.toLowerCase(),

@@ -2,14 +2,13 @@ import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
 
 import { TOKEN_PATTERN } from "../shared/bank";
-import { COINBASE_MATURITY } from "../shared/policy";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
-/** Bevolut's books: accounts, what came in on chain, and refunds. */
+/** Bevolut's books: accounts, what came in on the chain, and refunds. */
 
-/** Deposits one account may have; later ones aren't counted. */
-const MAX_DEPOSITS = 500;
+/** Addresses an account keeps as checked, newest last. */
+const MAX_VERIFIED = 50;
 
 /** Accounts are found by their token's hash, so the table holds no secrets. */
 export function hashToken(token: string): string {
@@ -30,79 +29,120 @@ export async function findAccount(
     .unique();
 }
 
-export interface Deposit {
+interface Payment {
+  kind: Doc<"txs">["kind"];
+  outputs: { address: string; value: number }[];
   txid: string;
-  vout: number;
-  sats: number;
-  time: number;
-  /** Confirmed, and mature if it was mined: part of the balance. */
-  credited: boolean;
+  /** For a coinbase: the height that makes it spendable. */
+  matures?: number;
 }
 
-/**
- * Bitcoin sent to the account's address, oldest first. The chain is the
- * record: nothing is copied into the books, so the two can't disagree. The
- * bank never spends these coins (its cold storage, so to speak), so the
- * list only grows.
- */
-export async function depositsTo(
+/** What a transaction pays to each account, for the few that pay any. */
+async function accountsPaid(
   ctx: QueryCtx,
-  address: string,
-  tipHeight: number
-): Promise<Deposit[]> {
-  const outputs = await ctx.db
-    .query("outputs")
-    .withIndex("by_address", (q) => q.eq("address", address))
-    .take(MAX_DEPOSITS);
-  const deposits: Deposit[] = [];
-  for (const output of outputs) {
-    const tx = await ctx.db
-      .query("txs")
-      .withIndex("by_txid", (q) => q.eq("txid", output.txid))
-      .unique();
-    if (!tx) {
-      continue;
-    }
-    const mature =
-      output.coinbaseHeight === undefined ||
-      tipHeight + 1 - output.coinbaseHeight >= COINBASE_MATURITY;
-    deposits.push({
-      credited: tx.status === "confirmed" && mature,
-      sats: output.value,
-      time: tx.time,
-      txid: output.txid,
-      vout: output.vout,
-    });
+  outputs: Payment["outputs"]
+): Promise<{ account: Doc<"bankAccounts">; sats: number }[]> {
+  const perAddress = new Map<string, number>();
+  for (const { address, value } of outputs) {
+    perAddress.set(address, (perAddress.get(address) ?? 0) + value);
   }
-  return deposits;
-}
-
-/** Bitcoin the account can use: its books plus what arrived on chain. */
-export function bitcoinBalance(
-  account: Doc<"bankAccounts">,
-  deposits: Deposit[]
-): number {
-  return deposits.reduce(
-    (sum, deposit) => sum + (deposit.credited ? deposit.sats : 0),
-    account.sats
-  );
+  const paid: { account: Doc<"bankAccounts">; sats: number }[] = [];
+  for (const [address, sats] of perAddress) {
+    const account = await ctx.db
+      .query("bankAccounts")
+      .withIndex("by_address", (q) => q.eq("address", address))
+      .unique();
+    if (account) {
+      paid.push({ account, sats });
+    }
+  }
+  return paid;
 }
 
 /**
- * The address whose ownership check just passed: a payment of the exact
- * amount asked for arrived after it was asked.
+ * Notes what a new transaction pays to accounts, to credit once it
+ * confirms, and returns how many it pays. The bank never spends these
+ * coins: its cold storage, so to speak.
+ *
+ * Passes an ownership check when the exact amount arrives from a wallet.
+ * Like the checks real services do, it can't tell whose wallet: anyone the
+ * customer asks can send it. The bank's own payments don't count, or a
+ * small withdrawal to oneself would do.
  */
-export function passedCheck(
-  account: Doc<"bankAccounts">,
-  deposits: Deposit[]
-): string | null {
-  const { check } = account;
-  const paid =
-    check &&
-    deposits.some(
-      (deposit) => deposit.sats === check.sats && deposit.time >= check.time
+export async function bookDeposits(
+  ctx: MutationCtx,
+  { kind, matures, outputs, txid }: Payment
+): Promise<number> {
+  const paid = await accountsPaid(ctx, outputs);
+  for (const { account, sats } of paid) {
+    await ctx.db.insert("bankDeposits", {
+      account: account._id,
+      credited: false,
+      matures,
+      sats,
+      time: Date.now(),
+      txid,
+    });
+    const { check } = account;
+    if (kind === "user" && check?.sats === sats) {
+      await ctx.db.patch(account._id, {
+        check: undefined,
+        verified: [...account.verified, check.address].slice(-MAX_VERIFIED),
+      });
+    }
+  }
+  return paid.length;
+}
+
+async function depositsOf(ctx: QueryCtx, txid: string) {
+  return await ctx.db
+    .query("bankDeposits")
+    .withIndex("by_txid", (q) => q.eq("txid", txid))
+    .collect();
+}
+
+/** Forgets the deposits of a transaction that left the mempool. */
+export async function dropDeposits(
+  ctx: MutationCtx,
+  txid: string
+): Promise<void> {
+  for (const deposit of await depositsOf(ctx, txid)) {
+    await ctx.db.delete(deposit._id);
+  }
+}
+
+/**
+ * Adds to the books what a new block at `height` makes spendable: the
+ * deposits in its transactions, and mined coins that just matured.
+ */
+export async function creditDeposits(
+  ctx: MutationCtx,
+  txids: string[],
+  height: number
+): Promise<void> {
+  const ready = await ctx.db
+    .query("bankDeposits")
+    .withIndex("by_credited_matures", (q) =>
+      q.eq("credited", false).gte("matures", 0).lte("matures", height)
+    )
+    .collect();
+  for (const txid of txids) {
+    ready.push(...(await depositsOf(ctx, txid)));
+  }
+  const gains = new Map<Id<"bankAccounts">, number>();
+  for (const deposit of ready) {
+    await ctx.db.patch(deposit._id, { credited: true });
+    gains.set(
+      deposit.account,
+      (gains.get(deposit.account) ?? 0) + deposit.sats
     );
-  return paid ? check.address : null;
+  }
+  for (const [id, sats] of gains) {
+    const account = await ctx.db.get(id);
+    if (account) {
+      await ctx.db.patch(id, { sats: account.sats + sats });
+    }
+  }
 }
 
 /** Gives a withdrawal back when its transaction leaves the mempool. */

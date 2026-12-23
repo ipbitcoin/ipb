@@ -7,6 +7,7 @@ import type { CoinbaseOutput } from "../shared/block";
 import {
   blockRoom,
   blockSubsidy,
+  COINBASE_MATURITY,
   MAX_PAYOUTS,
   SATS_PER_BTC,
 } from "../shared/policy";
@@ -16,6 +17,7 @@ import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { addMove, applyMoves, trackServerBalances } from "./balances";
 import type { BalanceMoves } from "./balances";
+import { bookDeposits, creditDeposits } from "./bankLedger";
 import {
   cancelJob,
   drawInterval,
@@ -29,6 +31,12 @@ import type { Settings } from "./settings";
 import { botKeys, faucetKey } from "./wallets";
 
 const ZERO_HASH = "0".repeat(64);
+
+/**
+ * Bevolut accounts one block may pay, as each is a write. More than any one
+ * transaction can (MAX_TX_VSIZE holds about 640 outputs), so none is stuck.
+ */
+const MAX_BLOCK_DEPOSITS = 1000;
 
 /**
  * The faucet starts with 1,000 BTC in 200 coins, so 200 claims can go out
@@ -188,6 +196,7 @@ async function buildTemplate(
   const included: Doc<"txs">[] = [];
   const room = blockRoom(settings);
   let vsize = 0;
+  let deposits = 0;
   let progress = true;
 
   while (progress) {
@@ -199,7 +208,11 @@ async function buildTemplate(
       if (included.length >= room.txs) {
         return included;
       }
-      if (vsize + tx.vsize > room.vsize) {
+      const paid = tx.deposits ?? 0;
+      if (
+        vsize + tx.vsize > room.vsize ||
+        deposits + paid > MAX_BLOCK_DEPOSITS
+      ) {
         continue;
       }
       let ready = true;
@@ -228,6 +241,7 @@ async function buildTemplate(
         included.push(tx);
         waiting.delete(tx.txid);
         vsize += tx.vsize;
+        deposits += paid;
         progress = true;
       }
     }
@@ -356,6 +370,18 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
       status: "confirmed",
     });
   }
+  await bookDeposits(ctx, {
+    kind: "coinbase",
+    // Spendable by the block after this one.
+    matures: height + COINBASE_MATURITY - 1,
+    outputs,
+    txid: coinbase.txid,
+  });
+  await creditDeposits(
+    ctx,
+    included.filter((tx) => tx.deposits).map((tx) => tx.txid),
+    height
+  );
   for (const share of shares) {
     await ctx.db.delete(share._id);
   }

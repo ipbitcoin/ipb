@@ -8,6 +8,7 @@ import {
   MIN_TOP_UP,
   MIN_WITHDRAWAL,
   needsOwnershipCheck,
+  PRICE_MAX_AGE_MS,
   PRICE_TOLERANCE,
   quoteTrade,
   TOKEN_PATTERN,
@@ -21,14 +22,7 @@ import { meetsTarget } from "../shared/pow";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import {
-  bitcoinBalance,
-  depositsTo,
-  findAccount,
-  hashToken,
-  passedCheck,
-} from "./bankLedger";
-import type { Deposit } from "./bankLedger";
+import { findAccount, hashToken } from "./bankLedger";
 import { latestPrices } from "./chain";
 import { getChain, reject, requireChain } from "./lib";
 import { feeEstimates, projectBlocks } from "./mempool";
@@ -46,10 +40,10 @@ import { bankDepositAddress, bankKey } from "./wallets";
  */
 
 const ENTRIES_SHOWN = 100;
-/** Addresses an account keeps as checked, newest last. */
-const MAX_VERIFIED = 50;
+/** Deposits on their way that are added up; nobody has this many. */
+const MAX_PENDING = 1000;
 
-/** An open account and what it holds, or a refusal. */
+/** An open account, or a refusal. */
 async function requireAccount(ctx: MutationCtx, token: string) {
   const chain = await requireChain(ctx);
   if (chain.resetting) {
@@ -60,18 +54,13 @@ async function requireAccount(ctx: MutationCtx, token: string) {
     reject("bank-account");
   }
   await limit(ctx, "bankAction", account._id);
-  const deposits = await depositsTo(ctx, account.address, chain.tipHeight);
-  return {
-    account,
-    chain,
-    deposits,
-    sats: bitcoinBalance(account, deposits),
-  };
+  return { account, chain };
 }
 
-async function requirePrice(ctx: QueryCtx): Promise<number> {
-  const { EUR } = await latestPrices(ctx);
-  if (!EUR) {
+/** The price now, refused once it is older than `maxAge`. */
+async function requirePrice(ctx: QueryCtx, maxAge = Infinity): Promise<number> {
+  const { EUR, fetchedAt } = await latestPrices(ctx);
+  if (!EUR || Date.now() - (fetchedAt ?? 0) > maxAge) {
     reject("bank-no-price");
   }
   return EUR;
@@ -88,17 +77,6 @@ function topUpTerms(
   };
 }
 
-/** Addresses the account proved to be its owner's. */
-function verifiedAddresses(
-  account: Doc<"bankAccounts">,
-  deposits: Deposit[]
-): string[] {
-  const passed = passedCheck(account, deposits);
-  return passed && !account.verified.includes(passed)
-    ? [...account.verified, passed].slice(-MAX_VERIFIED)
-    : account.verified;
-}
-
 /** The account as its app shows it. Null until it is opened. */
 export const account = query({
   args: { token: v.string() },
@@ -109,7 +87,17 @@ export const account = query({
       return null;
     }
     const settings = await getSettings(ctx);
-    const deposits = await depositsTo(ctx, found.address, chain.tipHeight);
+    const deposits = await ctx.db
+      .query("bankDeposits")
+      .withIndex("by_account", (q) => q.eq("account", found._id))
+      .order("desc")
+      .take(ENTRIES_SHOWN);
+    const pending = await ctx.db
+      .query("bankDeposits")
+      .withIndex("by_account_credited", (q) =>
+        q.eq("account", found._id).eq("credited", false)
+      )
+      .take(MAX_PENDING);
     const booked = await ctx.db
       .query("bankEntries")
       .withIndex("by_account", (q) => q.eq("account", found._id))
@@ -130,7 +118,7 @@ export const account = query({
           cents: entry.cents,
           failed: entry.failed ?? false,
           fee: entry.fee,
-          id: entry._id as string,
+          id: entry._id,
           kind: entry.kind,
           pending: tx ? tx.status === "mempool" : false,
           rate: entry.rate,
@@ -145,7 +133,7 @@ export const account = query({
       cents: 0,
       failed: false,
       fee: 0,
-      id: `${deposit.txid}:${deposit.vout}`,
+      id: deposit._id,
       kind: "deposit" as const,
       pending: !deposit.credited,
       rate: undefined,
@@ -165,13 +153,10 @@ export const account = query({
         .slice(0, ENTRIES_SHOWN),
       frozen: settings.bankFrozen,
       iban: ibanOf(found.tokenHash),
-      pendingSats: deposits.reduce(
-        (sum, deposit) => sum + (deposit.credited ? 0 : deposit.sats),
-        0
-      ),
-      sats: bitcoinBalance(found, deposits),
+      pendingSats: pending.reduce((sum, deposit) => sum + deposit.sats, 0),
+      sats: found.sats,
       topUp: topUpTerms(found, settings),
-      verified: verifiedAddresses(found, deposits),
+      verified: found.verified,
     };
   },
 });
@@ -256,8 +241,8 @@ export const trade = mutation({
     token: v.string(),
   },
   handler: async (ctx, args) => {
-    const { account: found, sats } = await requireAccount(ctx, args.token);
-    const price = await requirePrice(ctx);
+    const { account: found } = await requireAccount(ctx, args.token);
+    const price = await requirePrice(ctx, PRICE_MAX_AGE_MS);
     if (!(Math.abs(price - args.price) <= price * PRICE_TOLERANCE)) {
       reject("bank-price");
     }
@@ -266,7 +251,7 @@ export const trade = mutation({
       reject("bank-amount");
     }
     const buying = args.side === "buy";
-    if (buying ? quote.cents > found.cents : quote.sats > sats) {
+    if (buying ? quote.cents > found.cents : quote.sats > found.sats) {
       reject("bank-funds");
     }
     const cents = buying ? -quote.cents : quote.cents;
@@ -296,13 +281,12 @@ export const trade = mutation({
 export const startCheck = mutation({
   args: { address: v.string(), token: v.string() },
   handler: async (ctx, args) => {
-    const { account: found, deposits } = await requireAccount(ctx, args.token);
+    const { account: found } = await requireAccount(ctx, args.token);
     const address = normalizeAddress(args.address);
     if (!addressKind(address)) {
       reject("invalid-address");
     }
-    const verified = verifiedAddresses(found, deposits);
-    if (verified.includes(address) || found.check?.address === address) {
+    if (found.verified.includes(address) || found.check?.address === address) {
       return;
     }
     await ctx.db.patch(found._id, {
@@ -311,8 +295,6 @@ export const startCheck = mutation({
         sats: 1000 + Math.floor(Math.random() * 9000),
         time: Date.now(),
       },
-      // The last check's result would go with it.
-      verified,
     });
   },
 });
@@ -365,12 +347,7 @@ export const withdraw = mutation({
     token: v.string(),
   },
   handler: async (ctx, args) => {
-    const {
-      account: found,
-      chain,
-      deposits,
-      sats: balance,
-    } = await requireAccount(ctx, args.token);
+    const { account: found, chain } = await requireAccount(ctx, args.token);
     const settings = await getSettings(ctx);
     if (settings.bankFrozen) {
       reject("bank-frozen");
@@ -394,17 +371,19 @@ export const withdraw = mutation({
       reject("bank-fee");
     }
     const total = args.sats + fees.total;
-    if (total > balance) {
+    if (total > found.sats) {
       reject("bank-funds");
     }
-    const verified = verifiedAddresses(found, deposits);
-    if (needsOwnershipCheck(args.sats, price) && !verified.includes(address)) {
+    if (
+      needsOwnershipCheck(args.sats, price) &&
+      !found.verified.includes(address)
+    ) {
       reject("bank-check");
     }
 
     // Before paying: making room for the transaction can push out another
     // withdrawal, which gives back to these same books.
-    await ctx.db.patch(found._id, { sats: found.sats - total, verified });
+    await ctx.db.patch(found._id, { sats: found.sats - total });
     const { txid } = await payWithdrawal(ctx, {
       feeRate: medium,
       sats: args.sats,
