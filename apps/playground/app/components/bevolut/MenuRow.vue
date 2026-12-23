@@ -19,9 +19,7 @@
         >{{ hint }}</span
       >
     </span>
-    <slot name="end">
-      <BevolutIcon name="chevronRight" class="size-5 shrink-0 text-bv-muted" />
-    </slot>
+    <BevolutIcon name="chevronRight" class="size-5 shrink-0 text-bv-muted" />
   </button>
 </template>
 

@@ -3,6 +3,7 @@
     "banner": "Pretend bank · nothing here is real money",
     "reset": "The playground network started over, and so did Bevolut: we opened you a new account.",
     "common": {
+      "loading": "Loading",
       "back": "Back",
       "close": "Close",
       "continue": "Continue",
@@ -181,7 +182,7 @@
       "amount": "Exact amount",
       "from": "From",
       "lead": "Above {amount}, European rules require checking that the wallet is yours. Send this small amount from it to Bevolut.",
-      "note": "The exact amount shows you control the wallet. It stays in your balance.",
+      "note": "Bevolut takes the exact amount as proof that you control the wallet. It stays in your balance.",
       "passed": "Wallet confirmed",
       "qr": "Confirmation request",
       "title": "Is this wallet yours?",

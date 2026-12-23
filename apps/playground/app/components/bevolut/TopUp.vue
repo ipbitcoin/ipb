@@ -1,6 +1,11 @@
 <template>
   <form class="h-full" novalidate @submit.prevent="add">
-    <BevolutScreen :title="t('bevolut.topUp.title')" closes @back="pop">
+    <BevolutScreen
+      :title="t('bevolut.topUp.title')"
+      :busy="busy"
+      closes
+      @back="pop"
+    >
       <div class="flex flex-col items-center pt-10 text-center">
         <BevolutAmountInput
           ref="input"

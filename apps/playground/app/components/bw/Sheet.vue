@@ -10,7 +10,7 @@
       class="absolute inset-0 z-40 flex flex-col justify-end bg-black/35"
       @click.self="close"
       @keydown.esc.stop="close"
-      @keydown.tab="trap"
+      @keydown.tab="trapFocus($event, panel)"
     >
       <div
         ref="panel"
@@ -50,30 +50,6 @@ let opener: Element | null = null;
 
 function close() {
   open.value = false;
-}
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
-
-/** Keeps Tab inside the sheet, as a modal dialog should. */
-function trap(event: KeyboardEvent) {
-  const items = [
-    ...(panel.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
-  ];
-  const first = items[0];
-  const last = items.at(-1);
-  if (!first || !last) {
-    event.preventDefault();
-    return;
-  }
-  const active = document.activeElement;
-  if (event.shiftKey && (active === first || active === panel.value)) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && active === last) {
-    event.preventDefault();
-    first.focus();
-  }
 }
 
 watch(open, async (value) => {

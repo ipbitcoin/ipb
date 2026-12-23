@@ -1,5 +1,5 @@
 <template>
-  <BevolutScreen :title="t('bevolut.review.title')" @back="pop">
+  <BevolutScreen :title="t('bevolut.review.title')" :busy="busy" @back="pop">
     <div class="flex flex-col items-center pt-6 text-center">
       <BevolutCoinIcon asset="btc" class="size-14" />
       <p

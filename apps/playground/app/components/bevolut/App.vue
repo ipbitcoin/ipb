@@ -3,7 +3,16 @@
     class="relative h-full overflow-hidden bg-black font-brand text-white [--bv-top:calc(var(--phone-top,0px)+24px)] [--scrollbar-thumb-hover:rgb(255_255_255/0.35)] [--scrollbar-thumb:rgb(255_255_255/0.2)]"
     :lang="locale"
   >
-    <BevolutIntro v-if="!introduced || !account" />
+    <BevolutIntro v-if="!introduced || account === null || broken" />
+    <!-- The account takes a moment to load: the logo, as apps start. -->
+    <div
+      v-else-if="!account"
+      class="bv-splash grid h-full place-items-center"
+      role="status"
+    >
+      <PlayAppIcon app="bevolut" class="size-[76px]" />
+      <span class="sr-only">{{ t("bevolut.common.loading") }}</span>
+    </div>
     <Transition
       v-else
       :name="direction === 'forward' ? 'bv-push' : 'bv-pop'"
@@ -115,7 +124,10 @@
 <script setup lang="ts">
 /** Bevolut: a parody bank app, where bitcoin is somebody else's to keep. */
 const { t, locale } = useI18n();
-const { account, current, direction, introduced, stack, toast } = useBevolut();
+const { account, current, direction, introduced, loadError, stack, toast } =
+  useBevolut();
+/** The account never loaded, and won't by itself. */
+const broken = computed(() => !account.value && Boolean(loadError.value));
 const reset = useChainReset("bevolut");
 
 /** A new screen each time the stack grows or shrinks, even to the same name. */
@@ -130,6 +142,17 @@ function focusTitle(element: Element) {
 </script>
 
 <style>
+/* Late enough that a quick load shows no flash of it. */
+.bv-splash {
+  animation: bv-splash 200ms 150ms ease-out both;
+}
+
+@keyframes bv-splash {
+  from {
+    opacity: 0;
+  }
+}
+
 .bv-push-enter-active,
 .bv-push-leave-active,
 .bv-pop-enter-active,

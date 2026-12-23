@@ -112,8 +112,9 @@ function create() {
   const token = computed(() => store.value.bevolut.token);
   // Undefined while loading; null when the account isn't open yet, or was
   // closed by a new chain.
-  const { data: account } = useLiveQuery(api.bank.account, () =>
-    introduced.value ? { token: token.value } : null
+  const { data: account, error: loadError } = useLiveQuery(
+    api.bank.account,
+    () => (introduced.value ? { token: token.value } : null)
   );
 
   /** The code of what stopped the account from opening, or "". */
@@ -177,6 +178,7 @@ function create() {
     finish,
     home,
     introduced,
+    loadError,
     open,
     openFailure,
     opening,

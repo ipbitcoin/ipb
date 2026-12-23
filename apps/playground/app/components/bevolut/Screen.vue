@@ -6,6 +6,7 @@
       <BevolutRoundButton
         :icon="closes ? 'close' : 'back'"
         :label="t(closes ? 'bevolut.common.close' : 'bevolut.common.back')"
+        :disabled="busy"
         @click="emit('back')"
       />
       <slot name="actions" />
@@ -37,8 +38,17 @@
 
 <script setup lang="ts">
 withDefaults(
-  defineProps<{ title: string; lead?: string; closes?: boolean }>(),
-  { closes: false, lead: "" }
+  defineProps<{
+    title: string;
+    lead?: string;
+    closes?: boolean;
+    /**
+     * A request is under way. Leaving now and coming back would offer to
+     * send it a second time.
+     */
+    busy?: boolean;
+  }>(),
+  { busy: false, closes: false, lead: "" }
 );
 const emit = defineEmits<{ back: [] }>();
 const { t } = useI18n();

@@ -41,17 +41,17 @@
         aria-live="polite"
       >
         <p
-          v-if="openFailure && !opening"
+          v-if="failure && !waiting"
           class="text-center text-[14px] text-pretty text-bv-down"
         >
-          {{ t(`errors.${openFailure}`) }}
+          {{ t(`errors.${failure}`) }}
         </p>
         <p v-else-if="waiting" class="text-center text-[14px] text-white/70">
           {{ t("bevolut.intro.opening") }}
         </p>
         <div class="flex">
           <BevolutButton variant="white" :loading="waiting" @click="start">
-            {{ t(openFailure ? "bevolut.intro.retry" : "bevolut.intro.start") }}
+            {{ t(failure ? "bevolut.intro.retry" : "bevolut.intro.start") }}
           </BevolutButton>
         </div>
       </div>
@@ -65,7 +65,8 @@ import type { BevolutIcon } from "~/utils/bevolut";
 /** What Bevolut is and isn't, before its account opens. */
 const { t } = useI18n();
 const store = usePlaygroundStore();
-const { introduced, open, openFailure, opening } = useBevolut();
+const { account, introduced, loadError, open, openFailure, opening } =
+  useBevolut();
 
 const POINTS: { icon: BevolutIcon; key: string }[] = [
   { icon: "shield", key: "parody" },
@@ -73,9 +74,15 @@ const POINTS: { icon: BevolutIcon; key: string }[] = [
   { icon: "warning", key: "keys" },
 ];
 
-/** Asked for, and not open or failed yet. */
+/** The code of what went wrong, or "". */
+const failure = computed(
+  () => openFailure.value || (loadError.value ? "unknown" : "")
+);
+/** There is no account yet, and nothing has stopped it from opening. */
 const waiting = computed(
-  () => introduced.value && (opening.value || !openFailure.value)
+  () =>
+    opening.value ||
+    (introduced.value && account.value === null && !failure.value)
 );
 
 function start() {

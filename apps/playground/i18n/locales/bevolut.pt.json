@@ -3,6 +3,7 @@
     "banner": "Banco a brincar · nada aqui é dinheiro real",
     "reset": "A rede do playground recomeçou do zero, e o Bevolut também: abrimos-lhe uma conta nova.",
     "common": {
+      "loading": "A carregar",
       "back": "Voltar",
       "close": "Fechar",
       "continue": "Continuar",
@@ -181,7 +182,7 @@
       "amount": "Montante exato",
       "from": "A partir de",
       "lead": "Acima de {amount}, as regras europeias obrigam a verificar que a carteira é sua. Envie dela este pequeno montante para o Bevolut.",
-      "note": "O montante exato mostra que controla a carteira. Fica no seu saldo.",
+      "note": "Para o Bevolut, o montante exato prova que controla a carteira. Fica no seu saldo.",
       "passed": "Carteira confirmada",
       "qr": "Pedido de confirmação",
       "title": "Esta carteira é sua?",

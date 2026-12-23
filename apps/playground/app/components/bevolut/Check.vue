@@ -38,7 +38,13 @@
       {{ failure }}
     </p>
     <template #footer>
+      <div v-if="failure && !check" class="flex">
+        <BevolutButton :loading="busy" @click="start">
+          {{ t("bevolut.intro.retry") }}
+        </BevolutButton>
+      </div>
       <p
+        v-else
         class="flex items-center justify-center gap-2.5 text-[15px] text-white/80"
         role="status"
       >
@@ -46,7 +52,7 @@
           aria-hidden="true"
           class="size-4 animate-spin rounded-full border-2 border-bv-link border-r-transparent"
         />
-        {{ t("bevolut.check.waiting") }}
+        {{ check ? t("bevolut.check.waiting") : t("bevolut.common.loading") }}
       </p>
     </template>
   </BevolutScreen>
@@ -69,7 +75,7 @@ const { t } = useI18n();
 const convex = useConvexClient();
 const { pop, replace, say, token } = useBevolut();
 const { btc, euros } = useBevolutFormat();
-const { failure, run } = useBevolutAction();
+const { busy, failure, run } = useBevolutAction();
 
 const check = computed(() =>
   props.account.check?.address === props.transfer.address
@@ -89,14 +95,15 @@ useShownQr(() =>
     : null
 );
 
-onMounted(() =>
-  run(async () => {
+async function start() {
+  await run(async () => {
     await convex.mutation(api.bank.startCheck, {
       address: props.transfer.address,
       token: token.value,
     });
-  })
-);
+  });
+}
+onMounted(start);
 
 watch(
   () => props.account.verified.includes(props.transfer.address),

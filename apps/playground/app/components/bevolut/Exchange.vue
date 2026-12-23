@@ -7,6 +7,7 @@
           ? t('bevolut.exchange.rate', { price: euros(Math.round(rate * 100)) })
           : t('errors.bank-no-price')
       "
+      :busy="busy"
       @back="pop"
     >
       <div class="relative mt-6 flex flex-col gap-2">
@@ -240,14 +241,16 @@ async function confirm() {
     if (!amount.value || !price.value) {
       return;
     }
+    // The sheet can be closed and the sides swapped before the answer.
+    const kind = side.value;
     const { cents, sats } = await convex.mutation(api.bank.trade, {
       amount: amount.value,
       price: price.value,
-      side: side.value,
+      side: kind,
       token: token.value,
     });
     reviewing.value = false;
-    finish({ cents: Math.abs(cents), kind: side.value, sats: Math.abs(sats) });
+    finish({ cents: Math.abs(cents), kind, sats: Math.abs(sats) });
   });
 }
 
