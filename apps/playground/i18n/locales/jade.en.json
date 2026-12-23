@@ -19,7 +19,7 @@
     "keys": "With the device focused: ← and → are the two top buttons, Enter or Space is the front button.",
     "touch": "Tap the left or right top button to move, and the big front button to select. Hold the bottom button to turn Jade off.",
     "licence": "Jade's screens follow Blockstream's open-source firmware (MIT licence). Jade and Blockstream are trademarks of Blockstream; the playground is not affiliated with them.",
-    "licenceLink": "Licence text.",
+    "licenceTexts": "Licence texts:",
     "device": "Blockstream Jade Plus",
     "buttons": {
       "prev": "Top button A: previous",

@@ -156,13 +156,17 @@
           </div>
           <p class="text-[12px] leading-relaxed text-neutral-500">
             {{ t("jade.licence") }}
-            <a
-              href="/jade/LICENSE.txt"
-              target="_blank"
-              rel="noopener"
-              class="underline underline-offset-2 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-brand"
-              >{{ t("jade.licenceLink") }}</a
-            >
+            {{ t("jade.licenceTexts") }}
+            <template v-for="(licence, index) in LICENCES" :key="licence.href"
+              ><template v-if="index > 0">, </template
+              ><a
+                :href="licence.href"
+                target="_blank"
+                rel="noopener"
+                class="underline underline-offset-2 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-brand"
+                >{{ licence.name }}</a
+              ></template
+            >.
           </p>
         </div>
       </details>
@@ -188,6 +192,13 @@ const lesson = useTemplateRef<HTMLDivElement>("lesson");
 watch(lesson, (element) => {
   element?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
+
+/** The firmware's licence and those of the fonts its atlases draw. */
+const LICENCES = [
+  { href: "/jade/LICENSE.txt", name: "Jade" },
+  { href: "/jade/LICENSE-DejaVu.txt", name: "DejaVu Sans" },
+  { href: "/jade/LICENSE-Ubuntu.txt", name: "Ubuntu" },
+];
 
 type Cable = JadeHost | "none";
 
