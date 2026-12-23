@@ -1,11 +1,12 @@
 import { ConvexError } from "convex/values";
 
-import { COINBASE_MATURITY } from "../shared/policy";
+import { COINBASE_MATURITY, SATS_PER_BTC } from "../shared/policy";
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
+import { trackedBalance } from "./balances";
 import { acceptTx } from "./mempool";
 import type { Accepted } from "./mempool";
-import { signPayment } from "./wallets";
+import { faucetKey, signPayment, signTransfer } from "./wallets";
 import type { ServerKey } from "./wallets";
 
 /** Payments out of the server's own wallets. */
@@ -19,6 +20,11 @@ const MAX_TRIES = 10;
  */
 const COINS_READ = 150;
 const COINS_KEPT = 40;
+
+/** Faucet coins too small to be worth moving to another wallet. */
+const MIN_MOVED = SATS_PER_BTC / 10;
+/** What the faucet keeps for its own claims, whoever else runs low. */
+const FAUCET_RESERVE = 100 * SATS_PER_BTC;
 
 /** Whether a refusal only concerns the coin tried, so another may work. */
 function coinProblem(error: unknown): boolean {
@@ -108,4 +114,56 @@ export async function payFrom(
     }
   }
   return null;
+}
+
+/**
+ * Moves faucet coins to another server wallet, as `count` coins of
+ * `value` sats each. False when the faucet can't spare them.
+ */
+export async function fundFromFaucet(
+  ctx: MutationCtx,
+  funding: {
+    address: string;
+    count: number;
+    feeRate: number;
+    tipHeight: number;
+    value: number;
+  }
+): Promise<boolean> {
+  const { address, count, feeRate, tipHeight, value } = funding;
+  const faucet = faucetKey();
+  const needed = value * count;
+  const held = (await trackedBalance(ctx, faucet.address))?.value ?? 0;
+  if (held - needed < FAUCET_RESERVE) {
+    return false;
+  }
+  const coins = await spendableCoins(ctx, {
+    address: faucet.address,
+    min: MIN_MOVED,
+    tipHeight,
+  });
+  const spent: typeof coins = [];
+  let total = 0;
+  for (const coin of coins) {
+    // One small coin over is plenty for the fee.
+    if (total >= needed + MIN_MOVED) {
+      break;
+    }
+    spent.push(coin);
+    total += coin.value;
+  }
+  const outputs = Array.from({ length: count }, () => ({ address, value }));
+  const hex = signTransfer(faucet, spent, outputs, feeRate);
+  if (!hex) {
+    return false;
+  }
+  try {
+    await acceptTx(ctx, hex, "faucet");
+    return true;
+  } catch (error) {
+    if (coinProblem(error)) {
+      return false;
+    }
+    throw error;
+  }
 }

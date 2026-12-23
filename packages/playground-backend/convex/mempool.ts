@@ -19,6 +19,7 @@ import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { addMove, applyMoves } from "./balances";
 import type { BalanceMoves } from "./balances";
+import { refundWithdrawal } from "./bankLedger";
 import {
   getMempoolTotals,
   reject,
@@ -130,6 +131,9 @@ export async function evict(
           addMove(moves, output.address, -output.value);
         }
       }
+    }
+    if (tx.kind === "bank") {
+      await refundWithdrawal(ctx, tx.txid);
     }
     count += 1;
     vsize += tx.vsize;
@@ -249,6 +253,11 @@ export async function acceptTx(
     existing &&
     (existing.status === "mempool" || existing.status === "confirmed")
   ) {
+    reject("already-known");
+  }
+  // Bevolut gave this one back to its customer. Only the bank may send it
+  // again, or anyone could have it pay twice.
+  if (existing?.kind === "bank" && kind !== "bank") {
     reject("already-known");
   }
 

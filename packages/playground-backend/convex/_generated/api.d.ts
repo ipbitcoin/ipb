@@ -10,6 +10,8 @@
 
 import type * as admin from "../admin.js";
 import type * as balances from "../balances.js";
+import type * as bank from "../bank.js";
+import type * as bankLedger from "../bankLedger.js";
 import type * as chain from "../chain.js";
 import type * as crons from "../crons.js";
 import type * as explorer from "../explorer.js";
@@ -36,6 +38,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   admin: typeof admin;
   balances: typeof balances;
+  bank: typeof bank;
+  bankLedger: typeof bankLedger;
   chain: typeof chain;
   crons: typeof crons;
   explorer: typeof explorer;

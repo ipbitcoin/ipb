@@ -1,6 +1,6 @@
 import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
-import { serverAddresses } from "./wallets";
+import { SERVER_ADDRESSES, serverAddresses } from "./wallets";
 
 /**
  * Running balances of the server's own wallets. The faucet gets a coin in
@@ -23,6 +23,9 @@ export async function trackedBalance(
  */
 export async function trackServerBalances(ctx: MutationCtx): Promise<void> {
   const rows = await ctx.db.query("balances").collect();
+  if (rows.length === SERVER_ADDRESSES) {
+    return;
+  }
   const tracked = new Set(rows.map((row) => row.address));
   for (const address of serverAddresses()) {
     if (tracked.has(address)) {

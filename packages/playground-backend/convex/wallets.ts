@@ -9,9 +9,9 @@ import type { Doc } from "./_generated/dataModel";
 import { env } from "./lib";
 
 /**
- * The faucet and the traffic bot are ordinary wallets whose keys derive
- * from WALLET_SECRET, so their transactions pass the same checks as anyone
- * else's.
+ * The faucet, the traffic bot and Bevolut are ordinary wallets whose keys
+ * derive from WALLET_SECRET, so their transactions pass the same checks as
+ * anyone else's.
  */
 export interface ServerKey {
   address: string;
@@ -51,46 +51,100 @@ export function botKeys(): ServerKey[] {
   );
 }
 
-/** Every address the server holds coins at. */
-export function serverAddresses(): string[] {
-  return [faucetKey(), ...botKeys()].map((key) => key.address);
+/** Bevolut's hot wallet, which pays withdrawals. */
+export function bankKey(): ServerKey {
+  return keyAt("m/84'/0'/2'/0/0");
 }
 
 /**
- * Signs a payment from one server key's UTXO. Change below dust goes to
- * the fee. Returns null when the coin can't cover amount and fee.
+ * Where a Bevolut account receives bitcoin: an address of the bank's own,
+ * from 62 bits of the account's hash so no two accounts share one.
  */
+export function bankDepositAddress(tokenHash: string): string {
+  const index = (from: number) =>
+    Number.parseInt(tokenHash.slice(from, from + 8), 16) % 2 ** 31;
+  return keyAt(`m/84'/0'/3'/${index(0)}/${index(8)}`).address;
+}
+
+/** How many addresses `serverAddresses` lists. */
+export const SERVER_ADDRESSES = BOT_ADDRESSES + 2;
+
+/** The server's working wallets, whose balances are kept as they move. */
+export function serverAddresses(): string[] {
+  return [faucetKey(), bankKey(), ...botKeys()].map((key) => key.address);
+}
+
+type SpentCoin = Pick<Doc<"outputs">, "txid" | "vout" | "value">;
+
+function signInputs(
+  key: ServerKey,
+  coins: SpentCoin[],
+  outputs: { address: string; value: number }[]
+): string {
+  const tx = new Transaction();
+  for (const coin of coins) {
+    tx.addInput({
+      index: coin.vout,
+      sequence: 0xff_ff_ff_fd,
+      txid: coin.txid,
+      witnessUtxo: { amount: BigInt(coin.value), script: key.script },
+    });
+  }
+  for (const output of outputs) {
+    tx.addOutputAddress(output.address, BigInt(output.value), NETWORK);
+  }
+  for (let index = 0; index < coins.length; index += 1) {
+    tx.signIdx(key.privateKey, index);
+  }
+  tx.finalize();
+  return tx.hex;
+}
+
+/**
+ * Signs a transaction spending all of `coins` to `outputs`, change back
+ * to the key. Change below dust goes to the fee. Returns null when the
+ * coins can't cover the outputs and the fee.
+ */
+export function signTransfer(
+  key: ServerKey,
+  coins: SpentCoin[],
+  outputs: { address: string; value: number }[],
+  feeRate: number
+): string | null {
+  const kinds: ScriptKind[] = [];
+  for (const output of outputs) {
+    const kind = addressKind(output.address);
+    if (!kind) {
+      return null;
+    }
+    kinds.push(kind);
+  }
+  const spent = outputs.reduce((sum, output) => sum + output.value, 0);
+  const left = coins.reduce((sum, coin) => sum + coin.value, -spent);
+  const feeFor = (sizes: ScriptKind[]) =>
+    Math.ceil(estimateVsize(coins.length, sizes) * feeRate);
+  if (coins.length === 0 || left < feeFor(kinds)) {
+    return null;
+  }
+  const change = left - feeFor([...kinds, "wpkh"]);
+  return signInputs(
+    key,
+    coins,
+    change >= dustLimit("wpkh")
+      ? [...outputs, { address: key.address, value: change }]
+      : outputs
+  );
+}
+
+/** Signs a payment from one server key's UTXO, as `signTransfer` does. */
 export function signPayment(
   key: ServerKey,
-  coin: Pick<Doc<"outputs">, "txid" | "vout" | "value">,
+  coin: SpentCoin,
   to: string,
   amount: number,
   feeRate: number
 ): string | null {
-  const kind: ScriptKind | null = addressKind(to);
-  if (!kind) {
-    return null;
-  }
-  const withChange = Math.ceil(estimateVsize(1, [kind, "wpkh"]) * feeRate);
-  const withoutChange = Math.ceil(estimateVsize(1, [kind]) * feeRate);
-  const change = coin.value - amount - withChange;
-  if (change < 0 && coin.value - amount < withoutChange) {
-    return null;
-  }
-  const tx = new Transaction();
-  tx.addInput({
-    index: coin.vout,
-    sequence: 0xff_ff_ff_fd,
-    txid: coin.txid,
-    witnessUtxo: { amount: BigInt(coin.value), script: key.script },
-  });
-  tx.addOutputAddress(to, BigInt(amount), NETWORK);
-  if (change >= dustLimit("wpkh")) {
-    tx.addOutputAddress(key.address, BigInt(change), NETWORK);
-  }
-  tx.signIdx(key.privateKey, 0);
-  tx.finalize();
-  return tx.hex;
+  return signTransfer(key, [coin], [{ address: to, value: amount }], feeRate);
 }
 
 /**
@@ -99,7 +153,7 @@ export function signPayment(
  */
 export function signSweep(
   key: ServerKey,
-  coins: Pick<Doc<"outputs">, "txid" | "vout" | "value">[],
+  coins: SpentCoin[],
   to: string,
   feeRate: number
 ): string | null {
@@ -113,19 +167,5 @@ export function signSweep(
   if (value < dustLimit(kind)) {
     return null;
   }
-  const tx = new Transaction();
-  for (const coin of coins) {
-    tx.addInput({
-      index: coin.vout,
-      sequence: 0xff_ff_ff_fd,
-      txid: coin.txid,
-      witnessUtxo: { amount: BigInt(coin.value), script: key.script },
-    });
-  }
-  tx.addOutputAddress(to, BigInt(value), NETWORK);
-  for (let index = 0; index < coins.length; index += 1) {
-    tx.signIdx(key.privateKey, index);
-  }
-  tx.finalize();
-  return tx.hex;
+  return signInputs(key, coins, [{ address: to, value }]);
 }

@@ -1,74 +1,26 @@
-/// <reference types="vite/client" />
-import { register } from "@convex-dev/rate-limiter/test";
-import { convexTest } from "convex-test";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { api, internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
-import schema from "../convex/schema";
-import { DEFAULT_SETTINGS } from "../convex/settings";
 import { botKeys, faucetKey, signPayment } from "../convex/wallets";
 import { MEMPOOL_EXPIRY_MS, SATS_PER_BTC } from "../shared/policy";
-import { faucetChallenge, meetsTarget, minerChallenge } from "../shared/pow";
+import { minerChallenge } from "../shared/pow";
+import {
+  ALICE,
+  BOB,
+  claim,
+  frozenClockAndSecrets,
+  SERVICE_KEY,
+  solve,
+  start,
+  status,
+} from "./setup";
+import type { Test } from "./setup";
 
-const modules = import.meta.glob("../convex/**/*.*s");
-
-/** Two valid P2WPKH addresses (BIP173's examples). */
-const ALICE = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
-const BOB = "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq";
-const SERVICE_KEY = "test service key";
-/** Low enough that a test finds a nonce in a handful of tries. */
-const BITS = 4;
-
-function solve(challenge: string): number {
-  let nonce = 0;
-  while (!meetsTarget(challenge, nonce, BITS)) {
-    nonce += 1;
-  }
-  return nonce;
-}
-
-function newTest() {
-  const t = convexTest(schema, modules);
-  register(t);
-  return t;
-}
-
-type Test = ReturnType<typeof newTest>;
-
-async function start(): Promise<Test> {
-  const t = newTest();
-  await t.run(async (ctx) => {
-    await ctx.db.insert("settings", {
-      ...DEFAULT_SETTINGS,
-      faucetBits: BITS,
-      shareBits: BITS,
-    });
-  });
-  await t.mutation(internal.chain.init, {});
-  return t;
-}
-
-async function status(t: Test) {
-  const current = await t.query(api.chain.status, {});
-  if (!current) {
-    throw new Error("No chain");
-  }
-  return current;
-}
+frozenClockAndSecrets();
 
 async function chainRow(t: Test) {
   return await t.run(async (ctx) => await ctx.db.query("chain").first());
-}
-
-async function claim(t: Test, address: string, deviceId: string) {
-  const { tipHash } = await status(t);
-  return await t.mutation(api.faucet.claim, {
-    address,
-    deviceId,
-    nonce: solve(faucetChallenge(tipHash, address)),
-    tipHash,
-  });
 }
 
 async function share(t: Test, address: string) {
@@ -118,18 +70,6 @@ async function rowCounts(t: Test) {
     traffic: (await ctx.db.query("traffic").collect()).length,
   }));
 }
-
-beforeEach(() => {
-  // Frozen clock: scheduled blocks never fire unless a test mines one.
-  vi.useFakeTimers();
-  vi.stubEnv("WALLET_SECRET", "test wallet secret");
-  vi.stubEnv("SERVICE_KEY", SERVICE_KEY);
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-  vi.unstubAllEnvs();
-});
 
 describe("chain rows", () => {
   test("genesis creates one tip, round, totals and traffic row", async () => {

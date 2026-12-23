@@ -64,7 +64,7 @@ export const overview = query({
 });
 
 /** Transaction kinds the dashboard lists: all but coinbases. */
-const LISTED_KINDS = ["user", "faucet", "bot"] as const;
+const LISTED_KINDS = ["user", "faucet", "bank", "bot"] as const;
 const LATEST_COUNT = 6;
 
 /** Latest transactions and replacements, for the dashboard tables. */
