@@ -347,6 +347,7 @@ async function reset() {
     description:
       "Apaga todos os blocos, transações e moedas e começa uma cadeia nova. As carteiras dos utilizadores ficam com saldo zero. As definições mantêm-se.",
     title: "Reiniciar a cadeia do playground?",
+    typed: "reiniciar",
   });
   if (confirmed) {
     await run("reset");

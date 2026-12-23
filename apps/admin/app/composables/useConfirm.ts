@@ -7,6 +7,8 @@ export interface ConfirmOptions {
   cancelLabel?: string;
   /** Styles the confirm action as destructive. */
   danger?: boolean;
+  /** A word to type before the confirm action unlocks. */
+  typed?: string;
 }
 
 interface ConfirmState {
