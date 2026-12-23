@@ -78,7 +78,7 @@ export function relativeTime(
 /** A time of day, such as 14:05. */
 export function formatClock(time: number, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
   }).format(time);
 }

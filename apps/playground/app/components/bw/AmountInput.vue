@@ -9,7 +9,7 @@
         inputmode="decimal"
         autocomplete="off"
         :placeholder="max ? t('bw.send.max') : '0'"
-        class="w-full max-w-[220px] min-w-[3ch] bg-transparent text-right text-[36px] font-bold text-bw-navy tabular-nums outline-none placeholder:text-bw-navy disabled:placeholder:text-bw-navy"
+        class="w-full max-w-[260px] min-w-[3ch] bg-transparent text-right text-[36px] font-bold text-bw-navy tabular-nums outline-none placeholder:text-bw-navy disabled:placeholder:text-bw-navy"
         :style="{ width: `${Math.max(text.length, max ? 4 : 1) + 1}ch` }"
         @input="parse"
       />

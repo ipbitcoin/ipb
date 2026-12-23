@@ -38,6 +38,11 @@
     background-color: #fff;
   }
 
+  /* Inter draws an "x" between digits as "×", which misprints addresses. */
+  body {
+    font-variant-ligatures: no-contextual;
+  }
+
   ::selection {
     background-color: var(--color-brand);
     color: var(--color-neutral-950);
