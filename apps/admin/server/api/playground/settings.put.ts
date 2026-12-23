@@ -4,8 +4,12 @@ import type { FunctionArgs } from "convex/server";
 
 type Patch = FunctionArgs<typeof api.admin.updateSettings>["patch"];
 
-function isToggle(key: string): key is "faucetEnabled" | "trafficEnabled" {
-  return key === "faucetEnabled" || key === "trafficEnabled";
+function isToggle(
+  key: string
+): key is "bankFrozen" | "faucetEnabled" | "trafficEnabled" {
+  return (
+    key === "bankFrozen" || key === "faucetEnabled" || key === "trafficEnabled"
+  );
 }
 
 /** Changed settings only; Convex checks the ranges. */
