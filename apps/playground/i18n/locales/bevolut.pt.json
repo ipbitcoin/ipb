@@ -1,0 +1,257 @@
+{
+  "bevolut": {
+    "banner": "Banco a brincar · nada aqui é dinheiro real",
+    "reset": "A rede do playground recomeçou do zero, e o Bevolut também: abrimos-lhe uma conta nova.",
+    "common": {
+      "back": "Voltar",
+      "close": "Fechar",
+      "continue": "Continuar",
+      "copied": "Copiado",
+      "copy": "Copiar",
+      "copyFailed": "Não foi possível copiar",
+      "fell": "Desceu",
+      "hidden": "Saldo escondido",
+      "hide": "Esconder saldos",
+      "max": "Máx.",
+      "rose": "Subiu",
+      "search": "Pesquisar",
+      "show": "Mostrar saldos"
+    },
+    "date": {
+      "today": "Hoje",
+      "yesterday": "Ontem"
+    },
+    "intro": {
+      "title": "Compre bitcoin num banco a brincar",
+      "lead": "O Bevolut é uma paródia de uma app de banco, para aprender a comprar, vender e levantar.",
+      "opening": "A abrir a sua conta. O navegador faz uns segundos de prova de trabalho.",
+      "retry": "Tentar de novo",
+      "start": "Abrir conta",
+      "parody": {
+        "title": "Não é um banco",
+        "text": "Não tem ligação à Revolut nem a nenhum banco. Nunca lhe pede palavras-passe, cartões ou documentos."
+      },
+      "real": {
+        "title": "Preço verdadeiro, euros a brincar",
+        "text": "Compra e vende ao preço atual do bitcoin. Os levantamentos são transações na rede do playground."
+      },
+      "keys": {
+        "title": "As chaves ficam com o banco",
+        "text": "Como numa app de banco verdadeira. O bitcoin só é seu quando o levanta para a sua carteira."
+      }
+    },
+    "tabs": {
+      "label": "Separadores do Bevolut",
+      "home": "Início",
+      "invest": "Investir",
+      "payments": "Pagamentos",
+      "crypto": "Cripto",
+      "points": "BevPoints"
+    },
+    "other": {
+      "action": "Ir para Cripto",
+      "invest": "Ações e fundos ficaram de fora: no playground só há bitcoin.",
+      "payments": "Transferências e cartões ficaram de fora: os euros daqui não saem do Bevolut.",
+      "points": "Os pontos ficaram de fora: o playground não dá prémios por gastar."
+    },
+    "home": {
+      "accounts": "Contas",
+      "addMoney": "Adicionar dinheiro",
+      "cash": "Dinheiro",
+      "crypto": "Cripto",
+      "details": "Detalhes",
+      "empty": "Ainda sem transações",
+      "emptyHint": "Adicione euros a brincar e compre o seu primeiro bitcoin.",
+      "exchange": "Cambiar",
+      "more": "Mais",
+      "personal": "Pessoal",
+      "seeAll": "Ver tudo",
+      "wealth": "Património total"
+    },
+    "crypto": {
+      "pending": "{amount} a chegar, à espera de confirmação",
+      "receive": "Receber",
+      "receiveHint": "O endereço da sua conta Bevolut",
+      "receiveTitle": "Receber Bitcoin",
+      "risk": "Capital em risco",
+      "send": "Enviar",
+      "sendHint": "Para uma carteira sua ou de outra pessoa",
+      "sendTitle": "Enviar Bitcoin",
+      "trade": "Negociar"
+    },
+    "keys": {
+      "action": "Levantar para a minha carteira",
+      "text": "Aqui vê um saldo, não tem bitcoin: quem tem as chaves é o banco. Levante para uma carteira sua para o ter mesmo.",
+      "title": "Este bitcoin ainda não é seu"
+    },
+    "frozen": {
+      "title": "Levantamentos suspensos",
+      "text": "Os seus fundos estão seguros. Estamos a trabalhar para retomar o serviço.",
+      "why": "O que é que isto quer dizer?",
+      "lesson": "Quem guarda as chaves decide quando pode levantar. Em 2022, a Celsius e a FTX suspenderam os levantamentos pouco antes de abrirem falência. Não são as suas chaves, não é o seu bitcoin."
+    },
+    "asset": {
+      "buy": "Comprar",
+      "chart": "Gráfico do preço do bitcoin em euros",
+      "holding": "O seu Bitcoin",
+      "open": "Preço do bitcoin",
+      "past": {
+        "1D": "Último dia",
+        "1W": "Última semana",
+        "1M": "Último mês",
+        "1Y": "Último ano"
+      },
+      "range": "Período",
+      "ranges": {
+        "1D": "1D",
+        "1W": "1S",
+        "1M": "1M",
+        "1Y": "1A"
+      },
+      "risk": "Preço real do bitcoin, em euros. O preço pode descer tão depressa como sobe.",
+      "sell": "Vender"
+    },
+    "exchange": {
+      "balance": "Saldo: {amount}",
+      "buy": "Comprar Bitcoin",
+      "cost": "Ao preço de mercado, esta troca custa‑lhe {amount} entre a comissão e a margem do Bevolut.",
+      "fee": "Comissão",
+      "feeLine": "Inclui {amount} de comissão",
+      "market": "Preço de mercado",
+      "min": "O mínimo é {amount}.",
+      "ours": "Preço Bevolut",
+      "pay": "Quanto quer trocar",
+      "rate": "1 BTC = {price}",
+      "review": "Confirme a troca",
+      "sell": "Vender Bitcoin",
+      "swap": "Trocar comprar por vender",
+      "youGet": "Recebe",
+      "youPay": "Paga"
+    },
+    "topUp": {
+      "action": "Adicionar",
+      "amount": "Montante em euros",
+      "free": "Sem comissões",
+      "hint": "Euros a brincar, na hora",
+      "left": "Hoje ainda pode adicionar {amount} a brincar.",
+      "limit": "Já adicionou o máximo por dia. Volte às {time}.",
+      "min": "O mínimo é {amount}.",
+      "title": "Adicionar dinheiro",
+      "tooMuch": "É mais do que ainda pode adicionar hoje."
+    },
+    "details": {
+      "holder": "Titular",
+      "invented": "Este IBAN é inventado e falha a verificação de propósito: nenhum banco o aceita.",
+      "lead": "Os dados da sua conta em euros.",
+      "title": "Detalhes da conta"
+    },
+    "receive": {
+      "address": "Endereço Bitcoin",
+      "faucet": "Pedir à faucet",
+      "lead": "Envie de uma carteira do playground para esta conta.",
+      "note": "Conta para o saldo depois de 1 confirmação. O endereço é do Bevolut, não seu: é o banco que tem a chave.",
+      "qr": "Código QR do endereço Bitcoin"
+    },
+    "scan": {
+      "camera": "Câmara deste dispositivo",
+      "denied": "O navegador não deixou usar a câmara. Autorize-a para ler o código.",
+      "nothing": "Mostre um código QR noutra app do playground ou use a câmara.",
+      "pointAt": "Apontar a câmara a",
+      "unsupported": "Este navegador não tem câmara disponível."
+    },
+    "send": {
+      "address": "Endereço Bitcoin",
+      "amount": "Montante a enviar",
+      "funds": "O saldo não chega para o montante e as comissões.",
+      "lead": "Escolha para onde vai. Uma transação confirmada não se desfaz.",
+      "min": "O mínimo é {amount}.",
+      "most": "O máximo por levantamento é {amount}.",
+      "network": "Comissão da rede",
+      "noWallet": "Ainda não tem nenhuma carteira no playground. Crie uma para levantar para lá.",
+      "openWallet": "Abrir a BlueWallet",
+      "own": "As suas carteiras",
+      "recent": "Recentes",
+      "scan": "Ler código QR",
+      "self": "É o endereço desta conta. Escolha uma carteira fora do Bevolut.",
+      "service": "Comissão do Bevolut",
+      "switchUnit": "Trocar entre bitcoin e euros",
+      "to": "Para {name}"
+    },
+    "check": {
+      "amount": "Montante exato",
+      "from": "A partir de",
+      "lead": "Acima de {amount}, as regras europeias obrigam a verificar que a carteira é sua. Envie dela este pequeno montante para o Bevolut.",
+      "note": "O montante exato mostra que controla a carteira. Fica no seu saldo.",
+      "passed": "Carteira confirmada",
+      "qr": "Pedido de confirmação",
+      "title": "Esta carteira é sua?",
+      "to": "Para a sua conta Bevolut",
+      "waiting": "À espera do pagamento"
+    },
+    "review": {
+      "action": "Enviar",
+      "final": "Confira o endereço. Ninguém, nem o Bevolut, consegue reverter uma transação de bitcoin.",
+      "title": "Confirme o envio",
+      "to": "Para",
+      "total": "Total"
+    },
+    "done": {
+      "action": "Concluído",
+      "explorer": "Ver na mempool",
+      "topUp": "{amount} na sua conta",
+      "topUpText": "São euros a brincar. Já pode comprar bitcoin.",
+      "buy": "Comprou {amount}",
+      "buyText": "Está no saldo do Bevolut. Para ser mesmo seu, levante-o para uma carteira.",
+      "sell": "Vendeu por {amount}",
+      "sellText": "Os euros já estão na sua conta.",
+      "withdrawal": "{amount} a caminho",
+      "withdrawalText": "A transação está na mempool e confirma com um dos próximos blocos."
+    },
+    "transactions": {
+      "empty": "As suas transações aparecem aqui.",
+      "none": "Nada corresponde à pesquisa.",
+      "title": "Transações"
+    },
+    "transaction": {
+      "fees": "Comissões",
+      "id": "ID da transação",
+      "returned": "A transação saiu da mempool sem confirmar. O montante e as comissões voltaram ao seu saldo.",
+      "sent": "Enviado",
+      "state": "Estado"
+    },
+    "kinds": {
+      "buy": "BTC comprado",
+      "deposit": "BTC recebido",
+      "sell": "BTC vendido",
+      "topUp": "Dinheiro adicionado",
+      "withdrawal": "BTC enviado"
+    },
+    "states": {
+      "done": "Concluída",
+      "failed": "Devolvida",
+      "pending": "Pendente"
+    },
+    "profile": {
+      "device": "A conta vive neste navegador. Se apagar os dados do site, perde o acesso a ela.",
+      "name": "Conta do playground",
+      "plan": "Plano Padrão",
+      "title": "Perfil"
+    },
+    "fees": {
+      "checkAbove": "Confirmar carteira acima de",
+      "daily": "Euros a brincar por dia",
+      "free": "Grátis",
+      "lead": "O que paga ao Bevolut, e quando.",
+      "limits": "Limites",
+      "most": "Máximo por levantamento",
+      "note": "A comissão de compra e venda segue a do plano gratuito da app verdadeira. A margem e a comissão de levantamento são valores nossos, para aprender.",
+      "spread": "Margem no preço",
+      "title": "Comissões e limites",
+      "topUp": "Adicionar dinheiro",
+      "trade": "Comprar e vender",
+      "tradeValue": "{rate}, mínimo {min}",
+      "withdrawal": "Levantar bitcoin",
+      "withdrawalValue": "{amount} + comissão da rede"
+    }
+  }
+}

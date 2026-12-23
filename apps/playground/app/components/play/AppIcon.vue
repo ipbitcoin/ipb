@@ -35,6 +35,25 @@
       draggable="false"
       class="size-full select-none"
     />
+    <!-- Bevolut, a made-up bank: a drawing of our own. -->
+    <svg v-else-if="app === 'bevolut'" viewBox="0 0 48 48" class="size-full">
+      <defs>
+        <linearGradient :id="`${id}-bg`" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#8b9bff" />
+          <stop offset=".55" stop-color="#4a55e8" />
+          <stop offset="1" stop-color="#1b1f6b" />
+        </linearGradient>
+      </defs>
+      <rect width="48" height="48" :fill="`url(#${id}-bg)`" />
+      <path
+        fill="none"
+        stroke="white"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="4.5"
+        d="M17 13v22h8.5a6 6 0 0 0 0-12H17h7a5 5 0 0 0 0-10z"
+      />
+    </svg>
     <!-- mempool's own mark. -->
     <MempoolLogo v-else-if="app === 'mempool'" mark-only class="size-full" />
     <!-- Faucet: a tap with a coin falling from it, in the institute's orange. -->

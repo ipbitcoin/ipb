@@ -9,12 +9,12 @@ import { SATS_PER_BTC } from "./policy";
  */
 
 /** Of each trade, as on the real app's free plan, and at least MIN_TRADE_FEE. */
-const TRADE_FEE = 0.0149;
+export const TRADE_FEE = 0.0149;
 /** Cents. */
 export const MIN_TRADE_FEE = 149;
 
 /** How far from the market price the bank buys and sells: its spread. */
-const SPREAD = 0.005;
+export const SPREAD = 0.005;
 
 /** Cents, fee included. */
 export const MIN_TRADE = 200;
@@ -23,7 +23,7 @@ export const MIN_TRADE = 200;
 export const PRICE_TOLERANCE = 0.005;
 
 /** Cents the bank keeps on each withdrawal, besides the network fee. */
-const WITHDRAWAL_SERVICE_FEE = 99;
+export const WITHDRAWAL_SERVICE_FEE = 99;
 
 /** Sats. */
 export const MIN_WITHDRAWAL = 1000;
@@ -78,8 +78,9 @@ function tradeFee(cents: number): number {
   return Math.max(MIN_TRADE_FEE, Math.round(cents * TRADE_FEE));
 }
 
-/** The bank's price: `spread` away from the market's, in whole cents. */
-function bankRate(price: number, spread: number): number {
+/** Euros per bitcoin the bank sells or buys at, in whole cents. */
+export function tradeRate(side: TradeSide, price: number): number {
+  const spread = side === "buy" ? SPREAD : -SPREAD;
   return Math.round(price * (1 + spread) * 100) / 100;
 }
 
@@ -95,15 +96,14 @@ export function quoteTrade(
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     return null;
   }
+  const rate = tradeRate(side, price);
   if (side === "buy") {
-    const rate = bankRate(price, SPREAD);
     const fee = tradeFee(amount);
     const sats = Math.floor(((amount - fee) / 100 / rate) * SATS_PER_BTC);
     return amount >= MIN_TRADE && sats > 0
       ? { cents: amount, fee, rate, sats }
       : null;
   }
-  const rate = bankRate(price, -SPREAD);
   const gross = Math.floor((amount / SATS_PER_BTC) * rate * 100);
   const fee = tradeFee(gross);
   return gross >= MIN_TRADE
@@ -140,6 +140,9 @@ export function withdrawalFees(
 export function needsOwnershipCheck(sats: number, price: number): boolean {
   return worthCents(sats, price) > OWNERSHIP_CHECK_ABOVE;
 }
+
+/** No bank's identifier: BEVO isn't one, and 00 marks a test. */
+export const BANK_BIC = "BEVOPT00";
 
 /**
  * An account number that looks Portuguese and is refused everywhere: 00

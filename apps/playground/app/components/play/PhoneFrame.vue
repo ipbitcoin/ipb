@@ -17,12 +17,21 @@
     >
       <div
         class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[38px]"
-        :class="dark ? 'bg-[#101115]' : 'bg-white'"
+        :class="[
+          dark ? 'bg-[#101115]' : 'bg-white',
+          // The app draws under the bars, and keeps clear of them itself.
+          immersive ? '[--phone-bottom:24px] [--phone-top:44px]' : '',
+        ]"
       >
         <!-- Status bar and dynamic island, for the phone illusion only. -->
         <div
-          class="relative flex h-11 shrink-0 items-center justify-between px-7 font-system text-[14px] font-semibold"
-          :class="dark ? 'text-white' : 'text-neutral-950'"
+          class="flex h-11 shrink-0 items-center justify-between px-7 font-system text-[14px] font-semibold"
+          :class="[
+            dark ? 'text-white' : 'text-neutral-950',
+            immersive
+              ? 'pointer-events-none absolute inset-x-0 top-0 z-50'
+              : 'relative',
+          ]"
           aria-hidden="true"
         >
           <span class="tabular-nums">{{ clock }}</span>
@@ -68,6 +77,11 @@
         </div>
         <div
           class="flex h-6 shrink-0 items-center justify-center"
+          :class="
+            immersive
+              ? 'pointer-events-none absolute inset-x-0 bottom-0 z-50'
+              : ''
+          "
           aria-hidden="true"
         >
           <span
@@ -90,8 +104,10 @@ const props = withDefaults(
     height?: number;
     /** A dark app: dark bars, white status glyphs and home indicator. */
     dark?: boolean;
+    /** The app fills the screen, behind the status bar and home indicator. */
+    immersive?: boolean;
   }>(),
-  { dark: false, height: FRAME_HEIGHT }
+  { dark: false, height: FRAME_HEIGHT, immersive: false }
 );
 const scale = computed(() => props.height / FRAME_HEIGHT);
 const now = useNow();

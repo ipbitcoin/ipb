@@ -29,6 +29,15 @@
   --color-bw-light: #eef0f4;
   --color-bw-change: #f38c47;
   --color-bw-change-bg: #fdf2da;
+
+  /* Bevolut, black like the banking apps it parodies. */
+  --color-bv-card: #19191b;
+  --color-bv-raised: #2b2b2e;
+  --color-bv-muted: #94949c;
+  --color-bv-blue: #5668f6;
+  --color-bv-link: #8593ff;
+  --color-bv-up: #2fc08f;
+  --color-bv-down: #ff6b78;
 }
 
 @layer base {
