@@ -1,30 +1,30 @@
 <template>
   <button
     type="button"
-    class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left text-[16px] transition-colors duration-100 max-[359px]:text-[14px] hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
+    class="flex w-full cursor-pointer items-start gap-3 px-4 py-[18px] text-left text-[16px] leading-5 tracking-[-0.01em] transition-colors duration-100 max-[359px]:gap-2 max-[359px]:text-[13px] hover:bg-white/5 active:bg-white/9 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
   >
     <BevolutTxIcon :entry="entry" class="size-10" />
     <span class="min-w-0 flex-1">
-      <span class="block font-medium">{{
-        t(`bevolut.kinds.${entry.kind}`)
-      }}</span>
-      <span class="mt-0.5 block text-[14px] text-white/60">
+      <span class="block truncate">{{ t(`bevolut.kinds.${entry.kind}`) }}</span>
+      <span class="mt-0.5 block text-[14px] leading-[18px] text-white/60">
         {{ when(entry.time) }}
       </span>
     </span>
-    <span class="shrink-0 text-right tabular-nums">
+    <span class="shrink-0 text-right">
       <span
-        class="block font-medium"
+        class="block"
         :class="entry.failed ? 'text-white/50 line-through' : ''"
-        >{{ hidden ? "••••" : amounts.main }}</span
+        >{{ mask(amounts.main) }}</span
       >
-      <span v-if="state" class="mt-0.5 block text-[14px] text-white/60">{{
-        state
-      }}</span>
+      <span
+        v-if="state"
+        class="mt-0.5 block text-[14px] leading-[18px] text-white/60"
+        >{{ state }}</span
+      >
       <span
         v-else-if="amounts.other"
-        class="mt-0.5 block text-[14px] text-white/60"
-        >{{ hidden ? "••••" : amounts.other }}</span
+        class="mt-0.5 block text-[14px] leading-[18px] text-white/60"
+        >{{ mask(amounts.other) }}</span
       >
     </span>
   </button>
@@ -35,9 +35,7 @@ import type { BevolutEntry } from "~/composables/useBevolut";
 
 const props = defineProps<{ entry: BevolutEntry }>();
 const { t } = useI18n();
-const { btc, euros, when } = useBevolutFormat();
-const store = usePlaygroundStore();
-const hidden = computed(() => store.value.bevolut.hideBalance);
+const { btc, euros, mask, when } = useBevolutFormat();
 
 const state = computed(() => {
   if (props.entry.failed) {
@@ -53,7 +51,7 @@ const state = computed(() => {
 const amounts = computed(() => {
   const { cents, kind, sats } = props.entry;
   const euro = euros(cents, { signed: true });
-  const bitcoin = btc(sats, { short: true, signed: true });
+  const bitcoin = btc(sats, { signed: true });
   if (kind === "buy") {
     return { main: bitcoin, other: euro };
   }

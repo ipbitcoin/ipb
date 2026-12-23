@@ -8,15 +8,11 @@
         type="button"
         role="switch"
         :aria-checked="store.bevolut.hideBalance"
-        class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-100 hover:bg-white/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
+        class="flex min-h-[52px] w-full cursor-pointer items-center gap-4 px-4 text-left tracking-[-0.01em] transition-colors duration-100 hover:bg-white/4 active:bg-white/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
         @click="store.bevolut.hideBalance = !store.bevolut.hideBalance"
       >
-        <span
-          class="grid size-10 shrink-0 place-items-center rounded-full bg-bv-raised"
-        >
-          <BevolutIcon name="eyeOff" class="size-5" />
-        </span>
-        <span class="flex-1 text-[16px] font-medium">{{
+        <BevolutIcon name="eyeOff" class="size-6 shrink-0" />
+        <span class="flex-1 text-[16px] leading-5">{{
           t("bevolut.common.hide")
         }}</span>
         <span

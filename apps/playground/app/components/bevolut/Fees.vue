@@ -25,7 +25,7 @@
         }}</BevolutRow>
       </dl>
     </BevolutCard>
-    <h2 class="mt-6 mb-2 px-1 text-[17px] font-semibold">
+    <h2 class="mt-6 mb-2 px-1 text-[17px]">
       {{ t("bevolut.fees.limits") }}
     </h2>
     <BevolutCard>

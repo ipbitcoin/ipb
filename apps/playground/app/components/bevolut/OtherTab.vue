@@ -4,7 +4,10 @@
     <span
       class="grid size-16 place-items-center rounded-full bg-white/18 backdrop-blur-md"
     >
-      <BevolutIcon :name="tab" class="size-8" />
+      <BevolutIcon
+        :name="tab === 'payments' ? 'exchange' : tab"
+        class="size-8"
+      />
     </span>
     <h2 class="mt-5 text-[26px] font-bold tracking-[-0.02em]">
       {{ t(`bevolut.tabs.${tab}`) }}

@@ -9,13 +9,15 @@
       ><BevolutTxIcon :entry="entry" class="ml-auto size-10"
     /></template>
     <p
-      class="mt-4 text-[34px] leading-tight font-bold tracking-[-0.02em] wrap-anywhere tabular-nums"
+      class="mt-4 text-[34px] leading-tight font-bold tracking-[-0.02em] wrap-anywhere"
       :class="entry.failed ? 'text-white/50 line-through' : ''"
     >
       {{
-        entry.kind === "topUp" || entry.kind === "sell"
-          ? euros(entry.cents, { signed: true })
-          : btc(entry.sats, { signed: true })
+        mask(
+          entry.kind === "topUp" || entry.kind === "sell"
+            ? euros(entry.cents, { signed: true })
+            : btc(entry.sats, { signed: true })
+        )
       }}
     </p>
     <BevolutCard class="mt-5">
@@ -24,8 +26,16 @@
           t(`bevolut.states.${state}`)
         }}</BevolutRow>
         <template v-if="entry.kind === 'buy' || entry.kind === 'sell'">
-          <BevolutRow :label="t('bevolut.exchange.youPay')">{{
-            entry.kind === "buy" ? euros(-entry.cents) : btc(-entry.sats)
+          <BevolutRow
+            v-if="entry.kind === 'buy'"
+            :label="t('bevolut.transaction.paid')"
+            >{{ mask(euros(-entry.cents)) }}</BevolutRow
+          >
+          <BevolutRow v-else :label="t('bevolut.transaction.sold')">{{
+            mask(btc(-entry.sats))
+          }}</BevolutRow>
+          <BevolutRow :label="t('bevolut.transaction.got')">{{
+            mask(entry.kind === "buy" ? btc(entry.sats) : euros(entry.cents))
           }}</BevolutRow>
           <BevolutRow :label="t('bevolut.exchange.ours')">{{
             euros(Math.round((entry.rate ?? 0) * 100))
@@ -36,7 +46,7 @@
         </template>
         <template v-if="entry.kind === 'withdrawal'">
           <BevolutRow :label="t('bevolut.transaction.sent')">{{
-            btc(-entry.sats - entry.fee)
+            mask(btc(-entry.sats - entry.fee))
           }}</BevolutRow>
           <BevolutRow :label="t('bevolut.transaction.fees')">{{
             btc(entry.fee)
@@ -79,7 +89,7 @@ const props = defineProps<{ account: BevolutAccount; id: string }>();
 const { t } = useI18n();
 const { pop } = useBevolut();
 const { openExplorer } = useShell();
-const { btc, euros, when } = useBevolutFormat();
+const { btc, euros, mask, when } = useBevolutFormat();
 
 const entry = computed(() =>
   props.account.entries.find((one) => one.id === props.id)

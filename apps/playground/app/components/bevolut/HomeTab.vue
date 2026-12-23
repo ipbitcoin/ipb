@@ -12,19 +12,22 @@
       :key="page.asset"
       class="flex w-full shrink-0 snap-center flex-col items-center px-4 pt-9 text-center"
     >
-      <p class="text-[14px] font-medium text-white/85">{{ page.label }}</p>
+      <p class="text-[14px] text-white/90">{{ page.label }}</p>
       <BevolutMoney
         :cents="page.cents"
         :hidden="hidden"
-        class="mt-1 text-[48px] leading-none"
+        class="mt-1.5 text-[42px] leading-none"
       />
-      <p v-if="page.asset === 'btc'" class="mt-2 h-9 text-[14px] text-white/80">
+      <p
+        v-if="page.asset === 'btc'"
+        class="mt-3 h-10 text-[14px] text-white/90"
+      >
         {{ hidden ? "" : btc(account.sats) }}
       </p>
       <button
         v-else
         type="button"
-        class="mt-3.5 h-9 cursor-pointer rounded-full bg-white/18 px-4 text-[14px] font-semibold backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-white/26 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:active:scale-[0.96]"
+        class="relative mt-3.5 h-10 cursor-pointer rounded-full bg-white/18 px-4 text-[14px] before:absolute before:-inset-y-0.5 before:inset-x-0 backdrop-blur-md transition-[background-color,scale] duration-150 hover:bg-white/26 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:active:scale-[0.96]"
         @click="accountsOpen = true"
       >
         {{ t("bevolut.home.accounts") }}
@@ -55,7 +58,7 @@
         />
         <button
           type="button"
-          class="h-12 w-full cursor-pointer text-[15px] font-semibold transition-colors duration-100 hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
+          class="h-[52px] w-full cursor-pointer text-[16px] tracking-[-0.01em] transition-colors duration-100 hover:bg-white/5 active:bg-white/9 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
           @click="push({ name: 'transactions' })"
         >
           {{ t("bevolut.home.seeAll") }}
@@ -66,6 +69,11 @@
         <p class="text-center text-[14px] text-pretty text-white/65">
           {{ t("bevolut.home.emptyHint") }}
         </p>
+        <div class="mt-4 flex">
+          <BevolutButton variant="white" @click="push({ name: 'topUp' })">
+            {{ t("bevolut.home.addMoney") }}
+          </BevolutButton>
+        </div>
       </div>
     </BevolutCard>
 
@@ -74,20 +82,20 @@
         {{ t("bevolut.home.wealth") }}
       </h2>
       <BevolutMoney
-        class="block px-4 pt-0.5 pb-1 text-[26px]"
+        class="block px-4 pt-0.5 text-[26px]"
         :cents="account.cents + cryptoCents"
         :hidden="hidden"
       />
       <BevolutHolding
         asset="eur"
         :title="t('bevolut.home.cash')"
-        :value="hidden ? '••••' : euros(account.cents)"
+        :value="mask(euros(account.cents))"
         @click="push({ name: 'details' })"
       />
       <BevolutHolding
         asset="btc"
         :title="t('bevolut.home.crypto')"
-        :value="hidden ? '••••' : euros(cryptoCents)"
+        :value="mask(euros(cryptoCents))"
         @click="tab = 'crypto'"
       />
     </BevolutCard>
@@ -99,14 +107,14 @@
         asset="eur"
         :title="t('bevolut.home.personal')"
         hint="EUR"
-        :value="hidden ? '••••' : euros(account.cents)"
+        :value="mask(euros(account.cents))"
         @click="choose(() => push({ name: 'details' }))"
       />
       <BevolutHolding
         asset="btc"
         title="Bitcoin"
         :hint="hidden ? 'BTC' : btc(account.sats)"
-        :value="hidden ? '••••' : euros(cryptoCents)"
+        :value="mask(euros(cryptoCents))"
         @click="choose(() => push({ name: 'asset' }))"
       />
     </BevolutCard>
@@ -144,10 +152,8 @@ import type { BevolutIcon } from "~/utils/bevolut";
 const props = defineProps<{ account: BevolutAccount }>();
 const { t } = useI18n();
 const { push, tab } = useBevolut();
-const { btc, euros } = useBevolutFormat();
+const { btc, euros, hidden, mask } = useBevolutFormat();
 const { price } = useBevolutDay();
-const store = usePlaygroundStore();
-const hidden = computed(() => store.value.bevolut.hideBalance);
 
 const cryptoCents = computed(() =>
   worthCents(props.account.sats, price.value ?? 0)

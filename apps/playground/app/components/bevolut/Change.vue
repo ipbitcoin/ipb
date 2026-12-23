@@ -1,6 +1,6 @@
 <template>
   <!-- How far a price moved: "▲ 1,04%". -->
-  <span class="inline-flex items-center gap-1 tabular-nums" :class="colour">
+  <span class="inline-flex items-center gap-1" :class="colour">
     <svg
       viewBox="0 0 10 9"
       class="size-[0.72em]"

@@ -7,7 +7,7 @@
     >
       <BevolutFrozen v-if="account.frozen" class="mt-5" />
       <div
-        class="mt-5 flex items-center gap-2 rounded-[18px] bg-bv-card pr-2 pl-4 ring-1 transition-shadow duration-150 focus-within:ring-bv-link"
+        class="mt-5 flex items-center gap-2 rounded-2xl bg-bv-card pr-2 pl-4 ring-1 transition-shadow duration-150 focus-within:ring-bv-link"
         :class="problem ? 'ring-bv-down' : 'ring-transparent'"
       >
         <label class="min-w-0 flex-1 py-2.5">
@@ -21,7 +21,7 @@
             autocapitalize="off"
             spellcheck="false"
             placeholder="bc1q…"
-            class="mt-0.5 w-full bg-transparent text-[16px] font-medium outline-none placeholder:text-white/35"
+            class="mt-0.5 w-full bg-transparent text-[16px] outline-none placeholder:text-white/55"
             :aria-invalid="problem ? 'true' : undefined"
             :aria-describedby="problemId"
           />
@@ -41,7 +41,7 @@
       </p>
 
       <template v-if="own.length > 0">
-        <h2 class="mt-3 mb-2 px-1 text-[15px] font-semibold">
+        <h2 class="mt-3 mb-2 px-1 text-[15px] text-bv-muted">
           {{ t("bevolut.send.own") }}
         </h2>
         <BevolutCard>
@@ -50,16 +50,18 @@
             :key="wallet.id"
             :title="wallet.label"
             :hint="shortHash(wallet.address)"
-            @click="next(wallet.address, wallet.label)"
+            @click="next(wallet.address, wallet)"
           >
             <template #icon
-              ><PlayAppIcon :app="wallet.app" class="size-full rounded-full"
+              ><PlayAppIcon
+                :app="wallet.app"
+                class="size-10 shrink-0 rounded-full"
             /></template>
           </BevolutMenuRow>
         </BevolutCard>
       </template>
       <template v-if="recent.length > 0">
-        <h2 class="mt-5 mb-2 px-1 text-[15px] font-semibold">
+        <h2 class="mt-5 mb-2 px-1 text-[15px] text-bv-muted">
           {{ t("bevolut.send.recent") }}
         </h2>
         <BevolutCard>
@@ -116,19 +118,21 @@ import {
 } from "@ipb/playground-backend/shared/address";
 import { parsePaymentRequest } from "@ipb/playground-backend/shared/bip21";
 
-import type { BevolutAccount } from "~/composables/useBevolut";
+import type { BevolutAccount, BevolutTransfer } from "~/composables/useBevolut";
 
 const props = defineProps<{ account: BevolutAccount }>();
 const { t } = useI18n();
-const { pop, push } = useBevolut();
+const { place, pop, push } = useBevolut();
 const { openApp } = useShell();
 const own = useOwnAddresses();
 const problemId = useId();
 
-const text = ref("");
+const here = place();
+const text = ref(here.text);
 const problem = ref("");
 const scanning = ref(false);
-watch(text, () => {
+watch(text, (value) => {
+  here.text = value;
   problem.value = "";
 });
 
@@ -143,7 +147,10 @@ const recent = computed(() => {
     .slice(0, 4);
 });
 
-function next(input: string, label?: string) {
+function next(
+  input: string,
+  wallet: Pick<BevolutTransfer, "app" | "label"> = {}
+) {
   if (props.account.frozen) {
     problem.value = t("errors.bank-frozen");
     return;
@@ -156,7 +163,11 @@ function next(input: string, label?: string) {
   } else if (address === props.account.address) {
     problem.value = t("bevolut.send.self");
   } else {
-    push({ name: "sendAmount", transfer: { address, asked: amount, label } });
+    const { app, label } = wallet;
+    push({
+      name: "sendAmount",
+      transfer: { address, app, asked: amount, label },
+    });
   }
 }
 

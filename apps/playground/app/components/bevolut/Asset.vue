@@ -10,10 +10,7 @@
     <div class="min-h-0 flex-1 overflow-y-auto pb-6">
       <div class="flex items-start gap-3 px-4 pt-2">
         <div class="min-w-0 flex-1">
-          <h1
-            tabindex="-1"
-            class="text-[16px] font-medium text-bv-muted outline-none"
-          >
+          <h1 tabindex="-1" class="text-[16px] text-bv-muted outline-none">
             Bitcoin · BTC
           </h1>
           <p
@@ -21,9 +18,7 @@
           >
             {{ price(shownPrice) }}
           </p>
-          <p
-            class="mt-0.5 flex h-5 items-center gap-2 text-[14px] tabular-nums"
-          >
+          <p class="mt-0.5 flex h-5 items-center gap-2 text-[14px]">
             <BevolutChange v-if="ratio !== null" :ratio="ratio" />
             <span class="text-bv-muted">{{ moment }}</span>
           </p>
@@ -35,7 +30,7 @@
         v-model:picked="picked"
         class="mt-5 h-[200px]"
         :points="points"
-        :colour="ratio !== null && ratio < 0 ? '#ff6b78' : '#2fc08f'"
+        :colour="ratio !== null && ratio < 0 ? '#ff6b78' : '#21c799'"
         follows
         role="img"
         :aria-label="t('bevolut.asset.chart')"
@@ -43,14 +38,14 @@
 
       <div
         role="group"
-        class="mx-4 mt-4 grid grid-cols-4 rounded-full bg-bv-card p-1"
+        class="mx-4 mt-4 grid grid-cols-4 rounded-full bg-bv-card p-0.5"
         :aria-label="t('bevolut.asset.range')"
       >
         <button
           v-for="entry in RANGES"
           :key="entry"
           type="button"
-          class="h-8 cursor-pointer rounded-full text-[14px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-bv-link"
+          class="relative h-8 cursor-pointer rounded-full text-[14px] transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-1.5 focus-visible:outline-2 focus-visible:outline-bv-link"
           :class="
             range === entry
               ? 'bg-[#48484b] text-white'
@@ -69,11 +64,11 @@
             asset="btc"
             :title="t('bevolut.asset.holding')"
             :hint="hidden ? 'BTC' : btc(account.sats)"
-            :value="hidden ? '••••' : euros(worthCents(account.sats, now ?? 0))"
+            :value="mask(euros(worthCents(account.sats, now ?? 0)))"
             @click="push({ name: 'transactions' })"
           />
         </BevolutCard>
-        <BevolutNotice icon="info">{{ t("bevolut.asset.risk") }}</BevolutNotice>
+        <BevolutNotice>{{ t("bevolut.asset.risk") }}</BevolutNotice>
       </div>
     </div>
     <footer
@@ -105,10 +100,8 @@ import type { BevolutAccount } from "~/composables/useBevolut";
 defineProps<{ account: BevolutAccount }>();
 const { t } = useI18n();
 const { pop, push } = useBevolut();
-const { btc, day, euros, price, when } = useBevolutFormat();
+const { btc, day, euros, hidden, mask, price, when } = useBevolutFormat();
 const { price: now } = useBevolutDay();
-const store = usePlaygroundStore();
-const hidden = computed(() => store.value.bevolut.hideBalance);
 
 const RANGES = ["1D", "1W", "1M", "1Y"] as const;
 const range = ref<(typeof RANGES)[number]>("1D");

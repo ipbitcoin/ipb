@@ -6,14 +6,16 @@
           name: transfer.label ?? shortHash(transfer.address, 6),
         })
       "
+      :lead="transfer.label ? shortHash(transfer.address) : ''"
+      centered
       @back="pop"
     >
-      <div class="flex flex-col items-center pt-10 text-center">
+      <div class="flex flex-col items-center pt-6 text-center">
         <BevolutAmountInput
           ref="input"
           v-model="text"
-          class="leading-none tracking-[-0.02em]"
-          :class="text.length > 6 ? 'text-[34px]' : 'text-[48px]'"
+          class="leading-[1.2] tracking-[-0.03em]"
+          :class="text.length > 7 ? 'text-[32px]' : 'text-[42px]'"
           :unit="unit"
           :label="t('bevolut.send.amount')"
           :invalid="Boolean(problem)"
@@ -21,23 +23,24 @@
         />
         <button
           type="button"
-          class="mt-3 flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[15px] text-bv-muted tabular-nums transition-colors duration-100 hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-bv-link"
+          class="relative mt-1 flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[14px] text-bv-muted before:absolute before:-inset-y-1.5 before:inset-x-0 transition-colors duration-100 hover:bg-white/6 hover:text-white focus-visible:outline-2 focus-visible:outline-bv-link"
           :aria-label="t('bevolut.send.switchUnit')"
           @click="switchUnit"
         >
           <BevolutIcon name="exchange" class="size-4" />
           {{ other }}
         </button>
-        <div class="mt-4 flex items-center gap-2">
+        <div class="mt-3 flex items-center gap-2">
           <span
-            class="flex h-9 items-center gap-2 rounded-full bg-white/12 pr-3.5 pl-1.5 text-[14px] font-medium tabular-nums"
+            class="flex h-10 items-center gap-2 rounded-full bg-white/14 pr-4 pl-2 text-[14px]"
           >
             <BevolutCoinIcon asset="btc" class="size-6" />
-            {{ btc(account.sats) }}
+            {{ mask(btc(account.sats)) }}
           </span>
           <button
+            v-if="most > 0"
             type="button"
-            class="h-9 cursor-pointer rounded-full bg-white/12 px-3.5 text-[14px] font-semibold transition-colors duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-bv-link"
+            class="relative h-10 cursor-pointer rounded-full bg-white/14 px-4 text-[14px] transition-colors duration-150 before:absolute before:-inset-0.5 hover:bg-white/22 active:bg-white/28 focus-visible:outline-2 focus-visible:outline-bv-link"
             @click="all"
           >
             {{ t("bevolut.common.max") }}
@@ -89,8 +92,8 @@ const props = defineProps<{
   transfer: BevolutTransfer;
 }>();
 const { locale, t } = useI18n();
-const { pop, push } = useBevolut();
-const { btc, euros } = useBevolutFormat();
+const { place, pop, push } = useBevolut();
+const { btc, euros, mask } = useBevolutFormat();
 const { price } = useBevolutDay();
 const fees = useBevolutFees(() => props.transfer.address);
 const problemId = useId();
@@ -100,10 +103,16 @@ function typed(value: string): string {
 }
 
 const input = useTemplateRef("input");
-const unit = ref<"btc" | "eur">("btc");
+const here = place();
+const unit = ref(here.unit);
 const text = ref(
-  props.transfer.asked ? typed(satsToBtc(props.transfer.asked)) : ""
+  here.text ||
+    (props.transfer.asked ? typed(satsToBtc(props.transfer.asked)) : "")
 );
+watch([text, unit], () => {
+  here.text = text.value;
+  here.unit = unit.value;
+});
 const sats = computed(() => {
   if (unit.value === "btc") {
     return btcToSats(text.value);
@@ -166,8 +175,8 @@ function next() {
   if (!ready.value || !sats.value) {
     return;
   }
-  const { address, label } = props.transfer;
-  const transfer = { address, label, sats: sats.value };
+  const { address, app, label } = props.transfer;
+  const transfer = { address, app, label, sats: sats.value };
   const checked = props.account.verified.includes(transfer.address);
   push({
     name:

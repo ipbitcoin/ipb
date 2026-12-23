@@ -16,7 +16,8 @@
       "max": "Máx.",
       "rose": "Subiu",
       "search": "Pesquisar",
-      "show": "Mostrar saldos"
+      "show": "Mostrar saldos",
+      "offline": "Sem resposta. A tentar de novo…"
     },
     "date": {
       "today": "Hoje",
@@ -34,7 +35,7 @@
       },
       "real": {
         "title": "Preço verdadeiro, euros a brincar",
-        "text": "Compra e vende ao preço atual do bitcoin. Os levantamentos são transações na rede do playground."
+        "text": "Compra e vende a partir do preço atual do bitcoin, com a margem e a comissão do banco. Os levantamentos são transações na rede do playground."
       },
       "keys": {
         "title": "As chaves ficam com o banco",
@@ -62,7 +63,7 @@
       "crypto": "Cripto",
       "details": "Detalhes",
       "empty": "Ainda sem transações",
-      "emptyHint": "Adicione euros a brincar e compre o seu primeiro bitcoin.",
+      "emptyHint": "Adicione euros a brincar e compre bitcoin pela primeira vez.",
       "exchange": "Cambiar",
       "more": "Mais",
       "personal": "Pessoal",
@@ -115,7 +116,7 @@
     "exchange": {
       "balance": "Saldo: {amount}",
       "buy": "Comprar Bitcoin",
-      "cost": "Ao preço de mercado, esta troca custa‑lhe {amount} entre a comissão e a margem do Bevolut.",
+      "cost": "Custo total",
       "fee": "Comissão",
       "feeLine": "Inclui {amount} de comissão",
       "market": "Preço de mercado",
@@ -125,9 +126,11 @@
       "rate": "1 BTC = {price}",
       "review": "Confirme a troca",
       "sell": "Vender Bitcoin",
-      "swap": "Trocar comprar por vender",
+      "swap": "Trocar entre comprar e vender",
       "youGet": "Recebe",
-      "youPay": "Paga"
+      "youPay": "Paga",
+      "spread": "Margem ({rate})",
+      "youSell": "Vende"
     },
     "topUp": {
       "action": "Adicionar",
@@ -150,7 +153,7 @@
       "address": "Endereço Bitcoin",
       "faucet": "Pedir à faucet",
       "lead": "Envie de uma carteira do playground para esta conta.",
-      "note": "Conta para o saldo depois de 1 confirmação. O endereço é do Bevolut, não seu: é o banco que tem a chave.",
+      "note": "Entra no saldo após 1 confirmação. O endereço é do Bevolut, não seu: é o banco que tem a chave.",
       "qr": "Código QR do endereço Bitcoin"
     },
     "scan": {
@@ -181,13 +184,15 @@
     "check": {
       "amount": "Montante exato",
       "from": "A partir de",
-      "lead": "Acima de {amount}, as regras europeias obrigam a verificar que a carteira é sua. Envie dela este pequeno montante para o Bevolut.",
-      "note": "Para o Bevolut, o montante exato prova que controla a carteira. Fica no seu saldo.",
+      "lead": "Acima de {amount}, as regras europeias obrigam a confirmar que a carteira é sua. Envie dela este pequeno montante para o Bevolut: fica no seu saldo.",
+      "note": "Só vale para este endereço. No playground basta o montante exato; um banco a sério confirma também de que endereço vem.",
       "passed": "Carteira confirmada",
       "qr": "Pedido de confirmação",
       "title": "Esta carteira é sua?",
       "to": "Para a sua conta Bevolut",
-      "waiting": "À espera do pagamento"
+      "waiting": "À espera do pagamento",
+      "copy": "Copiar pedido",
+      "open": "Copiar e abrir {name}"
     },
     "review": {
       "action": "Enviar",
@@ -218,7 +223,10 @@
       "id": "ID da transação",
       "returned": "A transação saiu da mempool sem confirmar. O montante e as comissões voltaram ao seu saldo.",
       "sent": "Enviado",
-      "state": "Estado"
+      "state": "Estado",
+      "paid": "Pagou",
+      "sold": "Vendeu",
+      "got": "Recebeu"
     },
     "kinds": {
       "buy": "BTC comprado",
@@ -233,7 +241,7 @@
       "pending": "Pendente"
     },
     "profile": {
-      "device": "A conta vive neste navegador. Se apagar os dados do site, perde o acesso a ela.",
+      "device": "A conta está guardada neste navegador. Se apagar os dados do site, perde o acesso a ela.",
       "name": "Conta do playground",
       "plan": "Plano Padrão",
       "title": "Perfil"

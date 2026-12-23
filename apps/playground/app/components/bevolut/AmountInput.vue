@@ -1,6 +1,8 @@
 <template>
   <!-- An amount typed in place, as large as the text around it. -->
-  <label class="inline-flex max-w-full items-center font-bold tabular-nums">
+  <label
+    class="inline-flex max-w-full items-center font-bold [word-spacing:0.08em]"
+  >
     <span class="sr-only">{{ label }}</span>
     <span v-if="sign && model" aria-hidden="true">{{ sign }}</span>
     <span v-if="leads" aria-hidden="true" :class="tone">€</span>
@@ -17,7 +19,7 @@
         autocomplete="off"
         size="1"
         placeholder="0"
-        class="col-start-1 row-start-1 w-0 min-w-full bg-transparent text-right caret-bv-link outline-none placeholder:text-white/35"
+        class="col-start-1 row-start-1 w-0 min-w-full bg-transparent text-right caret-bv-link outline-none placeholder:text-white/55"
         :value="model"
         :aria-invalid="invalid ? 'true' : undefined"
         :aria-describedby="describedby"
@@ -49,7 +51,7 @@ const field = useTemplateRef<HTMLInputElement>("field");
 
 /** English puts the euro sign first. */
 const leads = computed(() => props.unit === "eur" && locale.value === "en");
-const tone = computed(() => (model.value ? "" : "text-white/35"));
+const tone = computed(() => (model.value ? "" : "text-white/55"));
 
 const PATTERNS = {
   btc: /^\d{0,3}(?:[.,]\d{0,8})?$/,
@@ -62,9 +64,13 @@ function type(event: Event) {
   if (!(input instanceof HTMLInputElement)) {
     return;
   }
-  if (PATTERNS[props.unit].test(input.value)) {
-    model.value = input.value;
-  } else {
+  const group = locale.value === "en" ? "," : ".";
+  const amount = plainAmount(input.value, props.unit, group);
+  if (PATTERNS[props.unit].test(amount)) {
+    model.value = amount;
+  }
+  // Setting it moves the caret, so only when it changes something.
+  if (input.value !== model.value) {
     input.value = model.value;
   }
 }

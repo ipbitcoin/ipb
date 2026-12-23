@@ -1,9 +1,10 @@
 <template>
   <button
     :type="type"
-    :disabled="disabled || loading"
+    :disabled="disabled"
+    :aria-disabled="loading ? 'true' : undefined"
     :aria-busy="loading ? 'true' : undefined"
-    class="relative flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-5 text-[16px] font-semibold transition-[background-color,color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bv-link disabled:cursor-not-allowed motion-safe:active:not-disabled:scale-[0.97]"
+    class="relative flex h-[52px] min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-5 text-[16px] tracking-[-0.01em] transition-[background-color,color,scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bv-link disabled:cursor-not-allowed aria-disabled:cursor-default motion-safe:active:not-disabled:scale-[0.97]"
     :class="disabled ? 'bg-bv-raised text-white/45' : VARIANTS[variant]"
   >
     <span
@@ -21,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+/** While loading it keeps the focus, so Escape and Tab still work around it. */
 withDefaults(
   defineProps<{
     disabled?: boolean;
@@ -32,7 +34,7 @@ withDefaults(
 );
 
 const VARIANTS = {
-  grey: "bg-bv-raised text-white hover:bg-[#38383c]",
+  grey: "bg-bv-raised text-white hover:bg-[#3e3e42]",
   primary: "bg-bv-blue text-white hover:bg-[#4a5bea]",
   white: "bg-white text-black hover:bg-[#e4e4ea]",
 };

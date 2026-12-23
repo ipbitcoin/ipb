@@ -16,6 +16,7 @@
     <Transition
       v-else
       :name="direction === 'forward' ? 'bv-push' : 'bv-pop'"
+      @before-leave="retire"
       @after-enter="focusTitle"
     >
       <div :key="screenKey" class="absolute inset-0 bg-black">
@@ -70,18 +71,18 @@
       </div>
     </Transition>
 
-    <!-- Always there: this only looks like a bank. -->
+    <!-- Always there, over sheets too: this only looks like a bank. -->
     <p
-      class="pointer-events-none absolute inset-x-0 top-(--phone-top,0px) z-30 flex h-6 items-center justify-center text-[11px] font-medium"
+      class="pointer-events-none absolute inset-x-0 top-(--phone-top,0px) z-[45] flex h-6 items-center justify-center text-[11px] font-medium"
     >
-      <span class="rounded-full bg-black/35 px-2.5 py-0.5">{{
+      <span class="rounded-full bg-black/40 px-2.5 py-0.5">{{
         t("bevolut.banner")
       }}</span>
     </p>
 
     <div
       v-if="introduced && reset.notice.value"
-      class="absolute inset-x-3 top-[calc(var(--bv-top)+4px)] z-30 flex items-start gap-3 rounded-[18px] bg-[#2b2b2e] p-3.5 text-[14px] leading-snug shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]"
+      class="absolute inset-x-3 top-[calc(var(--bv-top)+4px)] z-30 flex items-start gap-3 rounded-2xl bg-[#2b2b2e] p-3.5 text-[14px] leading-snug shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]"
       role="status"
     >
       <BevolutIcon name="info" class="mt-px size-5 shrink-0 text-bv-link" />
@@ -110,11 +111,11 @@
         leave-to-class="opacity-0"
       >
         <p
-          v-if="toast"
-          :key="toast.id"
-          class="rounded-full bg-white px-4 py-2.5 text-center text-[14px] font-semibold text-black shadow-[0_12px_32px_-8px_rgb(0_0_0/0.8)]"
+          v-if="message"
+          :key="message.key"
+          class="rounded-full bg-white px-4 py-2.5 text-center text-[14px] font-medium text-black shadow-[0_12px_32px_-8px_rgb(0_0_0/0.8)]"
         >
-          {{ t(toast.key) }}
+          {{ message.text }}
         </p>
       </Transition>
     </div>
@@ -129,9 +130,36 @@ const { account, current, direction, introduced, loadError, stack, toast } =
 /** The account never loaded, and won't by itself. */
 const broken = computed(() => !account.value && Boolean(loadError.value));
 const reset = useChainReset("bevolut");
+const offline = useOffline();
+/** What just happened, or that nothing can until the server is back. */
+const message = computed(() => {
+  if (toast.value) {
+    return { key: toast.value.id, text: t(toast.value.key) };
+  }
+  return offline.value
+    ? { key: "offline", text: t("bevolut.common.offline") }
+    : null;
+});
+
+// Makes the page shorter while the on-screen keyboard is up, so that the
+// button at the foot stays in sight.
+useHead({
+  meta: [
+    {
+      content:
+        "width=device-width, initial-scale=1, interactive-widget=resizes-content",
+      name: "viewport",
+    },
+  ],
+});
 
 /** A new screen each time the stack grows or shrinks, even to the same name. */
 const screenKey = computed(() => `${stack.value.length}:${current.value.name}`);
+
+/** A second tap or Enter must not act on the screen that is going away. */
+function retire(element: Element) {
+  element.toggleAttribute("inert", true);
+}
 
 /** Moves focus to the new screen's title, so keyboard users are not left behind. */
 function focusTitle(element: Element) {
@@ -160,6 +188,8 @@ function focusTitle(element: Element) {
   transition:
     transform 380ms cubic-bezier(0.32, 0.72, 0, 1),
     opacity 380ms cubic-bezier(0.32, 0.72, 0, 1);
+  /* Nor on what slides in under the finger. */
+  pointer-events: none;
 }
 
 .bv-push-enter-from,

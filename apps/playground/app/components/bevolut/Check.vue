@@ -5,12 +5,14 @@
     @back="pop"
   >
     <template v-if="check">
-      <BevolutQr
-        class="mx-auto mt-5"
-        :text="request"
-        :label="t('bevolut.check.qr')"
-      />
       <BevolutCard class="mt-5 divide-y divide-white/6">
+        <dl>
+          <BevolutRow :label="t('bevolut.check.from')">
+            <span class="line-clamp-2">{{
+              transfer.label ?? shortHash(transfer.address, 6)
+            }}</span>
+          </BevolutRow>
+        </dl>
         <BevolutCopyRow
           :label="t('bevolut.check.amount')"
           :value="satsToBtc(check.sats)"
@@ -20,13 +22,14 @@
           :label="t('bevolut.check.to')"
           :value="account.address"
         />
-        <dl>
-          <BevolutRow :label="t('bevolut.check.from')">{{
-            transfer.label ?? shortHash(transfer.address, 6)
-          }}</BevolutRow>
-        </dl>
       </BevolutCard>
-      <BevolutNotice class="mt-3" icon="shield">{{
+      <BevolutQr
+        class="mx-auto mt-4"
+        :text="request"
+        :label="t('bevolut.check.qr')"
+        small
+      />
+      <BevolutNotice class="mt-4" icon="shield">{{
         t("bevolut.check.note")
       }}</BevolutNotice>
     </template>
@@ -43,17 +46,29 @@
           {{ t("bevolut.intro.retry") }}
         </BevolutButton>
       </div>
-      <p
-        v-else
-        class="flex items-center justify-center gap-2.5 text-[15px] text-white/80"
-        role="status"
-      >
-        <span
-          aria-hidden="true"
-          class="size-4 animate-spin rounded-full border-2 border-bv-link border-r-transparent"
-        />
-        {{ check ? t("bevolut.check.waiting") : t("bevolut.common.loading") }}
-      </p>
+      <template v-else>
+        <p
+          class="flex items-center justify-center gap-2.5 text-[14px] text-white/80"
+          role="status"
+        >
+          <span
+            aria-hidden="true"
+            class="size-4 animate-spin rounded-full border-2 border-bv-link border-r-transparent"
+          />
+          {{ check ? t("bevolut.check.waiting") : t("bevolut.common.loading") }}
+        </p>
+        <div v-if="check" class="flex">
+          <BevolutButton @click="pay">
+            {{
+              transfer.app
+                ? t("bevolut.check.open", {
+                    name: t(`apps.${transfer.app}.name`),
+                  })
+                : t("bevolut.check.copy")
+            }}
+          </BevolutButton>
+        </div>
+      </template>
     </template>
   </BevolutScreen>
 </template>
@@ -73,9 +88,11 @@ const props = defineProps<{
 }>();
 const { t } = useI18n();
 const convex = useConvexClient();
+const { openApp } = useShell();
 const { pop, replace, say, token } = useBevolut();
 const { btc, euros } = useBevolutFormat();
 const { busy, failure, run } = useBevolutAction();
+const copy = useBevolutCopy();
 
 const check = computed(() =>
   props.account.check?.address === props.transfer.address
@@ -104,6 +121,14 @@ async function start() {
   });
 }
 onMounted(start);
+
+/** Hands the request to the wallet it is for, to paste there. */
+async function pay() {
+  await copy(request.value);
+  if (props.transfer.app) {
+    openApp(props.transfer.app);
+  }
+}
 
 watch(
   () => props.account.verified.includes(props.transfer.address),

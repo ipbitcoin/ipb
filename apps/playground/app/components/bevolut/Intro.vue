@@ -2,7 +2,7 @@
   <div class="absolute inset-0 flex flex-col overflow-y-auto pt-(--bv-top)">
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[linear-gradient(180deg,#849bfb_0%,#6879d1_18%,#4b5caa_36%,#27326a_58%,#0b0e28_82%,#000_100%)]"
+      class="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[linear-gradient(180deg,#7f92f1_0%,#6879d1_8%,#5465b5_17%,#42509b_25%,#354384_33%,#232e64_42%,#19204c_50%,#121639_58%,#070a1d_75%,#000_100%)]"
     />
     <div class="relative flex min-h-full flex-1 flex-col px-5 pb-6">
       <PlayAppIcon
@@ -26,7 +26,7 @@
           <span
             class="grid size-10 shrink-0 place-items-center rounded-full bg-white/12"
           >
-            <BevolutIcon :name="point.icon" class="size-5" />
+            <BevolutIcon :name="point.icon" class="size-[22px]" />
           </span>
           <p class="pt-0.5 text-[15px] leading-snug text-pretty text-white/80">
             <strong class="block font-semibold text-white">{{

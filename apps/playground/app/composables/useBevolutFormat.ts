@@ -6,6 +6,14 @@ export function useBevolutFormat() {
     () => localeProperties.value.language ?? locale.value
   );
   const now = useNow();
+  const store = usePlaygroundStore();
+  /** Whether the user asked to keep balances off the screen. */
+  const hidden = computed(() => store.value.bevolut.hideBalance);
+
+  /** What the user has, or dots while balances are hidden. */
+  function mask(amount: string): string {
+    return hidden.value ? "••••" : amount;
+  }
 
   /** "940 €", "2840,05 €": cents only when there are any. */
   function euros(cents: number, options: { signed?: boolean } = {}): string {
@@ -21,6 +29,9 @@ export function useBevolutFormat() {
 
   /** The same split at the decimals, which big balances print smaller. */
   function euroParts(cents: number): { large: string; small: string } {
+    if (cents % 100 === 0) {
+      return { large: euros(cents), small: "" };
+    }
     const parts = new Intl.NumberFormat(language.value, {
       currency: "EUR",
       maximumFractionDigits: 2,
@@ -94,8 +105,13 @@ export function useBevolutFormat() {
     }).format(time);
   }
 
+  /** "9:05" or "21:05": the 24-hour clock, in both languages. */
   function clock(time: number): string {
-    return formatClock(time, language.value);
+    return new Intl.DateTimeFormat(language.value, {
+      hour: "numeric",
+      hourCycle: "h23",
+      minute: "2-digit",
+    }).format(time);
   }
 
   /** "Hoje, 10:20", for a list. */
@@ -103,5 +119,16 @@ export function useBevolutFormat() {
     return `${day(time)}, ${clock(time)}`;
   }
 
-  return { btc, clock, day, euroParts, euros, percent, price, when };
+  return {
+    btc,
+    clock,
+    day,
+    euroParts,
+    euros,
+    hidden,
+    mask,
+    percent,
+    price,
+    when,
+  };
 }

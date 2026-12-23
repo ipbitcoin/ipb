@@ -2,20 +2,16 @@
   <!-- A line that leads somewhere, in a sheet or on a card. -->
   <button
     type="button"
-    class="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-100 hover:bg-white/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
+    class="flex w-full min-h-[52px] cursor-pointer items-center gap-4 px-4 py-4 text-left tracking-[-0.01em] transition-colors duration-100 hover:bg-white/4 active:bg-white/8 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
   >
-    <span
-      class="grid size-10 shrink-0 place-items-center rounded-full bg-bv-raised text-white"
-    >
-      <slot name="icon"><BevolutIcon :name="icon" class="size-5" /></slot>
-    </span>
+    <slot name="icon"
+      ><BevolutIcon :name="icon" class="-my-0.5 size-6 shrink-0 self-start"
+    /></slot>
     <span class="min-w-0 flex-1">
-      <span class="block text-[16px] leading-snug font-medium">{{
-        title
-      }}</span>
+      <span class="block truncate text-[16px] leading-5">{{ title }}</span>
       <span
         v-if="hint"
-        class="mt-0.5 block text-[13px] leading-snug text-pretty text-bv-muted"
+        class="mt-px block text-[14px] leading-[18px] text-pretty text-bv-muted"
         >{{ hint }}</span
       >
     </span>

@@ -3,6 +3,8 @@ import { bankChallenge } from "@ipb/playground-backend/shared/bank";
 import type { TradeSide } from "@ipb/playground-backend/shared/bank";
 import type { FunctionReturnType } from "convex/server";
 
+import type { AppId } from "./usePlaygroundStore";
+
 export const BEVOLUT_TABS = [
   "home",
   "invest",
@@ -17,6 +19,8 @@ export interface BevolutTransfer {
   address: string;
   /** The wallet it belongs to, when it is one of the user's. */
   label?: string;
+  /** The app that wallet is in. */
+  app?: AppId;
   /** The amount a scanned payment request asked for. */
   asked?: number;
   sats?: number;
@@ -38,6 +42,14 @@ export type BevolutRoute =
   | { name: "transaction"; id: string }
   | { name: "profile" }
   | { name: "fees" };
+
+/** How a screen was left, for when the one above it is gone. */
+interface BevolutPlace {
+  scroll: number;
+  /** What was typed into it, and the unit of that, if an amount. */
+  text: string;
+  unit: "btc" | "eur";
+}
 
 /** What the success screen says was done. */
 export type BevolutDone =
@@ -66,6 +78,15 @@ function create() {
   const current = computed<BevolutRoute>(
     () => stack.value.at(-1) ?? { name: "tabs" }
   );
+
+  const places = new WeakMap<BevolutRoute, BevolutPlace>();
+  /** The top screen's place, new or as it was left. For its own setup. */
+  function place(): BevolutPlace {
+    const route = toRaw(current.value);
+    const kept = places.get(route) ?? { scroll: 0, text: "", unit: "btc" };
+    places.set(route, kept);
+    return kept;
+  }
 
   function push(route: BevolutRoute) {
     direction.value = "forward";
@@ -182,6 +203,7 @@ function create() {
     open,
     openFailure,
     opening,
+    place,
     pop,
     push,
     replace,

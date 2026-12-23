@@ -16,7 +16,8 @@
       "max": "Max",
       "rose": "Up",
       "search": "Search",
-      "show": "Show balances"
+      "show": "Show balances",
+      "offline": "No answer. Trying again…"
     },
     "date": {
       "today": "Today",
@@ -34,7 +35,7 @@
       },
       "real": {
         "title": "Real price, play euros",
-        "text": "You buy and sell at bitcoin's current price. Withdrawals are transactions on the playground network."
+        "text": "You buy and sell around bitcoin's current price, with the bank's spread and fee. Withdrawals are transactions on the playground network."
       },
       "keys": {
         "title": "The bank holds the keys",
@@ -62,7 +63,7 @@
       "crypto": "Crypto",
       "details": "Details",
       "empty": "No transactions yet",
-      "emptyHint": "Add some play euros and buy your first bitcoin.",
+      "emptyHint": "Add some play euros and buy bitcoin for the first time.",
       "exchange": "Exchange",
       "more": "More",
       "personal": "Personal",
@@ -115,7 +116,7 @@
     "exchange": {
       "balance": "Balance: {amount}",
       "buy": "Buy Bitcoin",
-      "cost": "Against the market price, this trade costs you {amount} in Bevolut's fee and spread.",
+      "cost": "Total cost",
       "fee": "Fee",
       "feeLine": "Includes a {amount} fee",
       "market": "Market price",
@@ -127,7 +128,9 @@
       "sell": "Sell Bitcoin",
       "swap": "Switch between buying and selling",
       "youGet": "You get",
-      "youPay": "You pay"
+      "youPay": "You pay",
+      "spread": "Spread ({rate})",
+      "youSell": "You sell"
     },
     "topUp": {
       "action": "Add",
@@ -150,7 +153,7 @@
       "address": "Bitcoin address",
       "faucet": "Ask the faucet",
       "lead": "Send from a playground wallet to this account.",
-      "note": "It counts towards your balance after 1 confirmation. The address is Bevolut's, not yours: the bank has the key.",
+      "note": "It joins your balance after 1 confirmation. The address is Bevolut's, not yours: the bank has the key.",
       "qr": "QR code of the Bitcoin address"
     },
     "scan": {
@@ -181,13 +184,15 @@
     "check": {
       "amount": "Exact amount",
       "from": "From",
-      "lead": "Above {amount}, European rules require checking that the wallet is yours. Send this small amount from it to Bevolut.",
-      "note": "Bevolut takes the exact amount as proof that you control the wallet. It stays in your balance.",
+      "lead": "Above {amount}, European rules require confirming that the wallet is yours. Send this small amount from it to Bevolut: it stays in your balance.",
+      "note": "This only covers this address. In the playground the exact amount is enough; a real bank also checks which address it comes from.",
       "passed": "Wallet confirmed",
       "qr": "Confirmation request",
       "title": "Is this wallet yours?",
       "to": "To your Bevolut account",
-      "waiting": "Waiting for the payment"
+      "waiting": "Waiting for the payment",
+      "copy": "Copy request",
+      "open": "Copy and open {name}"
     },
     "review": {
       "action": "Send",
@@ -218,7 +223,10 @@
       "id": "Transaction ID",
       "returned": "The transaction left the mempool unconfirmed. The amount and the fees went back to your balance.",
       "sent": "Sent",
-      "state": "Status"
+      "state": "Status",
+      "paid": "You paid",
+      "sold": "You sold",
+      "got": "You got"
     },
     "kinds": {
       "buy": "BTC bought",
@@ -233,7 +241,7 @@
       "pending": "Pending"
     },
     "profile": {
-      "device": "The account lives in this browser. Clear the site's data and you lose access to it.",
+      "device": "The account is kept in this browser. Clear the site's data and you lose access to it.",
       "name": "Playground account",
       "plan": "Standard plan",
       "title": "Profile"

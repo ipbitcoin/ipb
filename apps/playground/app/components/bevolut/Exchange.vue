@@ -14,59 +14,53 @@
         <div
           v-for="(asset, index) in assets"
           :key="asset"
-          class="flex min-h-[92px] gap-3 rounded-[20px] bg-bv-card px-4 py-3.5"
+          class="rounded-2xl bg-bv-card px-4 py-[19px]"
         >
-          <BevolutCoinIcon :asset="asset" class="size-8" />
-          <div class="min-w-0 flex-1">
-            <!-- The code names the unit, so bitcoin amounts go without. -->
-            <div class="flex h-8 items-center justify-between gap-3">
-              <p class="text-[19px] font-semibold">
-                {{ asset === "eur" ? "EUR" : "BTC" }}
-              </p>
-              <BevolutAmountInput
-                v-if="index === 0"
-                ref="input"
-                v-model="text"
-                class="min-w-0"
-                :class="text.length > 9 ? 'text-[19px]' : 'text-[22px]'"
-                :unit="asset"
-                :bare="asset === 'btc'"
-                :label="t('bevolut.exchange.pay')"
-                sign="-"
-                :invalid="Boolean(problem)"
-                :describedby="problemId"
-              />
-              <p
-                v-else
-                class="min-w-0 truncate font-bold tabular-nums"
-                :class="[
-                  quote ? '' : 'text-white/35',
-                  received.length > 9 ? 'text-[19px]' : 'text-[22px]',
-                ]"
-              >
-                {{ received }}
-              </p>
-            </div>
-            <div
-              class="mt-0.5 flex justify-between gap-3 text-[13px] text-bv-muted"
+          <!-- The code names the unit, so bitcoin amounts go without. -->
+          <div class="flex h-6 items-center gap-2">
+            <BevolutCoinIcon :asset="asset" class="size-6" />
+            <p class="mr-auto pr-1 text-[16px] font-medium">
+              {{ asset === "eur" ? "EUR" : "BTC" }}
+            </p>
+            <BevolutAmountInput
+              v-if="index === 0"
+              ref="input"
+              v-model="text"
+              class="min-w-0 text-[20px] tracking-[-0.01em]"
+              :unit="asset"
+              :bare="asset === 'btc'"
+              :label="t('bevolut.exchange.pay')"
+              sign="-"
+              :invalid="Boolean(problem)"
+              :describedby="problemId"
+            />
+            <p
+              v-else
+              class="min-w-0 truncate text-[20px] font-bold tracking-[-0.01em]"
+              :class="quote ? '' : 'text-white/55'"
             >
-              <p class="tabular-nums">
-                {{ t("bevolut.exchange.balance", { amount: held(asset) }) }}
-              </p>
-              <button
-                v-if="index === 0"
-                type="button"
-                class="relative cursor-pointer rounded font-semibold text-bv-link before:absolute before:-inset-x-3 before:-inset-y-2 focus-visible:outline-2 focus-visible:outline-bv-link"
-                @click="all"
-              >
-                {{ t("bevolut.common.max") }}
-              </button>
-            </div>
+              {{ received }}
+            </p>
+          </div>
+          <div
+            class="mt-1 flex justify-between gap-3 text-[13px] leading-4 text-bv-muted"
+          >
+            <p>
+              {{ t("bevolut.exchange.balance", { amount: held(asset) }) }}
+            </p>
+            <button
+              v-if="index === 0 && available > 0"
+              type="button"
+              class="relative cursor-pointer rounded text-bv-link before:absolute before:-inset-x-4 before:-top-2 before:-bottom-5 focus-visible:outline-2 focus-visible:outline-bv-link"
+              @click="all"
+            >
+              {{ t("bevolut.common.max") }}
+            </button>
           </div>
         </div>
         <button
           type="button"
-          class="absolute top-1/2 left-1/2 grid size-10 -translate-1/2 cursor-pointer place-items-center rounded-full bg-[#3a3a3e] text-bv-link ring-4 ring-black transition-[background-color,scale] duration-150 hover:bg-[#48484c] focus-visible:outline-2 focus-visible:outline-bv-link motion-safe:active:scale-[0.92]"
+          class="absolute top-1/2 left-1/2 grid size-8 -translate-1/2 cursor-pointer place-items-center rounded-full bg-[#4a4a4d] text-bv-link transition-[background-color,scale] duration-150 before:absolute before:-inset-1.5 hover:bg-[#58585c] focus-visible:outline-2 focus-visible:outline-bv-link motion-safe:active:scale-[0.92]"
           :aria-label="t('bevolut.exchange.swap')"
           @click="swap"
         >
@@ -95,8 +89,13 @@
     <template v-if="quote">
       <BevolutCard>
         <dl class="divide-y divide-white/6">
-          <BevolutRow :label="t('bevolut.exchange.youPay')">{{
-            side === "buy" ? euros(quote.cents) : btc(quote.sats)
+          <BevolutRow
+            v-if="side === 'buy'"
+            :label="t('bevolut.exchange.youPay')"
+            >{{ euros(quote.cents) }}</BevolutRow
+          >
+          <BevolutRow v-else :label="t('bevolut.exchange.youSell')">{{
+            btc(quote.sats)
           }}</BevolutRow>
           <BevolutRow :label="t('bevolut.exchange.youGet')">{{
             side === "buy" ? btc(quote.sats) : euros(quote.cents)
@@ -107,14 +106,23 @@
           <BevolutRow :label="t('bevolut.exchange.ours')">{{
             euros(Math.round(quote.rate * 100))
           }}</BevolutRow>
+        </dl>
+      </BevolutCard>
+      <!-- Adding up to what the market price would have saved. -->
+      <BevolutCard class="mt-3">
+        <dl class="divide-y divide-white/6">
+          <BevolutRow
+            :label="t('bevolut.exchange.spread', { rate: percent(SPREAD) })"
+            >{{ euros(cost - quote.fee) }}</BevolutRow
+          >
           <BevolutRow :label="t('bevolut.exchange.fee')">{{
             euros(quote.fee)
           }}</BevolutRow>
+          <BevolutRow :label="t('bevolut.exchange.cost')">{{
+            euros(cost)
+          }}</BevolutRow>
         </dl>
       </BevolutCard>
-      <p class="mt-3 px-1 text-[14px] leading-snug text-pretty text-bv-muted">
-        {{ t("bevolut.exchange.cost", { amount: euros(cost) }) }}
-      </p>
       <p
         v-if="failure"
         role="alert"
@@ -136,6 +144,7 @@ import { api } from "@ipb/playground-backend/api";
 import { btcToSats, satsToBtc } from "@ipb/playground-backend/shared/amount";
 import {
   MIN_TRADE,
+  SPREAD,
   quoteTrade,
   tradeRate,
   worthCents,
@@ -148,7 +157,7 @@ const props = defineProps<{ account: BevolutAccount; side: TradeSide }>();
 const { locale, t } = useI18n();
 const convex = useConvexClient();
 const { finish, pop, token } = useBevolut();
-const { btc, euros } = useBevolutFormat();
+const { btc, euros, mask, percent } = useBevolutFormat();
 const { price } = useBevolutDay();
 const { busy, failure, run } = useBevolutAction();
 const problemId = useId();
@@ -211,7 +220,9 @@ const cost = computed(() => {
 });
 
 function held(asset: "eur" | "btc"): string {
-  return asset === "eur" ? euros(props.account.cents) : btc(props.account.sats);
+  return mask(
+    asset === "eur" ? euros(props.account.cents) : btc(props.account.sats)
+  );
 }
 
 function all() {
@@ -223,9 +234,11 @@ function all() {
   input.value?.[0]?.focus();
 }
 
-function swap() {
+async function swap() {
   side.value = side.value === "buy" ? "sell" : "buy";
   text.value = "";
+  // The field moves to the other currency's card.
+  await nextTick();
   input.value?.[0]?.focus();
 }
 

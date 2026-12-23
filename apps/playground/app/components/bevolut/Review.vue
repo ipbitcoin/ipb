@@ -3,30 +3,38 @@
     <div class="flex flex-col items-center pt-6 text-center">
       <BevolutCoinIcon asset="btc" class="size-14" />
       <p
-        class="mt-4 text-[32px] leading-tight font-bold tracking-[-0.02em] tabular-nums"
+        class="mt-4 text-[32px] leading-tight font-bold tracking-[-0.02em] [word-spacing:0.08em]"
       >
         {{ btc(sats) }}
       </p>
-      <p class="text-[15px] text-bv-muted tabular-nums">
+      <p class="text-[15px] text-bv-muted">
         {{ euros(worth(sats)) }}
       </p>
     </div>
     <BevolutCard class="mt-6">
       <dl class="divide-y divide-white/6">
         <BevolutRow :label="t('bevolut.review.to')">
-          <span v-if="transfer.label" class="block">{{ transfer.label }}</span>
+          <span v-if="transfer.label" class="line-clamp-2">{{
+            transfer.label
+          }}</span>
           {{ transfer.address }}
         </BevolutRow>
         <template v-if="fees">
-          <BevolutRow :label="t('bevolut.send.network')">{{
-            euros(worth(fees.network))
-          }}</BevolutRow>
-          <BevolutRow :label="t('bevolut.send.service')">{{
-            euros(worth(fees.service))
-          }}</BevolutRow>
-          <BevolutRow :label="t('bevolut.review.total')">{{
-            btc(sats + fees.total)
-          }}</BevolutRow>
+          <BevolutRow
+            :label="t('bevolut.send.network')"
+            :also="btc(fees.network)"
+            >{{ euros(worth(fees.network)) }}</BevolutRow
+          >
+          <BevolutRow
+            :label="t('bevolut.send.service')"
+            :also="btc(fees.service)"
+            >{{ euros(worth(fees.service)) }}</BevolutRow
+          >
+          <BevolutRow
+            :label="t('bevolut.review.total')"
+            :also="euros(worth(sats + fees.total))"
+            >{{ btc(sats + fees.total) }}</BevolutRow
+          >
         </template>
       </dl>
     </BevolutCard>

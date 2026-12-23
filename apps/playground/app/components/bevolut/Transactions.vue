@@ -16,7 +16,7 @@
       />
     </label>
     <section v-for="group in groups" :key="group.day" class="mt-5">
-      <h2 class="mb-2 px-1 text-[15px] font-semibold text-bv-muted">
+      <h2 class="mb-2 px-1 text-[15px] text-bv-muted">
         {{ group.day }}
       </h2>
       <BevolutCard>
@@ -47,9 +47,13 @@ const props = withDefaults(
   { search: false }
 );
 const { t } = useI18n();
-const { pop, push } = useBevolut();
+const { place, pop, push } = useBevolut();
 const { btc, day, euros } = useBevolutFormat();
-const query = ref("");
+const here = place();
+const query = ref(here.text);
+watch(query, (value) => {
+  here.text = value;
+});
 
 /** Everything about an entry someone might search for. */
 function words(entry: BevolutEntry): string {
@@ -85,7 +89,7 @@ const groups = computed(() => {
 
 const field = useTemplateRef<HTMLInputElement>("field");
 onMounted(() => {
-  if (props.search) {
+  if (props.search && !here.text) {
     field.value?.focus({ preventScroll: true });
   }
 });

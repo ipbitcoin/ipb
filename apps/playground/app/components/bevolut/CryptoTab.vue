@@ -1,16 +1,14 @@
 <template>
   <div class="flex flex-col items-center pt-7 text-center">
-    <p class="text-[14px] font-medium text-white/85">
+    <p class="text-[14px] text-white/90">
       {{ t("bevolut.crypto.risk") }}
     </p>
     <BevolutMoney
       :cents="cents"
       :hidden="hidden"
-      class="mt-1 text-[48px] leading-none"
+      class="mt-1.5 text-[42px] leading-none"
     />
-    <p
-      class="mt-2.5 flex h-5 items-center gap-2 text-[14px] font-medium tabular-nums"
-    >
+    <p class="mt-2.5 flex h-5 items-center gap-2.5 text-[14px]">
       <template v-if="change && account.sats > 0 && !hidden">
         {{ euros(worthCents(account.sats, change.euros), { signed: true }) }}
         <BevolutChange :ratio="change.ratio" plain />
@@ -35,9 +33,9 @@
         :hint="
           hidden
             ? price(rate)
-            : `${btc(account.sats, { short: true })} · ${price(rate)}`
+            : `${btc(account.sats, { short: true })} ·\u00A0${price(rate)}`
         "
-        :value="hidden ? '••••' : euros(cents)"
+        :value="mask(euros(cents))"
         @click="push({ name: 'asset' })"
       >
         <BevolutChange v-if="change" :ratio="change.ratio" />
@@ -47,11 +45,15 @@
         class="flex items-center gap-2 border-t border-white/6 px-4 py-3 text-[14px] text-bv-muted"
       >
         <BevolutIcon name="clock" class="size-[18px] shrink-0" />
-        {{ t("bevolut.crypto.pending", { amount: btc(account.pendingSats) }) }}
+        {{
+          t("bevolut.crypto.pending", {
+            amount: mask(btc(account.pendingSats)),
+          })
+        }}
       </p>
     </BevolutCard>
 
-    <BevolutCard class="p-4">
+    <BevolutCard v-if="account.sats > 0" class="p-4">
       <h2 class="text-[17px] leading-snug font-semibold text-balance">
         {{ t("bevolut.keys.title") }}
       </h2>
@@ -91,10 +93,8 @@ import type { BevolutIcon } from "~/utils/bevolut";
 const props = defineProps<{ account: BevolutAccount }>();
 const { t } = useI18n();
 const { push } = useBevolut();
-const { btc, euros, price } = useBevolutFormat();
+const { btc, euros, hidden, mask, price } = useBevolutFormat();
 const { change, chart, price: rate } = useBevolutDay();
-const store = usePlaygroundStore();
-const hidden = computed(() => store.value.bevolut.hideBalance);
 const cents = computed(() => worthCents(props.account.sats, rate.value ?? 0));
 
 const moreOpen = ref(false);

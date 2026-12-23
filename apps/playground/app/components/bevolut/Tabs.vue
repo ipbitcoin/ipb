@@ -1,5 +1,47 @@
 <template>
   <div class="relative h-full">
+    <!-- Pinned: the content slides under it, blurred. -->
+    <header
+      class="absolute inset-x-0 top-0 z-10 px-4 pt-(--bv-top) transition-[background-color,backdrop-filter] duration-200"
+      :class="scrolled ? 'bg-black/55 backdrop-blur-xl' : ''"
+    >
+      <div class="flex h-14 items-center gap-2.5">
+        <button
+          type="button"
+          class="relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-[linear-gradient(135deg,#d64fa6,#6a4bf0)] before:absolute before:-inset-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:active:scale-[0.94]"
+          :aria-label="t('bevolut.profile.title')"
+          @click="push({ name: 'profile' })"
+        >
+          <BevolutIcon name="profile" class="size-[22px]" />
+        </button>
+        <button
+          type="button"
+          class="relative flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-full px-3.5 text-left text-[15px] text-white/90 backdrop-blur-md transition-colors duration-150 before:absolute before:inset-x-0 before:-inset-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          :class="
+            scrolled
+              ? 'bg-white/14 hover:bg-white/20 active:bg-white/26'
+              : 'bg-black/20 hover:bg-black/28 active:bg-black/36'
+          "
+          @click="push({ name: 'transactions', search: true })"
+        >
+          <BevolutIcon name="search" class="size-[18px] shrink-0" />
+          <span class="truncate">{{ t("bevolut.common.search") }}</span>
+        </button>
+        <BevolutRoundButton
+          icon="bars"
+          :tinted="!scrolled"
+          :label="t('bevolut.asset.open')"
+          @click="push({ name: 'asset' })"
+        />
+        <BevolutRoundButton
+          :icon="hidden ? 'eyeOff' : 'eye'"
+          :tinted="!scrolled"
+          :label="t(hidden ? 'bevolut.common.show' : 'bevolut.common.hide')"
+          @click="store.bevolut.hideBalance = !hidden"
+        />
+      </div>
+    </header>
+
     <div
       ref="scroller"
       class="absolute inset-0 overflow-y-auto"
@@ -11,7 +53,7 @@
       >
         <div
           aria-hidden="true"
-          class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px]"
+          class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[480px]"
           :class="BACKDROPS[tab]"
         />
         <BevolutHomeTab v-if="tab === 'home'" :account="account" />
@@ -19,41 +61,6 @@
         <BevolutOtherTab v-else :tab="tab" />
       </div>
     </div>
-
-    <!-- Pinned: the content slides under it, blurred. -->
-    <header
-      class="absolute inset-x-0 top-0 z-10 px-4 pt-(--bv-top) transition-[background-color,backdrop-filter] duration-200"
-      :class="scrolled ? 'bg-black/55 backdrop-blur-xl' : ''"
-    >
-      <div class="flex h-14 items-center gap-2.5">
-        <button
-          type="button"
-          class="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-[linear-gradient(135deg,#ff8ad8,#7a5cff)] text-[15px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-safe:active:scale-[0.94]"
-          :aria-label="t('bevolut.profile.title')"
-          @click="push({ name: 'profile' })"
-        >
-          <BevolutIcon name="profile" class="size-5" />
-        </button>
-        <button
-          type="button"
-          class="flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-full bg-white/14 px-3.5 text-left text-[15px] text-white/85 backdrop-blur-md transition-colors duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          @click="push({ name: 'transactions', search: true })"
-        >
-          <BevolutIcon name="search" class="size-[18px] shrink-0" />
-          <span class="truncate">{{ t("bevolut.common.search") }}</span>
-        </button>
-        <BevolutRoundButton
-          icon="bars"
-          :label="t('bevolut.asset.open')"
-          @click="push({ name: 'asset' })"
-        />
-        <BevolutRoundButton
-          :icon="hidden ? 'eyeOff' : 'eye'"
-          :label="t(hidden ? 'bevolut.common.show' : 'bevolut.common.hide')"
-          @click="hidden = !hidden"
-        />
-      </div>
-    </header>
 
     <nav
       class="absolute inset-x-0 bottom-0 z-10 border-t border-white/8 bg-black/70 pb-(--phone-bottom,0px) backdrop-blur-xl"
@@ -63,14 +70,14 @@
         <li v-for="entry in BEVOLUT_TABS" :key="entry">
           <button
             type="button"
-            class="flex h-[60px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link"
+            class="flex h-[60px] w-full cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-[color,scale] duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bv-link motion-safe:active:scale-[0.94]"
             :class="
               tab === entry ? 'text-white' : 'text-bv-muted hover:text-white'
             "
             :aria-current="tab === entry ? 'page' : undefined"
             @click="select(entry)"
           >
-            <BevolutIcon :name="ICONS[entry]" class="size-[23px]" />
+            <BevolutIcon :name="ICONS[entry]" class="size-6" />
             {{ t(`bevolut.tabs.${entry}`) }}
           </button>
         </li>
@@ -86,35 +93,30 @@ import type { BevolutIcon } from "~/utils/bevolut";
 defineProps<{ account: BevolutAccount }>();
 const { t } = useI18n();
 const { push, tab } = useBevolut();
+const { hidden } = useBevolutFormat();
 const store = usePlaygroundStore();
 const scroller = useTemplateRef<HTMLElement>("scroller");
 const scrolled = ref(false);
-
-const hidden = computed({
-  get: () => store.value.bevolut.hideBalance,
-  set: (value: boolean) => {
-    store.value.bevolut.hideBalance = value;
-  },
-});
+useBevolutScroll(scroller);
 
 const ICONS: Record<BevolutTab, BevolutIcon> = {
   crypto: "bitcoin",
   home: "home",
   invest: "invest",
-  payments: "payments",
+  payments: "exchange",
   points: "points",
 };
 
 const BACKDROPS: Record<BevolutTab, string> = {
   crypto:
-    "bg-[linear-gradient(180deg,#849bfb_0%,#6879d1_16%,#4b5caa_32%,#27326a_52%,#13163f_72%,#05081a_90%,#000_100%)]",
-  home: "bg-[radial-gradient(120%_70%_at_85%_0%,#7a4dff_0%,transparent_60%),linear-gradient(180deg,#2f5bff_0%,#2747d6_20%,#1a2c86_45%,#0a1033_74%,#000_100%)]",
+    "bg-[linear-gradient(180deg,#7f92f1_0%,#6879d1_8%,#5465b5_17%,#42509b_25%,#354384_33%,#232e64_42%,#19204c_50%,#121639_58%,#070a1d_75%,#000_100%)]",
+  home: "bg-[radial-gradient(120%_70%_at_85%_0%,#7a4dff_0%,transparent_60%),linear-gradient(180deg,#2f5bff_0%,#2747d6_18%,#1a2c86_40%,#0a1033_68%,#000_100%)]",
   invest:
-    "bg-[linear-gradient(180deg,#44d2e6_0%,#1f859c_32%,#074457_58%,#031a22_82%,#000_100%)]",
+    "bg-[linear-gradient(180deg,#1f9fb5_0%,#17798c_28%,#074457_52%,#031a22_78%,#000_100%)]",
   payments:
-    "bg-[linear-gradient(180deg,#ff7ac4_0%,#a8458f_30%,#4d1f52_58%,#170a1c_82%,#000_100%)]",
+    "bg-[linear-gradient(180deg,#d64a99_0%,#963b7f_26%,#4d1f52_52%,#170a1c_78%,#000_100%)]",
   points:
-    "bg-[linear-gradient(180deg,#5b5b66_0%,#3b3b44_32%,#1d1d22_62%,#000_100%)]",
+    "bg-[linear-gradient(180deg,#5b5b66_0%,#3b3b44_30%,#1d1d22_58%,#000_100%)]",
 };
 
 function select(entry: BevolutTab) {

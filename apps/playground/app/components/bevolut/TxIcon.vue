@@ -10,7 +10,7 @@
       class="grid size-full place-items-center rounded-full text-white"
       :class="COLOURS[entry.kind]"
     >
-      <BevolutIcon :name="ICONS[entry.kind]" class="size-1/2" />
+      <BevolutIcon :name="ICONS[entry.kind]" class="size-[58%]" />
     </span>
     <span
       v-if="entry.pending || entry.failed"
@@ -35,7 +35,7 @@ const ICONS: Record<Moved, BevolutIcon> = {
 };
 const COLOURS: Record<Moved, string> = {
   deposit: "bg-[#1f9d74]",
-  topUp: "bg-[#5668f6]",
+  topUp: "bg-bv-blue",
   withdrawal: "bg-[#8b5cf6]",
 };
 </script>

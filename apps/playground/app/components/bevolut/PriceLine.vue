@@ -18,7 +18,7 @@
         :d="path"
         fill="none"
         :stroke="colour"
-        stroke-width="2.25"
+        stroke-width="3"
         stroke-linejoin="round"
         stroke-linecap="round"
         vector-effect="non-scaling-stroke"

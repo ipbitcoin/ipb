@@ -1,5 +1,5 @@
 <template>
-  <section class="overflow-hidden rounded-[20px] bg-bv-card">
+  <section class="overflow-hidden rounded-2xl bg-bv-card">
     <slot />
   </section>
 </template>

@@ -1,6 +1,6 @@
 <template>
   <!-- What customers of a bank in trouble get to read. -->
-  <div class="rounded-[20px] bg-[#3a1519] p-4">
+  <div class="rounded-2xl bg-[#3a1519] p-4">
     <div class="flex items-start gap-3">
       <BevolutIcon name="snow" class="mt-0.5 size-5 shrink-0 text-bv-down" />
       <div class="min-w-0 flex-1">
