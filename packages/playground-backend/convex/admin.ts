@@ -5,6 +5,7 @@ import { COINBASE_MATURITY } from "../shared/policy";
 import { internal } from "./_generated/api";
 import { action, internalMutation, mutation, query } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
+import { trackedBalance } from "./balances";
 import {
   assertServiceKey,
   cancelJob,
@@ -27,28 +28,29 @@ async function balanceOf(
   addresses: string[],
   tipHeight: number
 ) {
-  let spendable = 0;
+  let total = 0;
   let immature = 0;
   for (const address of addresses) {
+    total += (await trackedBalance(ctx, address))?.value ?? 0;
+    // Immature coins are among the newest: the last 100 blocks'.
     const coins = await ctx.db
       .query("outputs")
       .withIndex("by_address_spent", (q) =>
         // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
         q.eq("address", address).eq("spentBy", undefined)
       )
-      .take(2000);
+      .order("desc")
+      .take(1000);
     for (const coin of coins) {
       const young =
         coin.coinbaseHeight !== undefined &&
         tipHeight + 1 - coin.coinbaseHeight < COINBASE_MATURITY;
       if (young) {
         immature += coin.value;
-      } else {
-        spendable += coin.value;
       }
     }
   }
-  return { immature, spendable };
+  return { immature, spendable: total - immature };
 }
 
 export const overview = query({
@@ -171,11 +173,12 @@ const WIPED_TABLES = [
 ] as const;
 
 /**
- * One-row tables, replaced together by `restart`: a reset that stops
- * halfway leaves the chain whole and resettable, never a chain row without
- * its round.
+ * One-row tables, and the dozen balances, replaced together by `restart`:
+ * a reset that stops halfway leaves the chain whole and resettable, never a
+ * chain row without its round.
  */
 const SINGLETON_TABLES = [
+  "balances",
   "round",
   "mempoolTotals",
   "traffic",
@@ -220,7 +223,7 @@ export const restart = internalMutation({
   args: {},
   handler: async (ctx) => {
     for (const table of SINGLETON_TABLES) {
-      for (const row of await ctx.db.query(table).take(10)) {
+      for (const row of await ctx.db.query(table).take(100)) {
         await ctx.db.delete(row._id);
       }
     }

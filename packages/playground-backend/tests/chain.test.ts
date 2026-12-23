@@ -6,8 +6,8 @@ import { api, internal } from "../convex/_generated/api";
 import type { Doc } from "../convex/_generated/dataModel";
 import schema from "../convex/schema";
 import { DEFAULT_SETTINGS } from "../convex/settings";
-import { botKeys, signPayment } from "../convex/wallets";
-import { MEMPOOL_EXPIRY_MS } from "../shared/policy";
+import { botKeys, faucetKey, signPayment } from "../convex/wallets";
+import { MEMPOOL_EXPIRY_MS, SATS_PER_BTC } from "../shared/policy";
 import { faucetChallenge, meetsTarget, minerChallenge } from "../shared/pow";
 
 const modules = import.meta.glob("../convex/**/*.*s");
@@ -241,6 +241,103 @@ describe("fee projection", () => {
     await t.mutation(internal.mining.mine, { force: true });
     const block = await t.query(api.explorer.block, { id: "1" });
     expect(block?.txCount).toBe(1 + 4);
+  });
+});
+
+describe("server balances", () => {
+  /** What the faucet's coins add up to, coin by coin. */
+  async function faucetCoins(t: Test): Promise<number> {
+    const { address } = faucetKey();
+    const coins = await t.run(
+      async (ctx) =>
+        await ctx.db
+          .query("outputs")
+          .withIndex("by_address_spent", (q) =>
+            // oxlint-disable-next-line no-useless-undefined -- an index matches a missing field by `undefined`.
+            q.eq("address", address).eq("spentBy", undefined)
+          )
+          .collect()
+    );
+    return coins.reduce((sum, coin) => sum + coin.value, 0);
+  }
+
+  async function faucetOverview(t: Test) {
+    const { chain } = await t.query(api.admin.overview, {
+      serviceKey: SERVICE_KEY,
+    });
+    if (!chain) {
+      throw new Error("No chain");
+    }
+    return chain.faucet;
+  }
+
+  test("follow claims, blocks and evictions", async () => {
+    const t = await start();
+    await claim(t, ALICE, "device-a");
+    await t.mutation(internal.mining.mine, { force: true });
+    await claim(t, BOB, "device-b");
+
+    const before = await faucetOverview(t);
+    expect(before.immature).toBeGreaterThan(3 * SATS_PER_BTC);
+    expect(before.spendable + before.immature).toBe(await faucetCoins(t));
+
+    vi.setSystemTime(Date.now() + MEMPOOL_EXPIRY_MS + 1000);
+    await t.mutation(internal.mempool.expire, {});
+    const after = await faucetOverview(t);
+    expect(after.spendable + after.immature).toBe(await faucetCoins(t));
+    expect(after.spendable).toBeGreaterThan(before.spendable);
+  });
+
+  test("the watchdog adds them to a chain from before them", async () => {
+    const t = await start();
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("balances").collect()) {
+        await ctx.db.delete(row._id);
+      }
+    });
+
+    await t.mutation(internal.mining.watchdog, {});
+
+    expect((await faucetOverview(t)).spendable).toBe(await faucetCoins(t));
+  });
+
+  test("an address with too many coins shows its kept balance", async () => {
+    const t = await start();
+    const { address } = faucetKey();
+    await t.run(async (ctx) => {
+      for (let vout = 0; vout < 1000; vout += 1) {
+        await ctx.db.insert("outputs", {
+          address,
+          txid: "f".repeat(64),
+          value: 1000,
+          vout,
+        });
+      }
+    });
+
+    const page = await t.query(api.explorer.address, { address });
+
+    expect(page?.totals).toBeNull();
+    expect(page?.balance).toBe(1000 * SATS_PER_BTC);
+  });
+
+  test("small coins sent back never block the faucet", async () => {
+    const t = await start();
+    const { address } = faucetKey();
+    await t.run(async (ctx) => {
+      // As if every premined coin but the newest had been spent already.
+      const coins = await ctx.db
+        .query("outputs")
+        .withIndex("by_address", (q) => q.eq("address", address))
+        .collect();
+      for (const coin of coins.slice(0, -1)) {
+        await ctx.db.patch(coin._id, { value: 1000 });
+      }
+    });
+
+    const { txid } = await claim(t, ALICE, "device-a");
+
+    expect(txid).toHaveLength(64);
   });
 });
 

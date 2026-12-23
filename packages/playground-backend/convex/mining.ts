@@ -14,6 +14,8 @@ import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { addMove, applyMoves, trackServerBalances } from "./balances";
+import type { BalanceMoves } from "./balances";
 import {
   cancelJob,
   drawInterval,
@@ -116,6 +118,7 @@ export async function createGenesis(ctx: MutationCtx): Promise<void> {
   for (const [vout, output] of outputs.entries()) {
     await ctx.db.insert("outputs", { ...output, txid: coinbase.txid, vout });
   }
+  await trackServerBalances(ctx);
   await ctx.db.insert("chain", {
     genesisHash: hash,
     paused: false,
@@ -335,6 +338,7 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
     txid: coinbase.txid,
     vsize: coinbase.vsize,
   });
+  const moves: BalanceMoves = new Map();
   for (const [vout, output] of outputs.entries()) {
     await ctx.db.insert("outputs", {
       ...output,
@@ -342,7 +346,9 @@ export async function mineBlock(ctx: MutationCtx): Promise<void> {
       txid: coinbase.txid,
       vout,
     });
+    addMove(moves, output.address, output.value);
   }
+  await applyMoves(ctx, moves);
   for (const [index, tx] of included.entries()) {
     await ctx.db.patch(tx._id, {
       blockIndex: index + 1,
@@ -396,7 +402,8 @@ export const mine = internalMutation({
 
 /**
  * Every minute: creates the chain if there is none, mines a block whose
- * job went missing, and puts the schedule back.
+ * job went missing, and puts the schedule back. Also starts tracking the
+ * server balances a chain from before them lacks.
  */
 export const watchdog = internalMutation({
   args: {},
@@ -406,7 +413,11 @@ export const watchdog = internalMutation({
       await createGenesis(ctx);
       return;
     }
-    if (chain.paused || chain.resetting) {
+    if (chain.resetting) {
+      return;
+    }
+    await trackServerBalances(ctx);
+    if (chain.paused) {
       return;
     }
     const round = await requireRound(ctx);

@@ -51,6 +51,11 @@ export function botKeys(): ServerKey[] {
   );
 }
 
+/** Every address the server holds coins at. */
+export function serverAddresses(): string[] {
+  return [faucetKey(), ...botKeys()].map((key) => key.address);
+}
+
 /**
  * Signs a payment from one server key's UTXO. Change below dust goes to
  * the fee. Returns null when the coin can't cover amount and fee.

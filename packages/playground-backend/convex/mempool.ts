@@ -17,6 +17,8 @@ import { verifyP2wpkhInput } from "../shared/verify";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation } from "./_generated/server";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { addMove, applyMoves } from "./balances";
+import type { BalanceMoves } from "./balances";
 import {
   getMempoolTotals,
   reject,
@@ -110,24 +112,30 @@ export async function evict(
   let count = 0;
   let vsize = 0;
   let fees = 0;
+  const moves: BalanceMoves = new Map();
   for (const tx of txs) {
     await ctx.db.patch(tx._id, { replacedBy, status });
     for (const input of tx.inputs) {
       const spent = await outputAt(ctx, input.txid, input.vout);
       if (spent?.spentBy === tx.txid) {
         await ctx.db.patch(spent._id, { spentBy: undefined });
+        addMove(moves, spent.address, spent.value);
       }
     }
     for (let vout = 0; vout < tx.outputs.length; vout += 1) {
       const output = await outputAt(ctx, tx.txid, vout);
       if (output) {
         await ctx.db.delete(output._id);
+        if (!output.spentBy) {
+          addMove(moves, output.address, -output.value);
+        }
       }
     }
     count += 1;
     vsize += tx.vsize;
     fees += tx.fee;
   }
+  await applyMoves(ctx, moves);
   const totals = await getMempoolTotals(ctx);
   if (totals && count > 0) {
     await ctx.db.patch(totals._id, {
@@ -390,6 +398,7 @@ export async function acceptTx(
     txid,
     vsize,
   });
+  const moves: BalanceMoves = new Map();
   for (const [vout, output] of outputs.entries()) {
     await ctx.db.insert("outputs", {
       address: output.address,
@@ -397,10 +406,13 @@ export async function acceptTx(
       value: output.value,
       vout,
     });
+    addMove(moves, output.address, output.value);
   }
   for (const coin of spentOutputs) {
     await ctx.db.patch(coin._id, { spentBy: txid });
+    addMove(moves, coin.address, -coin.value);
   }
+  await applyMoves(ctx, moves);
   const totals = await requireMempoolTotals(ctx);
   await ctx.db.patch(totals._id, {
     count: totals.count + 1,

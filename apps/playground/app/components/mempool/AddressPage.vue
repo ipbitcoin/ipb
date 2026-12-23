@@ -46,34 +46,41 @@
               {{ t("mp.address.balance") }}
             </dt>
             <dd class="mt-0.5 font-mono text-2xl font-medium">
-              {{ formatBtc(info.balance, { fixed: true, locale }) }}
-              <span class="font-sans text-sm text-(--mp-muted)">BTC</span>
+              <template v-if="info.balance === null">—</template>
+              <template v-else>
+                {{ formatBtc(info.balance, { fixed: true, locale }) }}
+                <span class="font-sans text-sm text-(--mp-muted)">BTC</span>
+              </template>
             </dd>
-            <dd class="text-sm text-(--mp-green)">{{ fiat(info.balance) }}</dd>
+            <dd v-if="info.balance !== null" class="text-sm text-(--mp-green)">
+              {{ fiat(info.balance) }}
+            </dd>
           </div>
-          <div>
+          <div v-if="info.totals">
             <dt class="text-xs text-(--mp-muted)">
               {{ t("mp.address.received") }}
             </dt>
             <dd class="mt-0.5 font-mono">
-              {{ formatBtc(info.received, { fixed: true, locale }) }}
+              {{ formatBtc(info.totals.received, { fixed: true, locale }) }}
               <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
             </dd>
           </div>
-          <div>
+          <div v-if="info.totals">
             <dt class="text-xs text-(--mp-muted)">
               {{ t("mp.address.sent") }}
             </dt>
             <dd class="mt-0.5 font-mono">
-              {{ formatBtc(info.sent, { fixed: true, locale }) }}
+              {{ formatBtc(info.totals.sent, { fixed: true, locale }) }}
               <span class="font-sans text-xs text-(--mp-muted)">BTC</span>
             </dd>
           </div>
-          <div>
+          <div v-if="info.totals">
             <dt class="text-xs text-(--mp-muted)">
               {{ t("mp.address.txCount") }}
             </dt>
-            <dd class="mt-0.5">{{ formatNumber(info.txCount, locale) }}</dd>
+            <dd class="mt-0.5">
+              {{ formatNumber(info.totals.txCount, locale) }}
+            </dd>
           </div>
           <div>
             <dt class="text-xs text-(--mp-muted)">
@@ -81,12 +88,18 @@
             </dt>
             <dd class="mt-0.5">{{ KIND_LABELS[info.kind] }}</dd>
           </div>
-          <div>
+          <div v-if="info.totals">
             <dt class="text-xs text-(--mp-muted)">UTXOs</dt>
             <dd class="mt-0.5">
-              {{ formatNumber(info.utxos.length, locale) }}
+              {{ formatNumber(info.totals.utxoCount, locale) }}
             </dd>
           </div>
+          <p
+            v-else
+            class="col-span-2 text-sm text-pretty text-(--mp-muted) @lg:col-span-3"
+          >
+            {{ t("mp.address.tooMany") }}
+          </p>
         </dl>
         <div
           role="img"
@@ -177,13 +190,13 @@
             </tbody>
           </table>
           <p
-            v-if="info.txCount > info.txs.length"
+            v-if="info.totals && info.totals.txCount > info.txs.length"
             class="mt-3 text-xs text-(--mp-muted)"
           >
             {{
               t("mp.address.latestOnly", {
                 n: formatNumber(info.txs.length, locale),
-                total: formatNumber(info.txCount, locale),
+                total: formatNumber(info.totals.txCount, locale),
               })
             }}
           </p>

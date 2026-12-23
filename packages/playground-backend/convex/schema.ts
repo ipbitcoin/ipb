@@ -125,7 +125,15 @@ export default defineSchema({
     spentBy: v.optional(v.string()),
   })
     .index("by_outpoint", ["txid", "vout"])
-    .index("by_address_spent", ["address", "spentBy"]),
+    .index("by_address", ["address"])
+    .index("by_address_spent", ["address", "spentBy"])
+    .index("by_address_spent_value", ["address", "spentBy", "value"]),
+
+  /** Unspent sats at each of the server's own addresses, kept as they move. */
+  balances: defineTable({
+    address: v.string(),
+    value: v.number(),
+  }).index("by_address", ["address"]),
 
   shares: defineTable({
     tipHash: v.string(),

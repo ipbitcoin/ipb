@@ -172,6 +172,7 @@
       "received": "Total recebido",
       "sent": "Total enviado",
       "txCount": "Transações",
+      "tooMany": "Este endereço tem demasiadas moedas para somar os totais. As listas mostram só as mais recentes.",
       "type": "Tipo",
       "qr": "Código QR do endereço",
       "txs": "Transações",
