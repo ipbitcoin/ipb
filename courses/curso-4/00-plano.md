@@ -1,6 +1,6 @@
 # Curso 4 · A Civilização: plano
 
-Escrito em novembro de 2026 a partir da estrutura temática. 24 lições, cerca de 3 h 35 min.
+Escrito em novembro de 2026 a partir da estrutura temática. 23 lições, cerca de 3 h 35 min.
 
 Regras: linguagem neutra, «mineradores», sem conselhos pessoais, afirmações contestadas registadas como tal.
 
@@ -20,9 +20,8 @@ Regras: linguagem neutra, «mineradores», sem conselhos pessoais, afirmações 
 - 2.4 Quanto do mal social é monetário? (9 min)
 
 ## Módulo 3 · A ordem monetária internacional
-- 3.1 O sistema do dólar (8 min)
-- 3.2 Porque domina o dólar e que remédios (8 min)
-- 3.3 Contexto macro: um exemplo datado (7 min)
+- 3.1 O sistema do dólar (10 min)
+- 3.2 Quem ganha e quem perde com o domínio do dólar (13 min)
 
 ## Módulo 4 · Economia, método e ideias
 - 4.1 Teoria, dados e matemática (8 min)
