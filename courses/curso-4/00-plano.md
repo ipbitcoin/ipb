@@ -1,6 +1,6 @@
 # Curso 4 · A Civilização: plano
 
-Escrito em novembro de 2026 a partir da estrutura temática. 23 lições, cerca de 3 h 35 min.
+Escrito em novembro de 2026 a partir da estrutura temática. 23 lições, cerca de 3 h 40 min.
 
 Regras: linguagem neutra, «mineradores», sem conselhos pessoais, afirmações contestadas registadas como tal.
 
@@ -24,7 +24,7 @@ Regras: linguagem neutra, «mineradores», sem conselhos pessoais, afirmações 
 - 3.2 Quem ganha e quem perde com o domínio do dólar (13 min)
 
 ## Módulo 4 · Economia, método e ideias
-- 4.1 Teoria, dados e matemática (8 min)
+- 4.1 Teoria, dados e matemática (12 min)
 - 4.2 Verdade, mercados e preços (7 min)
 - 4.3 Quem financia as ideias (6 min)
 - 4.4 Realidade, ideias e inteligência (7 min)
